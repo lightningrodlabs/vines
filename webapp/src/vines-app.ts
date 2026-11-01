@@ -163,25 +163,34 @@ export class VinesApp extends HappMultiElement {
     const appletIds = appletGroups.map((group) => group.appletId);
     app._weServices = new WeServicesEx(weServices, appletIds);
     /** Cache all appletInfo and GroupInfo */
-    let i = 0;
     for (const appletGroup of appletGroups) {
       const appletInfo = await weServices.appletInfo(appletGroup.appletId.hash);
-      /** Determine progenitor in Moss non-cross-group context */
-      try {
-        const groupHash = appletInfo!.groupsHashes[0];
-        console.debug("<vines-app>.fromWe() progenitor groupHash", groupHash);
-        const progenitor = await weServices.toolInstaller(appletGroup.appletId.hash, groupHash);
-        if (progenitor) {
-          const happId = app.cells[i]!.appId;
-          const myKey = app.cells[i]!.address.agentId;
-          app._amIprogenitorMap.set(happId, myKey.equals(progenitor));
+      /** Determine progenitor in Moss non-cross-group context.
+       *  Read the happ id and agent key off the AppletGroup, not off app.cells:
+       *  the base element builds its hvms asynchronously, so cells can still be
+       *  empty here and the lookup would silently fail (dialog shown "sometimes"). */
+      if (!isMulti) {
+        try {
+          const groupHash = appletInfo?.groupsHashes[0];
+          if (!groupHash) {
+            throw Error("appletInfo has no group for applet " + appletGroup.appletId.b64);
+          }
+          console.debug("<vines-app>.fromWe() progenitor groupHash", groupHash);
+          const progenitor = await weServices.toolInstaller(appletGroup.appletId.hash, groupHash);
+          if (progenitor) {
+            const myKey = new AgentId(appletGroup.appWs.myPubKey);
+            app._amIprogenitorMap.set(appletGroup.appId, myKey.equals(progenitor));
+          } else {
+            console.warn("<vines-app>.fromWe() toolInstaller() returned nothing for", appletGroup.appletId.b64);
+          }
+        } catch (e) {
+          console.warn("<vines-app>.fromWe() failed to determine progenitor", e);
         }
-      } catch (e) { /* toolInstaller() doesn't work in cross-group view */ }
+      }
       for (const group of appletInfo?.groupsHashes ?? []) {
         const groupInfo = await app._weServices.groupProfile(group);
         console.debug("<vines-app>.fromWe() groupInfo", groupInfo);
       }
-      i += 1;
     }
     /** Provide WeServicesEx as context */
     console.log(`\t\tProviding context "${weClientContext}" | in host `, app);
