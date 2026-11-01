@@ -13,6 +13,7 @@ import {
 } from "@ddd-qc/lit-happ";
 import * as APPV from './generated/version.js';
 import {invoke} from '@tauri-apps/api/core';
+import "@shoelace-style/shoelace/dist/components/switch/switch.js";
 import {writeText,} from '@tauri-apps/plugin-clipboard-manager'
 import QRCode from "qrcode";
 import {decodeQrCodeString, isHappJoiningInfo} from "./qr-scanner";
@@ -32,6 +33,8 @@ export class VinesAdmin extends LitElement {
 
   @state() private _inviteLink: string = '';
   @state() private _name: string = '';
+  /** Create form: only the creator shapes the new space's categories and channels */
+  @state() private _stewarded: boolean = false;
 
   @state() private _initLoading: boolean = true;
 
@@ -445,13 +448,19 @@ export class VinesAdmin extends LitElement {
                                       this._name = inviteLinkInput.value;
                                   }}
                         ></sl-input>
+                        <sl-switch
+                                style="margin-bottom: 10px; width: 80%;"
+                                help-text=${msg('Only you create categories and channels and move channels between them')}
+                                .checked=${this._stewarded}
+                                @sl-change=${(e: any) => { this._stewarded = !!e.target.checked; }}
+                        >${msg('Stewarded')}</sl-switch>
                         <button
                                 class="moss-button"
                                 style="margin-bottom: 2px;"
                                 ?disabled=${this._name === ''}
                                 @click=${() => {
                                     this._loading = "Creating new group space...";
-                                    this.createNewGroup(this._name).then(() => this._loading = undefined);
+                                    this.createNewGroup(this._name, undefined, undefined, this._stewarded, true).then(() => this._loading = undefined);
                                 }}
                         >
                             <div class="row center-content">
@@ -639,14 +648,18 @@ export class VinesAdmin extends LitElement {
     }
 
       /** */
-      async createNewGroup(happId: string, networkSeed?: string, customName?: string) {
-          console.log("createNewGroup()", happId);
+      /** Install the happ, creating a space (`isCreator`) or joining one through a share code.
+       *  `stewarded` only matters when creating: a joiner's DNA is fixed by the network seed. */
+      async createNewGroup(happId: string, networkSeed?: string, customName?: string, stewarded?: boolean, isCreator = false) {
+          console.log("createNewGroup()", happId, stewarded, isCreator);
           try {
               /** Install happ */
-              const result: any = await invoke('install', {name: happId, seed: networkSeed});
+              const result: any = await invoke('install', {name: happId, seed: networkSeed, stewarded});
               console.debug("Received HappInfo: " + JSON.stringify(result));
-              /** Remember this agent as the progenitor of this happ */
-              localStorage.setItem("vinesMeProgenitor_" + happId, "true");
+              /** Remember this agent as the progenitor of this happ. Joiners are not. */
+              if (isCreator) {
+                localStorage.setItem("vinesMeProgenitor_" + happId, "true");
+              }
               /** Store customName in localStorage */
               if (customName) {
                 localStorage.setItem("vinesCustomName_" + happId, customName);

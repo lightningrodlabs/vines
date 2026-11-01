@@ -37,12 +37,19 @@ pub async fn select(app: tauri::AppHandle, name: String) -> Result<(u16, String)
 
 
 #[tauri::command]
-pub async fn install(handle: tauri::AppHandle, name: String, seed: Option<String>) -> Result<(u16, String), String> {
-   println!("install app {name} | seed: {:?}", seed);
+pub async fn install(handle: tauri::AppHandle, name: String, seed: Option<String>, stewarded: Option<bool>) -> Result<(u16, String), String> {
+   println!("install app {name} | seed: {:?} | stewarded: {:?}", seed, stewarded);
    let network_seed = match seed {
       Some(seed) => seed,
       None => hash_string(&name)?,
    };
+   // A stewarded instance gets the rVines role's properties from the bundled manifest
+   // with `stewarded` set. Role properties replace the manifest's wholesale, so the
+   // whole set is sent, not the one field. Unstewarded installs send nothing, as before.
+   let mut roles_settings = HashMap::new();
+   if stewarded == Some(true) {
+      roles_settings.insert(VINES_ROLE_NAME.to_string(), stewarded_role_settings()?);
+   }
 
    let plugin = handle.holochain().map_err(|e| e.to_string())?;
    plugin
@@ -53,13 +60,41 @@ pub async fn install(handle: tauri::AppHandle, name: String, seed: Option<String
          agent_key: None,
          installed_app_id: Some(name.clone()),
          network_seed: Some(network_seed),
-         roles_settings: Some(HashMap::new()),
+         roles_settings: Some(roles_settings),
          ignore_genesis_failure: false,
          restore_from_dht: false,
       })
       .await
       .map_err(|e| e.to_string())?;
    return select(handle, name).await;
+}
+
+
+const VINES_ROLE_NAME: &str = "rVines";
+
+
+/// The rVines role's provisioning settings for a stewarded instance: the manifest's
+/// default properties with `stewarded: true`.
+fn stewarded_role_settings() -> Result<RoleSettings, String> {
+   let bundle = happ_bundle();
+   let role = bundle
+      .manifest()
+      .app_roles()
+      .into_iter()
+      .find(|role| role.name == VINES_ROLE_NAME)
+      .ok_or(format!("Role {VINES_ROLE_NAME} not found in happ manifest"))?;
+   let defaults = role.dna.modifiers.properties.unwrap_or(YamlProperties::empty());
+   let mut value = serde_json::to_value(&defaults).map_err(|e| e.to_string())?;
+   let serde_json::Value::Object(ref mut map) = value else {
+      return Err(format!("Role {VINES_ROLE_NAME} properties are not a map"));
+   };
+   map.insert("stewarded".to_string(), serde_json::Value::Bool(true));
+   let properties: YamlProperties = serde_json::from_value(value).map_err(|e| e.to_string())?;
+   Ok(RoleSettings::Provisioned {
+      membrane_proof: None,
+      modifiers: Some(DnaModifiersOpt { network_seed: None, properties: Some(properties) }),
+      init_properties: None,
+   })
 }
 
 
