@@ -216,6 +216,33 @@ stage 1 and is not part of this work.
 - Keep unstewarded behavior byte-identical in the listers; the gating must be
   additive.
 
+## Calls made after the builder check
+
+A reviewer read this document and asked four questions. These are the
+author's calls, not decisions from the person who asked for the feature.
+
+1. **Standalone joiners are wrongly marked creator today.** `onJoinGroup()`
+   in `vines-admin` goes through `createNewGroup()`, which writes the
+   `vinesMeProgenitor_<happId>` key for joiners too. Fix it: write the key only
+   when creating, not when joining. Consequence: a joiner of an unstewarded
+   standalone space no longer gets the first-run "Get started" dialog. That
+   dialog was written for the creator, and the joiner keeps the sidebar
+   controls, so this is accepted. It is in scope because without it the
+   "Stewarded" switch does nothing for standalone joiners.
+2. **The settings-menu "Import" creates structure.** It opens the import
+   dialog whose confirm handler runs `importPerspective`, creating categories
+   and channels in bulk. Hide that menu item for non-stewards in a stewarded
+   instance and guard the confirm handler. Export is unaffected.
+3. **Cross-group view needs nothing.** It renders only the DM lister, with no
+   category or channel controls, so the deliberately skipped progenitor lookup
+   in multi mode costs nothing.
+4. **Moss lookup failure fails closed, after retrying.** `fromWe()` should
+   retry the `toolInstaller()` lookup a few times (five attempts, one second
+   apart is fine) before giving up, since Moss's group store can lag at
+   startup. After that it stays unset with the existing warning, and the
+   creator sees a member's view for that session. Fail-closed follows
+   decision 5; the retry keeps it rare.
+
 ## Left to the builder
 
 - Property name spelling in TypeScript (`stewarded`, `stewards`, camelCase per
