@@ -22,6 +22,12 @@ pub struct ThreadsProperties {
    pub max_topic_name_length: u16,
    pub group_name: String,
    pub group_svg_icon: String,
+   /// Only stewards create categories and channels and move channels between categories.
+   #[serde(default)]
+   pub stewarded: bool,
+   /// Base64 agent keys of the stewards. The instance's creator is always a steward too.
+   #[serde(default)]
+   pub stewards: Vec<String>,
 }
 
 impl ThreadsProperties {
@@ -31,6 +37,8 @@ impl ThreadsProperties {
          max_topic_name_length,
          group_name: group_name.to_string(),
          group_svg_icon: group_svg_icon.to_string(),
+         stewarded: false,
+         stewards: vec![],
       }
    }
 }
@@ -48,6 +56,11 @@ impl ThreadsProperties {
       }
       if self.group_svg_icon.len() > 1024 * 1024 {
          return Ok(ValidateCallbackResult::Invalid("DNA Property \"group_svg_icon\" is too big".to_string()));
+      }
+      for steward in &self.stewards {
+         if AgentPubKey::try_from(steward.clone()).is_err() {
+            return Ok(ValidateCallbackResult::Invalid(format!("DNA Property \"stewards\" has a malformed agent key: {}", steward)));
+         }
       }
       ///
       Ok(ValidateCallbackResult::Valid)
@@ -127,5 +140,31 @@ mod tests {
       assert_invalid(ThreadsProperties::new(10, 9, "test", "test"));
       assert_invalid(ThreadsProperties::new(0, 3, &random_string(65), &random_string(1024 * 1024)));
       assert_invalid(ThreadsProperties::new(0, 3, &random_string(64), &random_string(1024 * 1024 + 1)));
+   }
+
+   #[test]
+   fn deserializes_without_steward_fields() {
+      // Properties written before `stewarded`/`stewards` existed.
+      let json = r#"{"minTopicNameLength":2,"maxTopicNameLength":32,"groupName":"MyTeam","groupSvgIcon":""}"#;
+      let props: ThreadsProperties = serde_json::from_str(json).expect("old properties must deserialize");
+      assert_eq!(props.stewarded, false);
+      assert!(props.stewards.is_empty());
+   }
+
+   #[test]
+   fn accepts_valid_steward_keys() {
+      let mut props = ThreadsProperties::new(2, 32, "MyTeam", "");
+      props.stewarded = true;
+      // from_raw_32 computes the location bytes a pasted key carries; decoding checks them.
+      props.stewards = vec![AgentPubKey::from_raw_32(vec![0xdb; 32]).to_string()];
+      assert_valid(props);
+   }
+
+   #[test]
+   fn rejects_malformed_steward_key() {
+      let mut props = ThreadsProperties::new(2, 32, "MyTeam", "");
+      props.stewarded = true;
+      props.stewards = vec!["not-a-key".to_string()];
+      assert_invalid(props);
    }
 }

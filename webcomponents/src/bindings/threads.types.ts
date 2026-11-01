@@ -507,4 +507,6 @@ export interface ThreadsProperties {
   maxTopicNameLength: number
   groupName: string
   groupSvgIcon: string
+  stewarded: boolean
+  stewards: string[]
 }
