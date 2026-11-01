@@ -33,6 +33,7 @@ import {
     onlineLoadedContext,
     toasty, hrl2Id, allFilesContext, networkCallerContext, networkStatsContext, NetworkStatsSource, getRandomHexColor, generateRandomName,
     renderWelcomeScreen, BeadInfo, determinerGroupProfile,
+    isStewarded, isStructureSteward,
 } from "@vines/elements";
 import {setLocale} from "./localization";
 
@@ -176,7 +177,14 @@ export class VinesApp extends HappMultiElement {
             throw Error("appletInfo has no group for applet " + appletGroup.appletId.b64);
           }
           console.debug("<vines-app>.fromWe() progenitor groupHash", groupHash);
-          const progenitor = await weServices.toolInstaller(appletGroup.appletId.hash, groupHash);
+          /** Moss's group store can lag at startup: retry a few times before failing closed */
+          let progenitor = undefined;
+          for (let attempt = 0; attempt < 5 && !progenitor; attempt += 1) {
+            if (attempt > 0) {
+              await new Promise((resolve) => setTimeout(resolve, 1000));
+            }
+            progenitor = await weServices.toolInstaller(appletGroup.appletId.hash, groupHash);
+          }
           if (progenitor) {
             const myKey = new AgentId(appletGroup.appWs.myPubKey);
             app._amIprogenitorMap.set(appletGroup.appId, myKey.equals(progenitor));
@@ -507,6 +515,10 @@ export class VinesApp extends HappMultiElement {
     const happId = this.appId ?? this.cells[0]!.appId;
     const progenitor = this._amIprogenitorMap.get(happId);
     console.log("<vines-app> progenitor", progenitor, happId);
+    /** Stewardship: the instance flag and whether this agent may change its structure */
+    const props = this.threadsDvm(0).dnaProperties;
+    const stewarded = isStewarded(props);
+    const steward = isStructureSteward(props, this.cells[0]!.address.agentId.b64, !!progenitor);
 
     let view = html``;
     if (this.appletView) {
@@ -517,6 +529,8 @@ export class VinesApp extends HappMultiElement {
               <vines-page
                       .wal=${(this.appletView as any).wal}
                       ?progenitor=${!!progenitor}
+                      ?stewarded=${stewarded}
+                      ?steward=${steward}
                       @dumpNetworkLogs=${this.onDumpNetworkLogs}
               ></vines-page>`;
           break;
@@ -623,7 +637,7 @@ export class VinesApp extends HappMultiElement {
           throw new Error(`Unknown applet-view type: ${(this.appletView as any).type}`);
       }
     } else {
-      view = html`<vines-page ?progenitor=${!!progenitor} @dumpNetworkLogs=${this.onDumpNetworkLogs}></vines-page>`;
+      view = html`<vines-page ?progenitor=${!!progenitor} ?stewarded=${stewarded} ?steward=${steward} @dumpNetworkLogs=${this.onDumpNetworkLogs}></vines-page>`;
     }
 
     /** Import profile from Moss */
@@ -651,7 +665,7 @@ export class VinesApp extends HappMultiElement {
     return html`
         <cell-context .cell=${this.threadsDvm(0).cell}>
             <cell-multi-context .cells=${this.cells}>
-                <vines-page multi="true"></vines-page>
+                <vines-page multi="true" ?stewarded=${false} ?steward=${true}></vines-page>
             </cell-multi-context>
         </cell-context>
     `;

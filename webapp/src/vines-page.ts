@@ -321,6 +321,11 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
   @property({type: Boolean}) progenitor?: boolean;
 
+  /** The instance was created stewarded: only stewards change its structure */
+  @property({type: Boolean}) stewarded?: boolean;
+  /** This agent may create categories and channels and move channels (always true when not stewarded) */
+  @property({type: Boolean}) steward?: boolean;
+
   @consume({context: filesContext, subscribe: true})
   _filesDvm!: FilesDvm;
 
@@ -2312,6 +2317,8 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                            .order=${this._topicOrderType}
                            .showArchivedTopics=${this._canViewArchivedSubjects}
                            .selectedThreadHash=${this._selectedThreadHash}
+                           ?stewarded=${this.stewarded}
+                           ?steward=${this.steward}
                            @createThreadClicked=${(e: CustomEvent<ActionId>) => {
                               this._createTopicHash = e.detail;
                               /*await*/ this.createThreadDialogElem.open = true;

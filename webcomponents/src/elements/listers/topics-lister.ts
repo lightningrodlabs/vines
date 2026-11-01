@@ -49,6 +49,11 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
 
   @property() selectedThreadHash?: ActionId;
 
+  /** The instance was created stewarded: only stewards change its structure */
+  @property({type: Boolean}) stewarded?: boolean;
+  /** This agent may create categories and channels and move channels (always true when not stewarded) */
+  @property({type: Boolean}) steward?: boolean;
+
   /** Observed perspective from zvm */
   @property({type: Object, attribute: false, hasChanged: (_v, _old) => true})
   threadsPerspective!: ThreadsPerspective;
