@@ -174,9 +174,13 @@ In standalone mode there is no way to name other stewards at creation: the
 agent key is generated during install, and there is no editor. The creator is
 the only steward. That is decision 3.
 
-Joining a standalone group through a share code installs the same DNA with the
-same properties, so joiners see the instance as stewarded and are not stewards.
-Confirm the share code and join path do not override properties.
+DNA properties are part of the DNA hash, so a joiner must install with the
+same `stewarded` value as the creator or they land on a different network with
+no error. The standalone share code therefore carries `stewarded` (a Vines-side
+extension of the generic join info; older codes decode with it unset), and the
+join path passes it to the same Tauri install command. Joiners then see the
+instance as stewarded and are not stewards. (The first draft of this paragraph
+assumed the network seed alone fixed the DNA; the final review caught that.)
 
 ## Moss dev mode
 

@@ -7,13 +7,13 @@ import {
   decodeHappJoinInfo,
   DnaId,
   DnaIdMap,
-  encodeHappJoinInfo,
   HAPP_BUILD_MODE,
   HappBuildModeType
 } from "@ddd-qc/lit-happ";
 import * as APPV from './generated/version.js';
 import {invoke} from '@tauri-apps/api/core';
 import "@shoelace-style/shoelace/dist/components/switch/switch.js";
+import {encodeVinesJoinInfo, decodeVinesJoinInfo, isStewardedProperties, VinesJoinInfo} from "./join-info";
 import {writeText,} from '@tauri-apps/plugin-clipboard-manager'
 import QRCode from "qrcode";
 import {decodeQrCodeString, isHappJoiningInfo} from "./qr-scanner";
@@ -218,7 +218,15 @@ export class VinesAdmin extends LitElement {
       const [appInfo, customName] = this._showGroupInvite!;
       const cell: ProvisionedCell = appInfo.cell_info["rVines"]![0]!.value as ProvisionedCell;
       const dnaId = new DnaId(cell.cell_id[0]);
-      const shareCode = encodeHappJoinInfo(globalThis.TAURI_HAPP_SHA256!, appInfo.installed_app_id, cell.dna_modifiers.network_seed, [], customName);
+      /** Carry `stewarded`: a joiner must install with the same DNA properties to land on the same DNA */
+      const shareCode = encodeVinesJoinInfo({
+        happSha256: globalThis.TAURI_HAPP_SHA256!,
+        happId: appInfo.installed_app_id,
+        networkSeed: cell.dna_modifiers.network_seed,
+        bootstrapUrls: [],
+        customName,
+        stewarded: isStewardedProperties(cell.dna_modifiers.properties as Uint8Array),
+      });
       const isDefault = this._defaultApp == shareCode;
       const popover = this.shadowRoot!.getElementById('popover');
       let existingImg = null;
@@ -634,13 +642,13 @@ export class VinesAdmin extends LitElement {
     async onJoinGroup() {
         console.log("JOINING group space: " + this._inviteLink);
         try {
-            const decoded: HappJoinInfo = decodeHappJoinInfo(this._inviteLink);
+            const decoded: VinesJoinInfo = decodeVinesJoinInfo(this._inviteLink);
             if (decoded.happSha256 != globalThis.TAURI_HAPP_SHA256) {
                 console.error("HAPP VERSION MISMATCH.\n Expected: " + globalThis.TAURI_HAPP_SHA256 + "\n    got: " + decoded.happSha256);
                 return;
             }
             console.log(`JOINING group space "${decoded.customName}" : installing ${decoded.happSha256}`);
-            await this.createNewGroup(decoded.happId, decoded.networkSeed, decoded.customName);
+            await this.createNewGroup(decoded.happId, decoded.networkSeed, decoded.customName, decoded.stewarded, false);
         } catch(e) {
             console.error("failed to decode invite code", e);
             return;
