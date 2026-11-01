@@ -326,6 +326,11 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
   /** This agent may create categories and channels and move channels (always true when not stewarded) */
   @property({type: Boolean}) steward?: boolean;
 
+  /** Structure controls show for everyone unless the instance is stewarded and this agent is not a steward */
+  get canEditStructure(): boolean {
+    return !this.stewarded || !!this.steward;
+  }
+
   @consume({context: filesContext, subscribe: true})
   _filesDvm!: FilesDvm;
 
@@ -1050,6 +1055,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
    *  the channel dialog up again in onCreateTopic(). With one category already
    *  present it goes straight to the channel. */
   onCreateFirstChannel() {
+    if (!this.canEditStructure) return;
     const topics = Array.from(this._dvm.threadsZvm.perspective.semanticTopics.keys());
     if (topics.length == 1) {
       this._createTopicHash = topics[0];
@@ -2320,6 +2326,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                            ?stewarded=${this.stewarded}
                            ?steward=${this.steward}
                            @createThreadClicked=${(e: CustomEvent<ActionId>) => {
+                              if (!this.canEditStructure) return;
                               this._createTopicHash = e.detail;
                               /*await*/ this.createThreadDialogElem.open = true;
                           }}>
@@ -2462,7 +2469,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                             const btn = this.shadowRoot!.getElementById("viewMenuBtn") as Button;
                             menu.opener = btn; menu.open = !menu.open;
                         }}></ui5-button>
-            ${this._listerToShow == "topics-option"? html`
+            ${this._listerToShow == "topics-option" && this.canEditStructure? html`
                 <ui5-button icon="add" design="Transparent" class="top-btn"
                             tooltip=${msg("New Category")}
                             @click=${(_e: any) => this.createTopicDialogElem.open = true}></ui5-button>` : html``}
@@ -2574,8 +2581,9 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                                        icon="electrocardiogram"></ui5-menu-item>
                         <ui5-menu-separator></ui5-menu-separator>
                         <ui5-menu-item id="exportItem" text=${msg('Export')} icon="save"></ui5-menu-item>
+                        ${this.canEditStructure? html`
                         <ui5-menu-item id="importCommitItem" text=${msg("Import")}
-                                       icon="open-folder"></ui5-menu-item>
+                                       icon="open-folder"></ui5-menu-item>` : html``}
                         <!-- <ui5-menu-item id="importOnlyItem" text=${msg("Import temporarily")}
                                        icon="open-folder"></ui5-menu-item> -->
                         <ui5-menu-item id="dumpItem" text="Dump Threads logs"></ui5-menu-item>                         
@@ -3103,6 +3111,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
             <!-- Import Summary Dialog -->
             <import-summary-dialog id="importSummary"
                                    @import-confirmed=${(e: CustomEvent<ImportConfirmed>) => {
+                                     if (!this.canEditStructure) return;
                                      /*await*/ this._dvm.importPerspective(e.detail);
                                    }} ></import-summary-dialog>
             <export-files-dialog id="export-files-dialog" 
@@ -3416,7 +3425,9 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         break;
       case "importCommitItem":
         //this.importDvm(true);
+        if (this.canEditStructure) {
           /*await*/ this.importDialogElem.open = true;
+        }
         break;
       case "importOnlyItem":
         loadImportFile(this._dvm as ThreadsDvm, this.onImportFile);

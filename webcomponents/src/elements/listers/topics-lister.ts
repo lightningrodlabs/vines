@@ -54,6 +54,11 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
   /** This agent may create categories and channels and move channels (always true when not stewarded) */
   @property({type: Boolean}) steward?: boolean;
 
+  /** Structure controls show for everyone unless the instance is stewarded and this agent is not a steward */
+  get canEditStructure(): boolean {
+    return !this.stewarded || !!this.steward;
+  }
+
   /** Observed perspective from zvm */
   @property({type: Object, attribute: false, hasChanged: (_v, _old) => true})
   threadsPerspective!: ThreadsPerspective;
@@ -174,8 +179,10 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
       const destinations = Array.from(this.threadsPerspective.semanticTopics.entries())
         .filter(([topicAh, _]) => !target.topic || !topicAh.equals(target.topic))
         .filter(([topicAh, _]) => this.showArchivedTopics || !this.threadsPerspective.hiddens[topicAh.b64]);
-      const moveItems = destinations.map(([topicAh, [title, _author]]) =>
-        html`<ui5-menu-item id=${"move-" + topicAh.b64} text=${title}></ui5-menu-item>`);
+      const moveItems = this.canEditStructure
+        ? destinations.map(([topicAh, [title, _author]]) =>
+            html`<ui5-menu-item id=${"move-" + topicAh.b64} text=${title}></ui5-menu-item>`)
+        : [];
       return html`
         ${moveItems.length? html`<ui5-menu-item icon="move" text=${msg("Move to category")}>${moveItems}</ui5-menu-item>` : html``}
         ${hideItem}`;
@@ -452,6 +459,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
         const tBgColor = "transparent";
         threadElems = [html`<div class="threadItem" style="cursor: default; display: flex; flex-direction: column; background: ${tBgColor}">
                    <span style="color: var(--vines-ink-muted);">${msg('No channels found')}</span>
+                    ${this.canEditStructure? html`
                     <span class="linky" style="text-decoration: underline; font-size: small"
                           @click=${async (e: any) => {
                             e.stopPropagation();
@@ -463,7 +471,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
                               composed: true
                             }));
                           }}>
-                        ${msg('Create channel')}</span>
+                        ${msg('Create channel')}</span>` : html``}
               </div>`];
       }
 
@@ -485,6 +493,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
                 <!-- ${topicBadge} -->
                 ${topicCommentButton}
                 ${topicMenuBtn}
+                ${this.canEditStructure? html`
                 <ui5-button icon="add" tooltip=${msg("New Channel")}
                             design="Transparent" 
                             style="color: var(--vines-ink-muted)"
@@ -498,7 +507,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
                                   composed: true
                                 }));
                               }}>
-                </ui5-button>
+                </ui5-button>` : html``}
             </div>
             <!-- threads -->              
            ${threadElems}
@@ -550,11 +559,14 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
               return;
             }
              if (e.dataTransfer!.types.includes('thread')) {
+               /** Any category panel takes the row. A row under the pointer sets the position;
+                *  the header or empty space means first when above the first row, else last.
+                *  A non-steward of a stewarded instance only reorders within the row's own
+                *  category: another panel gets no drop effect, so the cursor says no. */
+               const panel = e.target.closest('ui5-panel') as HTMLElement | null;
+               if (!this.canEditStructure && panel && panel.id !== this._dragged.children[0]!.topic) return;
                e.dataTransfer!.dropEffect = 'move';
                (e.currentTarget as HTMLElement).classList.add('drag-over');
-               /** Any category panel takes the row. A row under the pointer sets the position;
-                *  the header or empty space means first when above the first row, else last. */
-               const panel = e.target.closest('ui5-panel') as HTMLElement | null;
                if (!panel || panel.classList.contains('collapsed')) return;
                const target = e.target.closest('sl-tooltip');
                if (target === this._dragged) return;
@@ -610,7 +622,9 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
                 if (source) {
                   localStorage.setItem("vinesThreadOrder-" + fromTopic, JSON.stringify(orderOf(source)));
                 }
-                this._pendingMove = [new ActionId(thread), new ActionId(toTopic)];
+                if (this.canEditStructure) {
+                  this._pendingMove = [new ActionId(thread), new ActionId(toTopic)];
+                }
               }
             }
          }}>
