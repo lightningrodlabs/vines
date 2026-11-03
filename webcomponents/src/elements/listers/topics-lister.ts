@@ -480,7 +480,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
       return html`
           <ui5-panel id=${topicAh.b64} fixed class="lister-panel ${collapsed? "collapsed" : ""}"
                      style="${bgColor}"
-                     .draggable=${this.order == "custom" && !collapsed? "true" : ""}>
+                     .draggable=${this.order == "custom"? "true" : ""}>
             <!-- header: a click toggles the section; its buttons are left alone -->
             <div slot="header" class="topicHeader" style="display:flex; flex-direction:row; align-items:center; overflow:hidden; width:100%; cursor:pointer;"
                  @click=${(e: any) => {
