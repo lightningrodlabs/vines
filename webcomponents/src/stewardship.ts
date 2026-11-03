@@ -20,3 +20,10 @@ export function isStructureSteward(
   }
   return isCreator || (props!.stewards ?? []).includes(myKeyB64);
 }
+
+/** Whether this agent may rename a category or channel.
+ *  The zome lets only its author rename it. In a stewarded instance renaming is
+ *  structure, so the author must also be a steward (`canEditStructure`). */
+export function canRename(isAuthor: boolean, canEditStructure: boolean): boolean {
+  return isAuthor && canEditStructure;
+}

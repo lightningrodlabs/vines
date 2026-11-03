@@ -9,6 +9,7 @@ import {msg} from "@lit/localize";
 import {CommentRequest, EditTopicRequest, HideEvent, SpecialSubjectType, threadJumpEvent} from "../../events";
 import {sharedStyles} from "../../styles";
 import {latestThreadName, tooltipOnlyWhenClipped, reorderAnimated} from "../../utils";
+import {canRename} from "../../stewardship";
 import {toasty} from "../../toast";
 import {renderAvatar, renderAvatarGroup} from "../../render";
 import {ThreadsDnaPerspective, ThreadsDvm} from "../../viewModels/threads.dvm";
@@ -110,6 +111,15 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
   }
 
   /** */
+  onClickEditChannel(ppAh: ActionId) {
+    this.dispatchEvent(new CustomEvent<ActionId>('edit-channel-clicked', {
+      detail: ppAh,
+      bubbles: true,
+      composed: true
+    }));
+  }
+
+  /** */
   onClickEditTopic(topicHash: ActionId, subjectName: string) {
     this.dispatchEvent(new CustomEvent<EditTopicRequest>('edit-topic-clicked', {
       detail: {topicHash, subjectName},
@@ -156,7 +166,11 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
         }));
         break;
       case "editTitle":
-        this.onClickEditTopic(target.address, target.title);
+        if (target.kind == "Channel") {
+          this.onClickEditChannel(target.address);
+        } else {
+          this.onClickEditTopic(target.address, target.title);
+        }
         break;
       case "comments":
         this.onClickCommentTopic(target.commentThread!, target.address, target.title);
@@ -171,6 +185,9 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
     if (!target) {
       return html``;
     }
+    const editItem = canRename(!!target.isAuthor, this.canEditStructure)
+      ? html`<ui5-menu-item id="editTitle" icon="edit" text=${msg("Edit Title")}></ui5-menu-item>`
+      : html``;
     const hideItem = target.hidden
       ? html`<ui5-menu-item id="show" icon="show" text=${msg("Show")}></ui5-menu-item>`
       : html`<ui5-menu-item id="hide" icon="hide" text=${msg("Hide")}></ui5-menu-item>`;
@@ -184,11 +201,12 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
             html`<ui5-menu-item id=${"move-" + topicAh.b64} text=${title}></ui5-menu-item>`)
         : [];
       return html`
+        ${editItem}
         ${moveItems.length? html`<ui5-menu-item icon="move" text=${msg("Move to category")}>${moveItems}</ui5-menu-item>` : html``}
         ${hideItem}`;
     }
     return html`
-      ${target.isAuthor? html`<ui5-menu-item id="editTitle" icon="edit" text=${msg("Edit Title")}></ui5-menu-item>` : html``}
+      ${editItem}
       <ui5-menu-item id="comments" icon="discussion" text=${msg("Category discussion")}></ui5-menu-item>
       ${hideItem}`;
   }
@@ -373,7 +391,10 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
             const menuBtn = html`
                 <ui5-button icon="overflow" tooltip=${msg("More")} design="Transparent"
                             class="menuBtn" style="${isSelected? "color: var(--vines-ink);" : ""}"
-                            @click=${(e: any) => this.openMenu(e, {kind: "Channel", address: ppAh, title: thread.title, hidden: !!isThreadHidden, topic: topicAh})}></ui5-button>`;
+                            @click=${(e: any) => this.openMenu(e, {
+                              kind: "Channel", address: ppAh, title: thread.title, hidden: !!isThreadHidden, topic: topicAh,
+                              isAuthor: this.cell.address.agentId.equals(thread.author),
+                            })}></ui5-button>`;
 
             /** Create an avatar group */
             const agents: AgentId[] = this._dvm.allCurrentOthers(undefined, ppAh);
