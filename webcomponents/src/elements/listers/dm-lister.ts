@@ -26,6 +26,15 @@ export class DmLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
   private _dragged: any;
 
+  /** Save the DM order as the drag left it on screen. Called on dragend, not drop: a release
+   *  between rows or past the ends of the list fires no drop on a row. */
+  saveDmOrder() {
+    const order = Array.from(this.shadowRoot!.querySelectorAll('sl-tooltip'))
+      .map(el => (el.children[0] as any)?.agent)
+      .filter(id => !!id);
+    localStorage.setItem("vinesDmOrder", JSON.stringify([...new Set(order)]));
+  }
+
   /** -- Properties -- */
 
   @property() showArchived?: string;
@@ -192,6 +201,7 @@ export class DmLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                    @dragend=${(e: DragEvent) => {
                        e.stopPropagation();
                        (e.currentTarget as HTMLElement).classList.remove('dragging');
+                       if (this._dragged) this.saveDmOrder();
                        this._dragged = null;
                        // Clean up any leftover drag-over highlights
                        this.shadowRoot?.querySelectorAll('.drag-over')
@@ -233,17 +243,9 @@ export class DmLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                        }
                    }}
                    @drop=${(e: any) => {
+                       /** The order is saved on dragend, which also fires when the mouse is
+                        *  released between rows or past the ends of the list */
                        e.preventDefault(); e.stopPropagation();
-                       const dmAgent = e.dataTransfer!.getData('dm');
-                       if (dmAgent) {
-                           const container = this as HTMLElement;
-                           const order = Array.from(container.shadowRoot!.querySelectorAll('sl-tooltip'))
-                                   .map(el => (el.children[0]! as any).agent)
-                                   .filter(id => id !== '');
-                           console.log("DM ORDER", order);
-                           const deduped = [...new Set(order)];
-                           localStorage.setItem("vinesDmOrder", JSON.stringify(deduped));
-                       }
                    }}                   
                    @click=${(_e: any) => this.dispatchEvent(threadJumpEvent(ppAh))}>
                   ${badge}

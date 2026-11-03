@@ -194,6 +194,39 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
   }
 
 
+  /** Save the category order as the drag left it on screen. Called on dragend, not drop:
+   *  releasing a little past the top or bottom of the list fires no drop, and the list
+   *  already shows the new order, so the release must keep it. */
+  saveTopicOrder() {
+    const container = this.shadowRoot!.getElementById('container')! as HTMLElement;
+    const order = [...new Set(Array.from(container.children).map(el => el.id).filter((id) => id !== ''))];
+    localStorage.setItem("vinesTopicOrder", JSON.stringify(order));
+  }
+
+
+  /** Save a row drag as it sits on screen, on dragend for the same reason as saveTopicOrder().
+   *  The row's panel order is saved as shown, and when it is another category, the source
+   *  order loses the row and the channel is moved. */
+  saveThreadDrag(dragged: HTMLElement, threadB64: string) {
+    const panel = dragged.parentElement as HTMLElement | null;
+    if (!panel) return;
+    const fromTopic: string = (dragged.children[0] as any)?.topic;
+    const toTopic = panel.id;
+    const orderOf = (p: HTMLElement) => [...new Set(
+      Array.from(p.children).map((el) => el.children[0]?.id ?? '').filter((id) => id !== ''))];
+    localStorage.setItem("vinesThreadOrder-" + toTopic, JSON.stringify(orderOf(panel)));
+    if (fromTopic && toTopic != fromTopic) {
+      const source = this.shadowRoot!.getElementById(fromTopic) as HTMLElement | null;
+      if (source) {
+        localStorage.setItem("vinesThreadOrder-" + fromTopic, JSON.stringify(orderOf(source)));
+      }
+      if (this.canEditStructure) {
+        this._pendingMove = [new ActionId(threadB64), new ActionId(toTopic)];
+      }
+    }
+  }
+
+
   /** Run the move a cross-category drop recorded. Called after dragend has repainted the
    *  list: changing the perspective while a row still sits where the drag left it would
    *  fight that repaint. */
@@ -372,6 +405,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
                        @dragend=${(e: DragEvent) => {
                            e.stopPropagation();
                            (e.currentTarget as HTMLElement).classList.remove('dragging');
+                           if (this._dragged) this.saveThreadDrag(this._dragged, ppAh.b64);
                            this._dragged = null;
                            // Clean up any leftover drag-over highlights
                            this.shadowRoot?.querySelectorAll('.drag-over')
@@ -538,6 +572,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
          }}
          @dragend=${(_e: any) => {
              this._dragged?.classList.remove('dragging');
+             if (this._dragged) this.saveTopicOrder();
              this._dragged = null;
              /** Force clear and repaint */
              render(nothing, this.shadowRoot!);
@@ -597,36 +632,9 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
              }
          }}
          @drop=${(e: any) => {
+            /** Nothing to do here: the order is saved on dragend, which also fires when the
+             *  mouse is released outside the list, where no drop happens */
             e.preventDefault();
-            const isTopic = e.dataTransfer!.getData('topic');
-            if (isTopic) {
-              const container = this.shadowRoot!.getElementById('container')! as HTMLElement;
-              const order = Array.from(container.children).map(el => el.id);
-              const deduped = [...new Set(order)];
-              localStorage.setItem("vinesTopicOrder", JSON.stringify(deduped));
-              return;
-            }
-            const thread = e.dataTransfer!.getData('thread');
-            if (thread && this._dragged) {
-              /** The row sits where it was dropped: that panel's order is saved as shown, and
-               *  when it is another category, the source order loses the row and the channel
-               *  is moved. */
-              const panel = this._dragged.parentElement as HTMLElement;
-              const fromTopic: string = this._dragged.children[0]!.topic;
-              const toTopic = panel.id;
-              const orderOf = (p: HTMLElement) => [...new Set(
-                Array.from(p.children).map((el) => el.children[0]?.id ?? '').filter((id) => id !== ''))];
-              localStorage.setItem("vinesThreadOrder-" + toTopic, JSON.stringify(orderOf(panel)));
-              if (toTopic != fromTopic) {
-                const source = this.shadowRoot!.getElementById(fromTopic) as HTMLElement | null;
-                if (source) {
-                  localStorage.setItem("vinesThreadOrder-" + fromTopic, JSON.stringify(orderOf(source)));
-                }
-                if (this.canEditStructure) {
-                  this._pendingMove = [new ActionId(thread), new ActionId(toTopic)];
-                }
-              }
-            }
          }}>
         ${treeItems}
     </div>`
