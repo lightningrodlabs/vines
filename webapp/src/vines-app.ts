@@ -33,7 +33,7 @@ import {
     onlineLoadedContext,
     toasty, hrl2Id, allFilesContext, networkCallerContext, networkStatsContext, NetworkStatsSource, getRandomHexColor, generateRandomName,
     renderWelcomeScreen, BeadInfo, determinerGroupProfile,
-    isStewarded, isStructureSteward,
+    isStewarded, isStructureSteward, isGroupStewardIn,
 } from "@vines/elements";
 import {setLocale} from "./localization";
 
@@ -91,6 +91,8 @@ export class VinesApp extends HappMultiElement {
 
   /** happId -> am I progenitor */
   private _amIprogenitorMap = new Map<string, boolean>();
+  /** happId -> am I a steward of the Moss group (looked up once, at startup) */
+  private _amIgroupStewardMap = new Map<string, boolean>();
 
 
   /** We-applet specifics */
@@ -193,6 +195,16 @@ export class VinesApp extends HappMultiElement {
           }
         } catch (e) {
           console.warn("<vines-app>.fromWe() failed to determine progenitor", e);
+        }
+        /** For the "group stewards" stewardship choices */
+        try {
+          const groupHash = appletInfo?.groupsHashes[0];
+          if (groupHash) {
+            const accs = await weServices.myAccountabilitiesPerGroup();
+            app._amIgroupStewardMap.set(appletGroup.appId, isGroupStewardIn(accs, groupHash));
+          }
+        } catch (e) {
+          console.warn("<vines-app>.fromWe() failed to determine group stewardship", e);
         }
       }
       for (const group of appletInfo?.groupsHashes ?? []) {
@@ -518,7 +530,12 @@ export class VinesApp extends HappMultiElement {
     /** Stewardship: the instance flag and whether this agent may change its structure */
     const props = this.threadsDvm(0).dnaProperties;
     const stewarded = isStewarded(props);
-    const steward = isStructureSteward(props, this.cells[0]!.address.agentId.b64, !!progenitor);
+    const steward = isStructureSteward(props, {
+      myKeyB64: this.cells[0]!.address.agentId.b64,
+      isInstaller: !!progenitor,
+      /** Standalone has no group: its creator stands in for the group's stewards */
+      isGroupSteward: this._amIgroupStewardMap.get(happId) ?? !!progenitor,
+    });
 
     let view = html``;
     if (this.appletView) {

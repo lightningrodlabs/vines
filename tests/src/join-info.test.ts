@@ -30,7 +30,9 @@ test('the generic decoder still reads a Vines share code', () => {
 });
 
 test('the installed cell properties say whether the space is stewarded', () => {
-  assert.isTrue(isStewardedProperties(encode({ groupName: 'x', stewarded: true, stewards: [] })));
-  assert.isFalse(isStewardedProperties(encode({ groupName: 'x', stewarded: false, stewards: [] })));
+  assert.isTrue(isStewardedProperties(encode({ groupName: 'x', stewardship: 'installer', stewards: [] })));
+  assert.isFalse(isStewardedProperties(encode({ groupName: 'x', stewardship: 'everyone', stewards: [] })));
   assert.isFalse(isStewardedProperties(encode({ groupName: 'x' })));
+  /** The old flag no longer counts */
+  assert.isFalse(isStewardedProperties(encode({ groupName: 'x', stewarded: true, stewards: [] })));
 });

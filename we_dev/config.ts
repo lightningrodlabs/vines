@@ -57,13 +57,13 @@ export default defineConfig({
           joiningAgents: [2],
         },
         {
-          // Same tool, stewarded: Alex installs it and is the only steward, so
+          // Same tool, stewardship 'installer': Alex installs it and is the only steward, so
           // Billy should not see the category, channel, move and import controls.
           name: 'Vines Hot Reload',
           instanceName: 'Vines Stewarded',
           registeringAgent: 1,
           joiningAgents: [2],
-          properties: { rVines: { stewarded: true } },
+          properties: { rVines: { stewardship: 'installer' } },
         },
       ],
     },

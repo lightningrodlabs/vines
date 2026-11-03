@@ -19,8 +19,9 @@ export function decodeVinesJoinInfo(shareCode: string): VinesJoinInfo {
   return decodeHappJoinInfo(shareCode) as VinesJoinInfo;
 }
 
-/** Whether an installed cell's DNA properties (msgpack bytes from its DnaModifiers) say stewarded */
+/** Whether an installed cell's DNA properties (msgpack bytes from its DnaModifiers) say stewarded.
+ *  Standalone only ever installs "everyone" (the default) or "installer". */
 export function isStewardedProperties(properties: Uint8Array): boolean {
-  const props = decode(properties) as {stewarded?: boolean} | null;
-  return !!props?.stewarded;
+  const props = decode(properties) as {stewardship?: string} | null;
+  return props?.stewardship !== undefined && props.stewardship !== "everyone";
 }

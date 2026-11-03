@@ -3,32 +3,104 @@
   "installOptions": [
     {
       "role": "rVines",
-      "property": "stewarded",
-      "kind": "boolean",
+      "property": "stewardship",
+      "kind": "stringChoice",
       "label": {
-        "en": "Stewarded",
-        "de": "Mit Verwalter",
-        "fr": "Avec Référents",
-        "es": "Con Cuidador",
-        "tr": "Rehberli",
-        "it": "Con Referente",
-        "pt": "Com Referente",
-        "ja": "世話人あり",
-        "nl": "Met Verzorger"
+        "en": "Who shapes the structure",
+        "de": "Wer die Struktur gestaltet",
+        "fr": "Qui façonne la structure",
+        "es": "Quién da forma a la estructura",
+        "tr": "Yapıyı kim şekillendirir",
+        "it": "Chi definisce la struttura",
+        "pt": "Quem molda a estrutura",
+        "ja": "構造を決める人",
+        "nl": "Wie de structuur vormgeeft"
       },
       "description": {
-        "en": "When on, only stewards can create categories and channels or move channels between categories. This can't be changed later.",
-        "de": "Wenn aktiviert, können nur Verwalter Kategorien und Kanäle erstellen oder Kanäle zwischen Kategorien verschieben. Dies kann später nicht geändert werden.",
-        "fr": "Si activé, seuls les Référents peuvent créer des catégories et des canaux ou déplacer des canaux entre catégories. Ce choix ne peut pas être modifié ensuite.",
-        "es": "Si está activado, solo los Cuidadores pueden crear categorías y canales o mover canales entre categorías. No se puede cambiar después.",
-        "tr": "Açıksa yalnızca Rehberler kategori ve kanal oluşturabilir veya kanalları kategoriler arasında taşıyabilir. Bu daha sonra değiştirilemez.",
-        "it": "Se attivo, solo i Referenti possono creare categorie e canali o spostare canali tra categorie. Non può essere modificato in seguito.",
-        "pt": "Se ativado, apenas Referentes podem criar categorias e canais ou mover canais entre categorias. Isso não pode ser alterado depois.",
-        "ja": "オンにすると、世話人のみがカテゴリとチャンネルの作成、およびカテゴリ間のチャンネル移動ができます。後から変更することはできません。",
-        "nl": "Indien ingeschakeld kunnen alleen verzorgers categorieën en kanalen aanmaken of kanalen tussen categorieën verplaatsen. Dit kan later niet worden gewijzigd."
+        "en": "Who can create categories and channels and move channels between categories. Group stewards follow the group's current stewards. This can't be changed later.",
+        "de": "Wer Kategorien und Kanäle erstellen und Kanäle zwischen Kategorien verschieben kann. Gruppenverwalter richten sich nach den aktuellen Verwaltern der Gruppe. Dies kann später nicht geändert werden.",
+        "fr": "Qui peut créer des catégories et des canaux et déplacer des canaux entre catégories. Les Référents du groupe suivent les Référents actuels du groupe. Ce choix ne peut pas être modifié ensuite.",
+        "es": "Quién puede crear categorías y canales y mover canales entre categorías. Los Cuidadores del grupo siguen a los Cuidadores actuales del grupo. No se puede cambiar después.",
+        "tr": "Kategori ve kanal oluşturabilen ve kanalları kategoriler arasında taşıyabilen kişiler. Grup Rehberleri, grubun mevcut Rehberlerini izler. Bu daha sonra değiştirilemez.",
+        "it": "Chi può creare categorie e canali e spostare canali tra categorie. I Referenti del gruppo seguono i Referenti attuali del gruppo. Non può essere modificato in seguito.",
+        "pt": "Quem pode criar categorias e canais e mover canais entre categorias. Os Referentes do grupo seguem os Referentes atuais do grupo. Isso não pode ser alterado depois.",
+        "ja": "カテゴリとチャンネルの作成、およびカテゴリ間のチャンネル移動ができる人。グループの世話人は、その時点のグループの世話人に従います。後から変更することはできません。",
+        "nl": "Wie categorieën en kanalen kan aanmaken en kanalen tussen categorieën kan verplaatsen. Groepsverzorgers volgen de huidige verzorgers van de groep. Dit kan later niet worden gewijzigd."
       },
       "required": false,
-      "default": false
+      "default": "everyone",
+      "choices": [
+        {
+          "value": "everyone",
+          "label": {
+            "en": "Everyone",
+            "de": "Alle",
+            "fr": "Tout le monde",
+            "es": "Todos",
+            "tr": "Herkes",
+            "it": "Tutti",
+            "pt": "Todos",
+            "ja": "全員",
+            "nl": "Iedereen"
+          }
+        },
+        {
+          "value": "groupStewards",
+          "label": {
+            "en": "Group stewards",
+            "de": "Gruppenverwalter",
+            "fr": "Référents du groupe",
+            "es": "Cuidadores del grupo",
+            "tr": "Grup Rehberleri",
+            "it": "Referenti del gruppo",
+            "pt": "Referentes do grupo",
+            "ja": "グループの世話人",
+            "nl": "Groepsverzorgers"
+          }
+        },
+        {
+          "value": "installer",
+          "label": {
+            "en": "The installer",
+            "de": "Die installierende Person",
+            "fr": "La personne qui installe",
+            "es": "Quien instala",
+            "tr": "Kuran kişi",
+            "it": "Chi installa",
+            "pt": "Quem instala",
+            "ja": "インストールした人",
+            "nl": "De installateur"
+          }
+        },
+        {
+          "value": "installerAndPeople",
+          "label": {
+            "en": "The installer and the stewards below",
+            "de": "Die installierende Person und die Verwalter unten",
+            "fr": "La personne qui installe et les Référents ci-dessous",
+            "es": "Quien instala y los Cuidadores de abajo",
+            "tr": "Kuran kişi ve aşağıdaki Rehberler",
+            "it": "Chi installa e i Referenti qui sotto",
+            "pt": "Quem instala e os Referentes abaixo",
+            "ja": "インストールした人と下記の世話人",
+            "nl": "De installateur en de verzorgers hieronder"
+          }
+        },
+        {
+          "value": "groupStewardsAndPeople",
+          "label": {
+            "en": "Group stewards and the stewards below",
+            "de": "Gruppenverwalter und die Verwalter unten",
+            "fr": "Les Référents du groupe et les Référents ci-dessous",
+            "es": "Los Cuidadores del grupo y los Cuidadores de abajo",
+            "tr": "Grup Rehberleri ve aşağıdaki Rehberler",
+            "it": "I Referenti del gruppo e i Referenti qui sotto",
+            "pt": "Os Referentes do grupo e os Referentes abaixo",
+            "ja": "グループの世話人と下記の世話人",
+            "nl": "Groepsverzorgers en de verzorgers hieronder"
+          }
+        }
+      ]
     },
     {
       "role": "rVines",
@@ -46,15 +118,15 @@
         "nl": "Verzorgers"
       },
       "description": {
-        "en": "Members besides the installer who can create categories and channels in a stewarded instance.",
-        "de": "Mitglieder, die neben der installierenden Person in einer Instanz mit Verwaltern Kategorien und Kanäle erstellen dürfen.",
-        "fr": "Membres qui, en plus de la personne qui installe, peuvent créer des catégories et des canaux dans une instance avec Référents.",
-        "es": "Miembros que, además de quien instala, pueden crear categorías y canales en una instancia con Cuidadores.",
-        "tr": "Rehberli bir örnekte, kuran kişinin yanı sıra kategori ve kanal oluşturabilen üyeler.",
-        "it": "Membri che, oltre a chi installa, possono creare categorie e canali in un'istanza con Referenti.",
-        "pt": "Membros que, além de quem instala, podem criar categorias e canais numa instância com Referentes.",
-        "ja": "世話人ありのインスタンスで、インストールした人に加えてカテゴリとチャンネルを作成できるメンバー。",
-        "nl": "Leden die naast de installateur categorieën en kanalen kunnen aanmaken in een instantie met verzorgers."
+        "en": "Used only by the choices above that include \"the stewards below\".",
+        "de": "Wird nur bei den Optionen oben verwendet, die „die Verwalter unten“ einschließen.",
+        "fr": "Utilisé uniquement par les choix ci-dessus qui incluent « les Référents ci-dessous ».",
+        "es": "Solo se usa en las opciones de arriba que incluyen «los Cuidadores de abajo».",
+        "tr": "Yalnızca yukarıda \"aşağıdaki Rehberler\" seçeneğini içeren seçimlerde kullanılır.",
+        "it": "Usato solo dalle scelte qui sopra che includono «i Referenti qui sotto».",
+        "pt": "Usado apenas pelas opções acima que incluem «os Referentes abaixo».",
+        "ja": "上の選択肢のうち「下記の世話人」を含むものでのみ使われます。",
+        "nl": "Alleen gebruikt bij de keuzes hierboven met „de verzorgers hieronder”."
       },
       "required": false,
       "maxItems": 50

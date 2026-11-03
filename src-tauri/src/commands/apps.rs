@@ -44,7 +44,7 @@ pub async fn install(handle: tauri::AppHandle, name: String, seed: Option<String
       None => hash_string(&name)?,
    };
    // A stewarded instance gets the rVines role's properties from the bundled manifest
-   // with `stewarded` set. Role properties replace the manifest's wholesale, so the
+   // with `stewardship` set. Role properties replace the manifest's wholesale, so the
    // whole set is sent, not the one field. Unstewarded installs send nothing, as before.
    let mut roles_settings = HashMap::new();
    if stewarded == Some(true) {
@@ -74,7 +74,8 @@ const VINES_ROLE_NAME: &str = "rVines";
 
 
 /// The rVines role's provisioning settings for a stewarded instance: the manifest's
-/// default properties with `stewarded: true`.
+/// default properties with `stewardship: "installer"`, so only the creator shapes the
+/// structure (standalone has no group, hence no group stewards and no member picker).
 fn stewarded_role_settings() -> Result<RoleSettings, String> {
    let bundle = happ_bundle();
    let role = bundle
@@ -88,7 +89,7 @@ fn stewarded_role_settings() -> Result<RoleSettings, String> {
    let serde_json::Value::Object(ref mut map) = value else {
       return Err(format!("Role {VINES_ROLE_NAME} properties are not a map"));
    };
-   map.insert("stewarded".to_string(), serde_json::Value::Bool(true));
+   map.insert("stewardship".to_string(), serde_json::Value::String("installer".to_string()));
    let properties: YamlProperties = serde_json::from_value(value).map_err(|e| e.to_string())?;
    Ok(RoleSettings::Provisioned {
       membrane_proof: None,
