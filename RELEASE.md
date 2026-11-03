@@ -46,6 +46,14 @@ Holochain 0.7.1 commit (`294f34a`, the pins on top of `hdk-7.0` 466357f). A
 `submodules/files` checkout at any other Rust state produces a different happ,
 which `scripts/release-happ.sh` rejects.
 
+DNA version 1.31.0 (still Holochain 0.7.1) is again a new network. The threads
+zomes changed: files, voice messages, assets and edits in DMs, more integrity
+validation, and the `stewarded` / `stewards` DNA properties. 1.31.x agents
+cannot see 1.30.x conversations, so a group upgrades together and carries
+content across with Export/Import. Stewarded instances need Moss 0.16.0-rc.4
+or later to offer the install options; earlier Moss installs every instance
+unstewarded. Its `rFiles` DNA was built from files `hdk-7.0` at `d5f74a6`.
+
 ## Why the happ is frozen (never rebuilt)
 
 The zome wasm embeds the builder's absolute paths (`~/.cargo/...` and source
@@ -121,7 +129,7 @@ The workflow run summary (and the release body) contains:
 ```
 
 Add a new `versions[]` entry for `vines` in the 0.16 curation list
-(`versionBranch: "1.30.x"`; 1.29.x was the Holochain 0.7.0 network) with the new
+(`versionBranch: "1.31.x"`; 1.30.x and 1.29.x are earlier networks) with the new
 `version`, the release's `vines-we_applet.webhapp` `url`, and these hashes.
 The first entry of a new DNA line carries a new `happSha256` and goes on a new
 `versionBranch`. Later UI-only releases on the line keep that `happSha256`, so
