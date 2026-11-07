@@ -1,10 +1,11 @@
 import {css, html, PropertyValues, TemplateResult} from "lit";
-import {customElement, property} from "lit/decorators.js";
+import {customElement, property, state} from "lit/decorators.js";
 import {msg} from "@lit/localize";
 import {consume} from "@lit/context";
 import {ActionId, AgentId, delay, DnaElement, HAPP_BUILD_MODE, HappBuildModeType, ValidatedBy} from "@ddd-qc/lit-happ";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
 import 'emoji-picker-element';
+import {countQuickReaction, EMOJI_DATA_SOURCE, quickReactions, refreshQuickReactions} from "../../emoji-reactions";
 
 import {renderAvatar, renderAvatarGroup, renderProfileAvatar} from "../../render";
 import {MyValidationReceiptSet, ThreadsEntryType} from "../../bindings/threads.types";
@@ -108,6 +109,7 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
     super.disconnectedCallback();
     this._visibility?.disconnect();
     this._visibility = undefined;
+    this.clearQuickReactions();
   }
 
 
@@ -152,6 +154,10 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
     if (this._dvm && (changedProperties.has("hash"))) {
       /*await*/ this.loadBead(GetStrategy.Local);
       this.canEdit = false;
+      this.clearQuickReactions();
+    }
+    if (this.threadsPerspective && changedProperties.has("threadsPerspective")) {
+      this.settleQuickReactions();
     }
   }
 
@@ -208,6 +214,126 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
   onClickReply() {
     this.dispatchEvent(new CustomEvent<ActionId>('reply-clicked', {detail: this.hash, bubbles: true, composed: true,}));
   }
+
+  /** -- Quick reactions -- */
+
+  /**
+   * A reaction reaches the perspective only when its link comes back, a moment after
+   * the zome call. Until then a button would still show the old state, and a second
+   * click would repeat the first instead of undoing it. So a click sets the state the
+   * user wants (_reactionWanted) and the button shows it at once; calls go out one at
+   * a time, each after the perspective shows the previous one (_reactionSent).
+   */
+  private _reactionWanted = new Map<string, boolean>();
+  private _reactionSent = new Map<string, boolean>();
+  private _reactionTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** After this, stop waiting for the link and show the perspective again */
+  private static readonly REACTION_WAIT_MS = 15_000;
+
+  private hasMyReaction(emoji: string): boolean {
+    return this.threadsPerspective.hasEmojiReaction(this.hash, this.cell.address.agentId, emoji);
+  }
+
+  /** What a quick reaction button shows: the user's last click, else the perspective */
+  private showsMyReaction(emoji: string): boolean {
+    return this._reactionWanted.get(emoji) ?? this.hasMyReaction(emoji);
+  }
+
+  /** Each click toggles what the button shows */
+  onClickQuickReaction(emoji: string) {
+    const wanted = !this.showsMyReaction(emoji);
+    this._reactionWanted.set(emoji, wanted);
+    if (wanted) {
+      /*await*/ countQuickReaction(emoji).then(() => refreshQuickReactions());
+    }
+    this.sendQuickReaction(emoji);
+    this.requestUpdate();
+  }
+
+  /** Send the wanted state, unless a call is still waiting for its link */
+  private sendQuickReaction(emoji: string) {
+    const wanted = this._reactionWanted.get(emoji);
+    if (wanted === undefined || this._reactionSent.has(emoji)) {
+      return;
+    }
+    if (this.hasMyReaction(emoji) === wanted) {
+      this._reactionWanted.delete(emoji);
+      return;
+    }
+    this._reactionSent.set(emoji, wanted);
+    this._reactionTimers.set(emoji, setTimeout(() => this.dropQuickReaction(emoji), ChatItem.REACTION_WAIT_MS));
+    const call = wanted? this._dvm.publishEmoji(this.hash, emoji) : this._dvm.unpublishEmoji(this.hash, emoji);
+    call.catch((e) => {
+      console.error("Quick reaction failed", emoji, e);
+      this.dropQuickReaction(emoji);
+    });
+  }
+
+  /** The perspective changed: a sent call whose link arrived lets the next one go */
+  private settleQuickReactions() {
+    for (const [emoji, sent] of [...this._reactionSent]) {
+      if (this.hasMyReaction(emoji) === sent) {
+        clearTimeout(this._reactionTimers.get(emoji));
+        this._reactionTimers.delete(emoji);
+        this._reactionSent.delete(emoji);
+        this.sendQuickReaction(emoji);
+      }
+    }
+  }
+
+  /** Give up on a reaction: the button shows the perspective again */
+  private dropQuickReaction(emoji: string) {
+    clearTimeout(this._reactionTimers.get(emoji));
+    this._reactionTimers.delete(emoji);
+    this._reactionSent.delete(emoji);
+    this._reactionWanted.delete(emoji);
+    this.requestUpdate();
+  }
+
+  private clearQuickReactions() {
+    for (const timer of this._reactionTimers.values()) {
+      clearTimeout(timer);
+    }
+    this._reactionTimers.clear();
+    this._reactionSent.clear();
+    this._reactionWanted.clear();
+  }
+
+
+  /** -- Hover bar -- */
+
+  /**
+   * The emoji picker and the "More" menu open from the hover bar. UI5 closes a popover
+   * whose opener disappears, so the bar must stay while either is open: on the way from
+   * the button to the picker, the pointer can cross outside the message row.
+   */
+  private isHoverPopupOpen(): boolean {
+    const popover = this.shadowRoot!.getElementById("emojiPopover") as Popover | null;
+    const menu = this.shadowRoot!.getElementById("moreMenu") as Menu | null;
+    return !!popover?.open || !!menu?.open;
+  }
+
+  private setHoverBarShown(shown: boolean) {
+    const bar = this.shadowRoot!.getElementById("buttonsPop") as HTMLElement | null;
+    if (bar) {
+      bar.style.display = shown? "flex" : "none";
+    }
+  }
+
+  /**
+   * A popup closed: drop the bar too, unless the pointer is back on the row.
+   * One frame later, because "Add Reaction" in the More menu opens the picker
+   * as the menu closes.
+   */
+  private onHoverPopupClosed() {
+    requestAnimationFrame(() => {
+      const row = this.shadowRoot!.querySelector(".chatItem");
+      if (!row?.matches(":hover") && !this.isHoverPopupOpen()) {
+        this.setHoverBarShown(false);
+      }
+    });
+  }
+
 
   /** */
   onClickAddEmoji(toggle = false) {
@@ -353,6 +479,9 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
 
 
   private _checkValidationInterval: any = undefined;
+
+  /** The user's most used emoji, refreshed each time the pointer enters the row */
+  @state() private _quickReactions: string[] = quickReactions();
 
   /** */
   override render(): TemplateResult<1> {
@@ -534,14 +663,22 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
     let sideButtons = [menuButton];
     //console.log("<chat-item> shortmenu", this.shortmenu)
     if (!this.shortmenu) {
-      sideButtons = [starButton, reactionButton, replyButton, commentButton, menuButton];
+      const quickButtons = this._quickReactions.map((emoji) => {
+        const iReacted = this.showsMyReaction(emoji);
+        return html`
+            <button class="quick-reaction ${iReacted? "reacted" : ""}"
+                    title=${iReacted? msg("Remove reaction") : msg("React with") + " " + emoji}
+                    @click=${(_e: any) => this.onClickQuickReaction(emoji)}>${emoji}</button>`;
+      });
+      sideButtons = [reactionButton, ...quickButtons, html`<span class="bar-divider"></span>`];
       /** My text message, in a channel or a DM (an encrypted bead whose inner is text) */
       if (baseBeadInfo.beadType == ThreadsEntryType.TextBead && isMine) {
-        sideButtons.unshift(html`
-            <ui5-button id="star-btn" icon="edit" tooltip=${msg("Edit")} design="Transparent" style="border:none;"
+        sideButtons.push(html`
+            <ui5-button id="edit-btn" icon="edit" tooltip=${msg("Edit")} design="Transparent" style="border:none;"
                         @click=${(_e: any) => this.canEdit = true}></ui5-button>
         `);
       }
+      sideButtons.push(starButton, replyButton, commentButton, menuButton);
     }
 
     let timeZone = "UTC";
@@ -613,15 +750,18 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
             <!-- main horizontal div (row) -->
             <div id=${"chat-item__" + this.hash.b64} class="chatItem"
                  @mouseenter=${(_e: any) => {
-                     const popover = this.shadowRoot!.getElementById("buttonsPop") as HTMLElement;
-                     if (popover) {
-                         popover.style.display = "block";
+                     this.setHoverBarShown(true);
+                     if (!this.shortmenu) {
+                         refreshQuickReactions().then((q) => {
+                             if (q.join() !== this._quickReactions.join()) {
+                                 this._quickReactions = q;
+                             }
+                         });
                      }
                  }}
                  @mouseleave=${(_e: any) => {
-                     const popover = this.shadowRoot!.getElementById("buttonsPop") as HTMLElement;
-                     if (popover) {
-                         popover.style.display = "none";
+                     if (!this.isHoverPopupOpen()) {
+                         this.setHoverBarShown(false);
                      }
                  }}>
                 <!-- avatar column -->
@@ -664,8 +804,9 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
                 </div>
                 <!-- Popovers -->
                 ${noPopover ? html`` : html`<div id="buttonsPop">${sideButtons}</div>`}
-                <ui5-popover id="emojiPopover" header-text=${msg("Add Reaction")}>
-                    <emoji-picker class="light" style="display: block"
+                <ui5-popover id="emojiPopover" header-text=${msg("Add Reaction")}
+                             @close=${() => this.onHoverPopupClosed()}>
+                    <emoji-picker class="light" data-source=${EMOJI_DATA_SOURCE}
                                   @emoji-click=${(event: any) => {
                                       const unicode = event?.detail?.unicode
                                       console.log("emoji-click: " + unicode)
@@ -678,7 +819,8 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
                                       }
                                   }}></emoji-picker>
                 </ui5-popover>
-                <ui5-menu id="moreMenu" @item-click=${this.onMoreMenu}>
+                <ui5-menu id="moreMenu" @item-click=${this.onMoreMenu}
+                          @close=${() => this.onHoverPopupClosed()}>
                     <ui5-menu-item id="addReaction" icon="feedback" text=${msg("Add Reaction")}></ui5-menu-item>
                     ${isFavorite
                             ? html`
@@ -764,6 +906,51 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
           top: -14px;
           right: 5px;
           z-index: 10;
+          align-items: center;
+        }
+
+        .quick-reaction {
+          font-size: 1.1rem;
+          line-height: 1;
+          width: 2rem;
+          height: 2rem;
+          padding: 0;
+          border: 1px solid transparent;
+          border-radius: 6px;
+          background: transparent;
+          cursor: pointer;
+        }
+
+        .quick-reaction:hover {
+          background: var(--vines-surface-tint);
+        }
+
+        .quick-reaction.reacted {
+          border-color: var(--vines-accent-soft);
+          background: var(--vines-surface-tint);
+        }
+
+        .bar-divider {
+          width: 1px;
+          align-self: stretch;
+          margin: 6px 2px;
+          background: var(--vines-border);
+        }
+
+        /* The app has only a light theme: keep the picker light and on the app palette */
+        emoji-picker {
+          display: block;
+          --background: var(--vines-surface);
+          --border-color: var(--vines-border);
+          --button-hover-background: var(--vines-surface-tint);
+          --button-active-background: var(--vines-accent-soft);
+          --indicator-color: var(--vines-accent);
+          --input-border-color: var(--vines-border);
+          --input-font-color: var(--vines-ink);
+          --input-placeholder-color: var(--vines-ink-muted);
+          --input-border-radius: var(--vines-radius-s);
+          --outline-color: var(--vines-accent);
+          --category-font-color: var(--vines-ink);
         }
 
         #agentName {

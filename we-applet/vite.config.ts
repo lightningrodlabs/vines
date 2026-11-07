@@ -55,7 +55,9 @@ export default defineConfig({
          *  table's Type icons and row menus, and the image viewer's download button.
          *  webapp/vite.config.ts is separate: the standalone webapp does not go
          *  through setup(), so /shoelace-assets is right there. */
-        {src: '../node_modules/@shoelace-style/shoelace/dist/assets', dest: DIST_FOLDER}
+        {src: '../node_modules/@shoelace-style/shoelace/dist/assets', dest: DIST_FOLDER},
+        /** Read by the emoji picker: EMOJI_DATA_SOURCE in webcomponents/src/emoji-reactions.ts */
+        {src: '../node_modules/emoji-picker-element-data/en/emojibase/data.json', dest: DIST_FOLDER + "/emoji-picker-data"}
       ]
     }),
     //dts(),

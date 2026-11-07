@@ -29,7 +29,9 @@ export default defineConfig({
               { src: "./icon.png", dest: "./" },
               { src: "./add-to-pocket.svg", dest: "./" },
               { src: "./vines-mark.png", dest: "./" },
-              { src: '../node_modules/@shoelace-style/shoelace/dist/assets', dest: "shoelace-assets" }
+              { src: '../node_modules/@shoelace-style/shoelace/dist/assets', dest: "shoelace-assets" },
+              /** Read by the emoji picker: EMOJI_DATA_SOURCE in webcomponents/src/emoji-reactions.ts */
+              { src: '../node_modules/emoji-picker-element-data/en/emojibase/data.json', dest: "emoji-picker-data" }
           ]
     }),
     dts(),
