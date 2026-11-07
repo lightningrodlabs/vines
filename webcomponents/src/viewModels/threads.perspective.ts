@@ -187,6 +187,10 @@ export class ThreadsPerspective {
   /** Bumped each time a thread is filed under a different subject. comparable() otherwise
    *  only counts things, and a move changes no count, so subscribers would not be told. */
   filingChanges: number = 0;
+  /** Bumped on each stored or removed emoji reaction, for the same reason: comparable()
+   *  counts the beads that have reactions, and a reaction on a bead that already has one
+   *  changes no count, so the message would not update. */
+  emojiReactionChanges: number = 0;
   /** PathEntryHash -> [DnaId, SubjectHash][] */
   subjectsPerType: EntryIdMap<[DnaId, AnyId][]> = new EntryIdMap();
   ///* name string -> ppAh */
@@ -217,7 +221,7 @@ export class ThreadsPerspective {
       flags: this.flags.size,
       threadTitles: Array.from(this.threads.values()).map((thread) => thread.title),
       beads: this.beads.size,
-      emojiReactions: this.emojiReactions.size,
+      emojiReactions: this.emojiReactionChanges,
       appletSubjectTypes: this.appletSubjectTypes.size,
       dmAgents: this.dmAgents.size,
       decBeads: this.decBeads.size,
@@ -1269,6 +1273,7 @@ export class ThreadsPerspectiveMutable extends ThreadsPerspective {
     const agentEmojis = this.emojiReactions.get(beadAh)!.get(agent)!;
     agentEmojis.push(emoji);
     this.emojiReactions.get(beadAh)!.set(agent, agentEmojis);
+    this.emojiReactionChanges += 1;
   }
 
 
@@ -1292,6 +1297,7 @@ export class ThreadsPerspectiveMutable extends ThreadsPerspective {
     }
     const filtered = agentEmojis.filter((e) => !(e == emoji));
     this.emojiReactions.get(beadAh)!.set(agent, filtered);
+    this.emojiReactionChanges += 1;
     console.debug("unstoreEmojiReaction() set", filtered);
     /** Delete empty maps */
     if (this.emojiReactions.get(beadAh)!.get(agent)!.length == 0) {
@@ -1442,6 +1448,7 @@ export class ThreadsPerspectiveMutable extends ThreadsPerspective {
     //console.log("import() beads", this.beads);
     /** this._emojiReactions */
     this.emojiReactions.clear();
+    this.emojiReactionChanges += 1;
     //console.log("import() emojiReactions", snapshot.emojiReactions);
     for (const [beadAhB64, pairs] of snapshot.emojiReactions) {
       const beadAh = new ActionId(beadAhB64);
