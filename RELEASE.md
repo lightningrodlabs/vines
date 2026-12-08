@@ -54,6 +54,13 @@ content across with Export/Import. Stewarded instances need Moss 0.16.0-rc.4
 or later to offer the install options; earlier Moss installs every instance
 unstewarded. Its `rFiles` DNA was built from files `hdk-7.0` at `d5f74a6`.
 
+DNA version 1.32.0 (still Holochain 0.7.1) is again a new network. The threads
+coordinator zome changed: a bead's global time-index entry carries flags (for
+example `@all` mentions), and `probe_all_latest` returns them. The integrity
+zome did not change. 1.32.x agents cannot see 1.31.x conversations, so a group
+upgrades together and carries content across with Export/Import. Its `rFiles`
+DNA is the same build as in 1.31.0, from files `hdk-7.0` at `d5f74a6`.
+
 ## Why the happ is frozen (never rebuilt)
 
 The zome wasm embeds the builder's absolute paths (`~/.cargo/...` and source
@@ -129,7 +136,7 @@ The workflow run summary (and the release body) contains:
 ```
 
 Add a new `versions[]` entry for `vines` in the 0.16 curation list
-(`versionBranch: "1.31.x"`; 1.30.x and 1.29.x are earlier networks) with the new
+(`versionBranch: "1.32.x"`; 1.31.x and 1.29.x are earlier networks) with the new
 `version`, the release's `vines-we_applet.webhapp` `url`, and these hashes.
 The first entry of a new DNA line carries a new `happSha256` and goes on a new
 `versionBranch`. Later UI-only releases on the line keep that `happSha256`, so
