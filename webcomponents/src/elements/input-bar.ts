@@ -227,8 +227,9 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     }
     /** Make sure input stays focused after committing. Not while the user is typing somewhere
      *  else (editing a message, a dialog): this runs on every re-render, and a presence or
-     *  typing signal must not pull the caret away. */
-    if (!isTypingElsewhere(this.inputElem)) {
+     *  typing signal must not pull the caret away. Nor while focus is outside this frame
+     *  (e.g. a Moss dialog): focus() from an iframe takes the focus back from the host. */
+    if (document.hasFocus() && !isTypingElsewhere(this.inputElem)) {
       this.focusInput();
     }
   }
