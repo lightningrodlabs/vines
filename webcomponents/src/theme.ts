@@ -246,7 +246,7 @@ export const themeStyles: CSSResult = css`
      component's shadow root, so a document-level value never reaches them. A rule on the
      element from the outer tree does outrank \`:host\`, which is why these live here and are
      part of sharedStyles and of the document sheet. */
-  ui5-input, ui5-multi-input, ui5-combobox, ui5-multi-combobox, ui5-date-picker, ui5-step-input {
+  ui5-input, ui5-multi-input, ui5-combobox, ui5-multi-combobox, ui5-date-picker, ui5-step-input, ui5-select {
     /* the focus ring follows the field's corner; Horizon draws it at .25rem */
     --_ui5_input_focus_border_radius: var(--_ui5_input_border_radius);
   }

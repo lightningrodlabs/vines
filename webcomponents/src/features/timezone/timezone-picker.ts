@@ -2,12 +2,13 @@ import {LitElement, html, css} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {sharedStyles} from "../../styles";
 import {allTimezones, formatTimezone} from "./utils";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 
 /**
  *
  * @fires timezone-changed - Fires when a timezone is selected with the selected timezone as detail
  */
+@localized()
 @customElement('timezone-picker')
 export class TimezonePicker extends LitElement {
 

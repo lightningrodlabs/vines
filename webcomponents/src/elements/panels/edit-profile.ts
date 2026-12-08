@@ -10,11 +10,13 @@ import "@ui5/webcomponents/dist/Button.js";
 
 import "@shoelace-style/shoelace/dist/components/avatar/avatar.js"
 import "@shoelace-style/shoelace/dist/components/color-picker/color-picker.js"
-import "@shoelace-style/shoelace/dist/components/radio/radio.js";
-import "@shoelace-style/shoelace/dist/components/radio-group/radio-group.js"
+import "@ui5/webcomponents/dist/Select.js";
+import "@ui5/webcomponents/dist/Option.js";
+import "@ui5/webcomponents/dist/Icon.js";
+import "@ui5/webcomponents-icons/dist/translate.js";
 
 import {Profile as ProfileMat} from "@ddd-qc/profiles-dvm";
-import {getRandomHexColor} from "../../utils";
+import {getRandomHexColor, LANGUAGE_NAMES} from "../../utils";
 
 
 /** Crop the image and return a base64 bytes string of its content */
@@ -70,6 +72,10 @@ export class EditProfile extends LitElement {
 
   @property({type: Boolean})
   allowCancel = false;
+
+  /** Language picked when the profile has none, e.g. Moss's language on first launch */
+  @property()
+  defaultLang: string = "en";
 
   @state() private _avatar: string | undefined;
 
@@ -241,9 +247,8 @@ export class EditProfile extends LitElement {
     fields['avatar'] = this._avatar? this._avatar : "";
 
     /** lang */
-    const langRadioGroup = this.shadowRoot!.getElementById("langRadioGroup") as any;
-    console.log({langRadioGroup});
-    fields['lang'] = langRadioGroup.value? langRadioGroup.value : "";
+    const langSelect = this.shadowRoot!.getElementById("langSelect") as any;
+    fields['lang'] = langSelect.value? langSelect.value : "";
 
     /** Color */
     const colorPicker = this.shadowRoot!.getElementById("colorPicker") as any;
@@ -318,22 +323,15 @@ export class EditProfile extends LitElement {
                                .value=${this.profile && this.profile.fields['color']? this.profile.fields['color'] : getRandomHexColor()}></sl-color-picker>
         </div>
 
-        <div class="row">
+        <div class="row" style="align-items: center;">
             <span style="font-size:18px;padding-right:10px;">${msg('Language')}:</span>
-            <sl-radio-group id="langRadioGroup"
-                            .value=${this.profile && this.profile.fields['lang']? this.profile.fields['lang'] : "en"}>
-              <div class="two-column-radio">
-                  <sl-radio value="en">🇬🇧</sl-radio>
-                  <sl-radio value="fr">🇫🇷</sl-radio>
-                  <sl-radio value="es">🇪🇸</sl-radio>
-                  <sl-radio value="de">🇩🇪</sl-radio>
-                  <sl-radio value="it">🇮🇹</sl-radio>
-                  <sl-radio value="ja">🇯🇵</sl-radio>
-                  <sl-radio value="nl">🇳🇱</sl-radio>
-                  <sl-radio value="pt">🇵🇹</sl-radio>
-                  <sl-radio value="tr">🇹🇷</sl-radio>
-              </div>
-            </sl-radio-group>
+            <ui5-icon name="translate" style="margin-right:6px;"></ui5-icon>
+            <ui5-select id="langSelect" accessible-name=${msg('Language')}
+                        @change=${(e: any) => this.dispatchEvent(new CustomEvent('lang-change', {detail: e.detail.selectedOption.value, bubbles: true, composed: true}))}
+                        .value=${this.profile && this.profile.fields['lang']? this.profile.fields['lang'] : this.defaultLang}>
+              ${Object.entries(LANGUAGE_NAMES).map(([code, name]) => html`
+                  <ui5-option value=${code} lang=${code}>${name}</ui5-option>`)}
+            </ui5-select>
         </div>
 
           <timezone-picker id="timezonePicker"></timezone-picker>
@@ -360,16 +358,6 @@ export class EditProfile extends LitElement {
   /** */
   static override styles = [sharedStyles, css`
 
-    sl-radio {
-      font-size: larger;
-    }
-      
-      .two-column-radio {
-          display: grid;
-          grid-template-columns: 1fr 1fr 1fr;
-          column-gap: 1rem;
-      }
-      
     .row {
       display: flex;
       flex-direction: row;

@@ -12,6 +12,7 @@ import {renderProfileAvatar} from "../../render";
 import {toasty} from "../../toast";
 import {ProfilesAltPerspective} from "@ddd-qc/profiles-dvm";
 import {formatTime, formatTimezone} from "../../features/timezone/utils";
+import {LANGUAGE_NAMES} from "../../utils";
 
 
 /**
@@ -109,7 +110,7 @@ export class ProfilePanel extends ZomeElement<ProfilesAltPerspective, ProfilesAl
                 `:html``}
             ` : html`
             <h5>${msg('Language')}</h5>
-            <div class="info">${this._profile.fields['lang']}</div>
+            <div class="info" lang=${this._profile.fields['lang'] ?? ""}>${LANGUAGE_NAMES[this._profile.fields['lang'] ?? ""] ?? this._profile.fields['lang']}</div>
 
             <h5>${msg('Timezone')}</h5>
             <div class="info">

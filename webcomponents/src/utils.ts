@@ -135,6 +135,20 @@ export function unimportedProfiles(profilesZvm: ProfilesAltZvm, thisAgent?: Agen
 }
 
 
+/** Each interface language in its own name, so no language is tied to a country's flag */
+export const LANGUAGE_NAMES: Record<string, string> = {
+  en: 'English',
+  de: 'Deutsch',
+  fr: 'Français',
+  es: 'Español',
+  tr: 'Türkçe',
+  it: 'Italiano',
+  pt: 'Português',
+  ja: '日本語',
+  nl: 'Nederlands',
+};
+
+
 /** Return the list of agents mentioned in a string */
 export function parseMentions(str: string, profilesZvm: ProfilesAltZvm): AgentId[] {
   /** Make custom agentByName with filtered profiles */

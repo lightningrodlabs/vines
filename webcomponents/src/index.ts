@@ -62,6 +62,7 @@ export * from './elements/panels/view-embed-dialog';
 export * from './elements/panels/confirm-dialog';
 export * from './elements/panels/create-thread-panel';
 export * from './elements/panels/edit-profile';
+export * from './elements/welcome-screen';
 export * from './elements/panels/profile-panel';
 export * from './elements/panels/network-health-panel';
 export * from './elements/panels/notification-list';

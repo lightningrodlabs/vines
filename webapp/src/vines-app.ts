@@ -35,7 +35,7 @@ import {
     renderWelcomeScreen, BeadInfo, determinerGroupProfile,
     isStewarded, isStructureSteward, isGroupStewardIn,
 } from "@vines/elements";
-import {setLocale} from "./localization";
+import {getLocale, setLocale} from "./localization";
 
 import {WeServicesEx} from "@ddd-qc/we-utils";
 import {AppProxy, AgentId, EntryId, dec64} from "@ddd-qc/cell-proxy";
@@ -663,7 +663,9 @@ export class VinesApp extends HappMultiElement {
     const maybeMyProfile = profilesZvm.getMyProfile();
     console.log("<vines-app> Profile", this._hasWeProfile, maybeMyProfile);
     if (!maybeMyProfile) {
-      guardedView = renderWelcomeScreen(this, profilesZvm, ICON_B64, this._hasWeProfile? this._weProfilesDvm: undefined);
+      guardedView = renderWelcomeScreen(this, profilesZvm, ICON_B64, this._hasWeProfile? this._weProfilesDvm: undefined, getLocale(),
+        /** Preview the language as soon as it is picked */
+        (lang) => setLocale(lang));
     } else {
       if (!maybeMyProfile && HAPP_BUILD_MODE == HappBuildModeType.Debug) {
         /*await*/ profilesZvm.createMyProfile({nickname: generateRandomName(), fields: {lang: "en", color: getRandomHexColor()}});
@@ -702,20 +704,6 @@ export class VinesApp extends HappMultiElement {
           color: var(--vines-ink);
         }
 
-        #profileCard {
-          box-shadow: var(--vines-shadow-pop);
-          border-radius: var(--vines-radius-l);
-        }
-
-        #profileCard::part(root) {
-          padding: 10px;
-        }
-          
-        #profileCardHeader::part(title) {
-          font-size: large;
-          font-weight: bold;
-        }
-          
         .column {
           display: flex;
           flex-direction: column;
@@ -725,9 +713,6 @@ export class VinesApp extends HappMultiElement {
           font-size: 20px;
         }
 
-        ui5-card::part(region) {
-          padding: 10px;
-        }
       `,
 
     ];

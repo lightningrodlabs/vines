@@ -1620,9 +1620,10 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     console.log("onSaveProfile()", profile)
     try {
       await this._dvm.profilesZvm.updateMyProfile(profile);
-      if (getLocale() != profile.fields['lang']) {
-          setLocale(profile.fields['lang']!);
-          window.location.reload();
+      /** Localized elements redraw in place once the new locale loads */
+      const lang = profile.fields['lang'];
+      if (lang && getLocale() != lang) {
+          await setLocale(lang);
       }
     } catch (e: any) {
       await this._dvm.profilesZvm.createMyProfile(profile);
@@ -2246,14 +2247,14 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     if (!myProfile) {
       myProfile = {nickname: "unknown", fields: {lang: "en"}} as ProfileMat;
     }
+    /** The profile's language overrides Moss's. Moss's applies only while the profile has none. */
     let lang = myProfile.fields['lang'];
-    if (!lang || lang == "") {
-      lang = "en";
+    if (!lang) {
+      lang = this.weServices? this.weServices.getLocale() : "en";
     }
-    if (this.weServices) {
-        lang = this.weServices.getLocale();
+    if (lang != getLocale()) {
+      setLocale(lang);
     }
-    setLocale(lang);
 
     const avatar = renderAvatar(this, this._dvm.profilesZvm, this.cell.address.agentId, "XS");
 
