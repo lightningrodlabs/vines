@@ -125,7 +125,7 @@
     "@holochain/hc-spin": "^0.700.1-rc.0",
     "@lit/localize-tools": "^0.6.3",
     "@tauri-apps/cli": "^2.0.0-beta.22",
-    "@theweave/cli": "^0.16.0-rc.9",
+    "@theweave/cli": "^0.16.0-rc.11",
     "@types/jest": "^29.5.1",
     "@types/ws": "^8.5.3",
     "bestzip": "^2.2.0",
