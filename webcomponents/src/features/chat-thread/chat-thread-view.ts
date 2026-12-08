@@ -9,7 +9,7 @@ import {msg} from "@lit/localize";
 import {onlineLoadedContext} from "../../contexts";
 import {sharedStyles} from "../../styles";
 import {ScrollKeeper} from "./scroll-keeper";
-import {formatTime} from "../timezone/utils";
+import {formatTime, resolveTimeZone} from "../timezone/utils";
 
 
 /**
@@ -252,10 +252,7 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
     //console.log("<chat-thread-view>.render() all", all.length);
     //all.sort((blm) => blm.creationTime)
 
-    let myTimeZone = "UTC";
-    if (this._dvm.profilesZvm.getMyProfile() && this._dvm.profilesZvm.getMyProfile()!.fields["timezone"]) {
-      myTimeZone = this._dvm.profilesZvm.getMyProfile()!.fields["timezone"]!;
-    }
+    const myTimeZone = resolveTimeZone(this._dvm.profilesZvm.getMyProfile()?.fields["timezone"]);
 
     let passedLog = false;
     let currentDay = "";

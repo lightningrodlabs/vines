@@ -562,6 +562,10 @@
   <source>Timezone</source>
   <target>Fuseau horaire</target>
 </trans-unit>
+<trans-unit id="s0df0e8c4f3c2eba6">
+  <source>Not set</source>
+  <target>Non défini</target>
+</trans-unit>
 <trans-unit id="s320c107fdc366f6b">
   <source>Send Direct Message</source>
   <target>Envoyer un message direct</target>

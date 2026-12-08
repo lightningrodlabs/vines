@@ -11,7 +11,7 @@ import {AgentId, ZomeElement} from "@ddd-qc/lit-happ";
 import {renderProfileAvatar} from "../../render";
 import {toasty} from "../../toast";
 import {ProfilesAltPerspective} from "@ddd-qc/profiles-dvm";
-import {formatTime, formatTimezone} from "../../features/timezone/utils";
+import {formatTime, formatTimezone, resolveTimeZone} from "../../features/timezone/utils";
 import {LANGUAGE_NAMES} from "../../utils";
 
 
@@ -72,7 +72,7 @@ export class ProfilePanel extends ZomeElement<ProfilesAltPerspective, ProfilesAl
     const timestamp = this.perspective.getProfileTs(this.hash)? this.perspective.getProfileTs(this.hash)! : 0;
     const avatar = renderProfileAvatar(this, this.hash, this._profile, "XL");
 
-    const timezone = this._zvm.getMyProfile()!.fields['timezone']!;
+    const timezone = resolveTimeZone(this._zvm.getMyProfile()?.fields['timezone']);
     /** */
     return html`
         <div style="background: ${this._profile.fields['color']}; width: 100%; height: 70px;"></div>
@@ -114,7 +114,7 @@ export class ProfilePanel extends ZomeElement<ProfilesAltPerspective, ProfilesAl
 
             <h5>${msg('Timezone')}</h5>
             <div class="info">
-                ${this._profile.fields['timezone']? formatTimezone(this._profile.fields['timezone'], false) : 'UTC'}
+                ${this._profile.fields['timezone']? formatTimezone(this._profile.fields['timezone'], false) : msg('Not set')}
             </div>
 
             <h5>${msg('Joined date')}</h5>

@@ -214,6 +214,10 @@
   <source>Timezone</source>
   <target>Fuso orario</target>
 </trans-unit>
+<trans-unit id="s0df0e8c4f3c2eba6">
+  <source>Not set</source>
+  <target>Non impostato</target>
+</trans-unit>
 <trans-unit id="sf86de323290dcb5b">
   <source>Invalid file size</source>
   <target>Dimensione file non valida</target>

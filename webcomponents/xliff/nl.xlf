@@ -214,6 +214,10 @@
   <source>Timezone</source>
   <target>Tijdzone</target>
 </trans-unit>
+<trans-unit id="s0df0e8c4f3c2eba6">
+  <source>Not set</source>
+  <target>Niet ingesteld</target>
+</trans-unit>
 <trans-unit id="sf86de323290dcb5b">
   <source>Invalid file size</source>
   <target>Ongeldige bestandsgrootte</target>

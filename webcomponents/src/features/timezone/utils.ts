@@ -1,3 +1,30 @@
+/** The time zone this device is set to, or UTC if the runtime can't say. */
+export function deviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch (_e) {
+    return 'UTC';
+  }
+}
+
+
+/** True if the runtime knows this IANA time zone. */
+export function isValidTimeZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', {timeZone});
+    return true;
+  } catch (_e) {
+    return false;
+  }
+}
+
+
+/** The time zone to show times in: the one saved in the profile if valid, otherwise this device's. */
+export function resolveTimeZone(profileTimeZone: string | undefined): string {
+  return profileTimeZone && isValidTimeZone(profileTimeZone) ? profileTimeZone : deviceTimeZone();
+}
+
+
 export function formatTime(date_or_ts: Date | number, timeZone: string): string {
   let date;
   if (typeof date_or_ts == 'number') {

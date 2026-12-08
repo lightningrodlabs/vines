@@ -17,6 +17,7 @@ import "@ui5/webcomponents-icons/dist/translate.js";
 
 import {Profile as ProfileMat} from "@ddd-qc/profiles-dvm";
 import {getRandomHexColor, LANGUAGE_NAMES} from "../../utils";
+import {resolveTimeZone} from "../../features/timezone/utils";
 
 
 /** Crop the image and return a base64 bytes string of its content */
@@ -259,7 +260,7 @@ export class EditProfile extends LitElement {
     /** Timezone */
     const timezonePicker = this.shadowRoot!.getElementById("timezonePicker") as any;
     console.log({timezonePicker});
-    fields['timezone'] = timezonePicker.value? timezonePicker.value : 'UTC';
+    fields['timezone'] = resolveTimeZone(timezonePicker.value);
 
 
     const profile: ProfileMat = {

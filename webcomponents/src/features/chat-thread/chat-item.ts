@@ -28,6 +28,7 @@ import {AnyBeadMat, BeadInfo, EntryBeadMat} from "../../viewModels/threads.mater
 import {ChatTextEdit} from "./chat-text-edit";
 import {sharedStyles} from "../../styles";
 import {GetStrategy} from "@holochain-open-dev/core-types";
+import {resolveTimeZone} from "../timezone/utils";
 
 
 /**
@@ -681,10 +682,7 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
       sideButtons.push(starButton, replyButton, commentButton, menuButton);
     }
 
-    let timeZone = "UTC";
-    if (this._dvm.profilesZvm.getMyProfile() && this._dvm.profilesZvm.getMyProfile()!.fields["timezone"]) {
-      timeZone = this._dvm.profilesZvm.getMyProfile()!.fields["timezone"]!;
-    }
+    const timeZone = resolveTimeZone(this._dvm.profilesZvm.getMyProfile()?.fields["timezone"]);
 
     const date = new Date(baseBeadInfo.creationTime / 1000); // Holochain timestamp is in micro-seconds, Date wants milliseconds
     const date_str = date.toLocaleString('en-US', {hour12: false, timeZone});

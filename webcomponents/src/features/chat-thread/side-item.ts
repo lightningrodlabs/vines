@@ -23,6 +23,7 @@ import {Profile} from "@ddd-qc/profiles-dvm/dist/bindings/profiles.types";
 import {GetStrategy} from "@holochain-open-dev/core-types";
 import {ParcelDescription} from "@ddd-qc/delivery";
 import {lookupParcel} from "../../viewModels/dm-files";
+import {resolveTimeZone} from "../timezone/utils";
 
 
 /**
@@ -90,7 +91,7 @@ export class SideItem extends DnaElement<unknown, ThreadsDvm> {
       return [content, undefined, undefined];
     }
     const typedBead = this._dvm.threadsZvm.perspective.getBaseBead(this.hash);
-    const timeZone = this._dvm.profilesZvm.getMyProfile()!.fields['timezone']!;
+    const timeZone = resolveTimeZone(this._dvm.profilesZvm.getMyProfile()?.fields['timezone']);
     const date = new Date(beadInfo.creationTime / 1000); // Holochain timestamp is in micro-seconds, Date wants milliseconds
     const date_str = date.toLocaleString('en-US', {hour12: false, timeZone});
     switch (beadInfo.beadType) {

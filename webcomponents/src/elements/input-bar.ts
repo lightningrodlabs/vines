@@ -29,7 +29,7 @@ import {
   DEFAULT_MAX_TEXT_LENGTH,
   defaultCommentLimitations,
 } from "../viewModels/threads.materialize";
-import {formatTime} from "../features/timezone/utils";
+import {formatTime, resolveTimeZone} from "../features/timezone/utils";
 import {ThreadsDnaPerspective, ThreadsDvm} from "../viewModels/threads.dvm";
 import {FilesDvm, prettyFileSize} from "@ddd-qc/files";
 import {AudioPanel} from "../features/chat-thread/audio-panel";
@@ -715,7 +715,7 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                          @mic=${(e: CustomEvent<MicEvent>) => {
                              const myProfile = this._dvm.profilesZvm.getMyProfile()!;
                              //const day = format(Date.now() * 1000, "yyyy-MMMM-dd-HH.mm");
-                             const day = formatTime(Date.now() * 1000, myProfile.fields["timezone"]!);
+                             const day = formatTime(Date.now() * 1000, resolveTimeZone(myProfile.fields["timezone"]));
                              /** A DM may have no title; never name the file "undefined-..." */
                              const filename = `${this.topic || msg("voice")}-${myProfile.nickname}-${day}.opus`;
                              const file = new File([e.detail.blob],
