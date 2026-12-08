@@ -3,7 +3,7 @@ use threads_integrity::*;
 use time_indexing::*;
 use zome_utils::*;
 use zome_path::*;
-use crate::beads::{BeadLink};
+use crate::beads::{BeadLink, BeadIndexData};
 
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -12,6 +12,8 @@ pub struct ProbeAllOutput {
   pub searched_interval: SweepInterval,
   pub new_threads_by_subject: Vec<(String, ActionHash)>, // SubjectHashB64
   pub new_beads_by_thread: Vec<(ActionHash, BeadLink)>,
+  /// Flags of new beads that have any, as (BeadAh, flags)
+  pub new_bead_flags: Vec<(ActionHash, Vec<String>)>,
 }
 
 
@@ -46,6 +48,7 @@ pub fn probe_all_between(searched_interval: SweepInterval) -> ExternResult<Probe
   //let me = agent_info()?.agent_initial_pubkey;
   let mut bls: Vec<(ActionHash, BeadLink)> = Vec::new();
   let mut pps: Vec<(String, ActionHash)> = Vec::new();
+  let mut flags: Vec<(ActionHash, Vec<String>)> = Vec::new();
   for (_index_time, link) in responses {
       // /// Dont count my things as 'new'
       // if link.author == me {
@@ -64,7 +67,11 @@ pub fn probe_all_between(searched_interval: SweepInterval) -> ExternResult<Probe
           debug!("new Thread found: {} > {}", item_tag.ts_us, searched_interval.begin);
         }
       } else {
-        let pp_ah: ActionHash = ActionHash::try_from_raw_39(item_tag.custom_data).unwrap();
+        let Ok(index_data) = BeadIndexData::from_bytes(item_tag.custom_data) else {
+          debug!("Skipping time item with undecodable BeadIndexData: {:?}", link.target);
+          continue;
+        };
+        let pp_ah = index_data.pp_ah;
         let bl = BeadLink {
           creation_time: item_tag.ts_us, //creation_time: link.timestamp,
           bead_ah: ActionHash::try_from(link.target).unwrap(),
@@ -73,6 +80,9 @@ pub fn probe_all_between(searched_interval: SweepInterval) -> ExternResult<Probe
         };
         /// Add only if after begin_time since we may have older items from the same time bucket
         if bl.creation_time > searched_interval.begin {
+          if !index_data.flags.is_empty() {
+            flags.push((bl.bead_ah.clone(), index_data.flags));
+          }
           bls.push((pp_ah, bl));
           //debug!("Bead found: {} (for thread: {:?})", bl.bead_ah, pp_ah);
         }
@@ -85,6 +95,7 @@ pub fn probe_all_between(searched_interval: SweepInterval) -> ExternResult<Probe
     searched_interval,
     new_threads_by_subject: pps,
     new_beads_by_thread: bls,
+    new_bead_flags: flags,
   })
 }
 

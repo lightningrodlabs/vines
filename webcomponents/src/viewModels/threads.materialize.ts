@@ -89,6 +89,8 @@ export interface ThreadsNotification {
   author: AgentId,
   timestamp: Timestamp,
   content: ActionId, // ppAh or beadAh depending on event
+  /** Made by this node, with no inbox link behind it (e.g. an @all mention). createLinkAh is then the bead's hash. */
+  isLocal?: boolean,
 }
 
 

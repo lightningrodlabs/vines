@@ -149,7 +149,13 @@ export const LANGUAGE_NAMES: Record<string, string> = {
 };
 
 
-/** Return the list of agents mentioned in a string */
+/** True if the string mentions everyone with @all */
+export function mentionsAll(str: string): boolean {
+  return tokenizeMentions(str, []).includes("all");
+}
+
+
+/** Return the list of agents mentioned by name in a string. @all is not expanded: see mentionsAll() */
 export function parseMentions(str: string, profilesZvm: ProfilesAltZvm): AgentId[] {
   /** Make custom agentByName with filtered profiles */
   const profiles = unimportedProfiles(profilesZvm);
@@ -168,27 +174,20 @@ export function parseMentions(str: string, profilesZvm: ProfilesAltZvm): AgentId
   const names = Object.keys(agentByName);
   /** Get Mentions */
   const mentions = tokenizeMentions(str, names);
-  /** Handle special system mentions first */
-  let hasAll = false;
-  for (const mention of mentions) {
-    if (mention == "all") {
-      hasAll = true;
-    }
-  }
-  let mentionedAgents = profilesZvm.perspective.agents;
   console.log("mentions, agentByName =", agentByName)
-  if (!hasAll) {
-    mentionedAgents = [];
-    mentions.map((mentioned) => {
-      const agents = agentByName[mentioned]!;
-      if (agents) {
-        mentionedAgents.push(...agents);
-        if (agents.length > 1) {
-          console.warn("parseMentions() multiple agents found for a mentioned name.", mentioned);
-        }
+  const mentionedAgents: AgentId[] = [];
+  mentions.map((mentioned) => {
+    if (mentioned == "all") {
+      return;
+    }
+    const agents = agentByName[mentioned]!;
+    if (agents) {
+      mentionedAgents.push(...agents);
+      if (agents.length > 1) {
+        console.warn("parseMentions() multiple agents found for a mentioned name.", mentioned);
       }
-    })
-  }
+    }
+  })
   return mentionedAgents;
 }
 

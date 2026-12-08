@@ -15,6 +15,7 @@ import {
   Limitations,
   Moderation,
   NotifyPeerInput,
+  FLAG_MENTION_ALL,
   NotifySetting,
   ParticipationProtocol,
   PublishTopicInput,
@@ -86,7 +87,7 @@ import {TimeInterval} from "./timeInterval";
 import {WAL, weaveUrlFromWal} from "@theweave/api";
 //import {prettyTimestamp} from "@ddd-qc/files";
 import {Decoder, Encoder} from "@msgpack/msgpack";
-import {getThisAppletId, MAIN_SEMANTIC_TOPIC, MAIN_TOPIC_ID, parseMentions, weaveUrlToWal} from "../utils";
+import {getThisAppletId, MAIN_SEMANTIC_TOPIC, MAIN_TOPIC_ID, mentionsAll, parseMentions, weaveUrlToWal} from "../utils";
 import {AuthorshipZvm} from "./authorship.zvm";
 import {ThreadsLinkType} from "../bindings/threads.integrity";
 import {SpecialSubjectType} from "../events";
@@ -512,6 +513,20 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         console.log("threadsZvm.probeAllLatest() unreadThreads done", JSON.stringify(unreadsByThread));
         this._perspective.storeAllUnreads(unreadsByThread);
 
+        /** @all mentions made while I was away */
+        const mentionAllBeads = new ActionIdMap<true>();
+        for (const [bead_ah, flags] of latest.newBeadFlags) {
+            if (flags.includes(FLAG_MENTION_ALL)) {
+                mentionAllBeads.set(new ActionId(bead_ah), true);
+            }
+        }
+        for (const [pp_ah, bl] of latest.newBeadsByThread) {
+            const beadAh = new ActionId(bl.beadAh);
+            if (mentionAllBeads.has(beadAh)) {
+                this.storeMentionAll(beadAh, new ActionId(pp_ah), new AgentId(bl.author), bl.creationTime);
+            }
+        }
+
         /** Done */
         this.notifySubscribers();
     }
@@ -839,7 +854,9 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         switch (beadTypeEx) {
             case ThreadsEntryType.TextBead:
                 typed = {value: content as string, bead: nextBead} as TextBead;
-                [bead_ah, global_time_anchor] = await this.zomeProxy.publishTextBeadAt({textBead: typed, creationTime});
+                /** @all goes in the bead's global index entry, which every peer reads when it polls, instead of one inbox link per peer */
+                const indexFlags = mentionsAll(typed.value)? [FLAG_MENTION_ALL] : [];
+                [bead_ah, global_time_anchor] = await this.zomeProxy.publishTextBeadAt({textBead: typed, creationTime, indexFlags});
                 break;
             case ThreadsEntryType.EntryBead: {
                 const fileContent = content as FileContent;
@@ -1224,6 +1241,30 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
     }
 
 
+    /** Store a Mention notification for a bead that mentions @all. It has no inbox link: its id is the bead's hash.
+     *  Returns true if it was stored. */
+    private storeMentionAll(beadAh: ActionId, ppAh: ActionId, author: AgentId, creationTime: Timestamp): boolean {
+        const me = this.cell.address.agentId;
+        if (!this.isMainView || author.equals(me) || this._perspective.inbox.get(beadAh)) {
+            return false;
+        }
+        if (this._perspective.getNotifSetting(ppAh, me) == NotifySetting.Never) {
+            return false;
+        }
+        const notif: ThreadsNotification = {
+            event: NotifiableEvent.Mention,
+            author,
+            timestamp: creationTime,
+            createLinkAh: beadAh,
+            content: beadAh,
+            isLocal: true,
+        };
+        this._perspective.storeNotification(notif, ppAh);
+        this.notifySubscribers();
+        return true;
+    }
+
+
     /** */
     async deleteNotification(linkAh: ActionId): Promise<void> {
         console.log("deleteNotification()", linkAh.short, this._perspective.inbox, this._perspective.inboxByThread);
@@ -1232,6 +1273,12 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         }
         /** Delete all new bead notifications from same author in same thread */
         const [ppAh, notif] = this._perspective.inbox.get(linkAh)!;
+        /** A local notification has no link to unpublish. The global probe log keeps it from coming back. */
+        if (notif.isLocal) {
+            this._perspective.unstoreNotification(linkAh);
+            this.notifySubscribers();
+            return;
+        }
         if (notif.event == NotifiableEvent.NewBead) {
             const notifs = this._perspective.inboxByThread.get(ppAh)!;
             for (const [_author, createLinkAh] of notifs) {
@@ -2386,6 +2433,14 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         //   pulse.eh = await EntryId.random();
         //   await this.broadcastTip({Entry: dematerializeEntryPulse(pulse, Object.values(ThreadsEntryType))});
         // }
+        /** Someone else's live @all: make the mention here, since no inbox link is sent for it */
+        if (beadType == ThreadsEntryType.TextBead && !this.cell.address.agentId.equals(author)
+            && creationTime > this._perspective.globalProbeLogTs && mentionsAll((typed as TextBead).value)) {
+            const ppAh = (typedMat as unknown as TypedBaseBeadMat).bead.ppAh;
+            if (this.storeMentionAll(beadAh, ppAh, author, creationTime)) {
+                (this._dvmParent as ThreadsDvm).addSignaledThreadsNotif(this._perspective.inbox.get(beadAh)![1]);
+            }
+        }
         /** Check if I need to notify peers */
         let notifs: NotifyPeerInput[] = [];
         if (pulse.isNew && this.cell.address.agentId.equals(from)) {
@@ -2404,7 +2459,8 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
                 /* Notify Mentions */
                 if (beadType == ThreadsEntryType.TextBead) {
                     const textBead = typed as TextBead;
-                    const mentionees = parseMentions(textBead.value, (this._dvmParent as any).profilesZvm);
+                    /** @all reaches everyone through the bead's index flag, so named mentions need no inbox link either */
+                    const mentionees = mentionsAll(textBead.value)? [] : parseMentions(textBead.value, (this._dvmParent as any).profilesZvm);
                     console.log("handleBeadEntry() mentions", mentionees.length, mentionees, textBead.value);
                     for (const mentionee of mentionees) {
                         notifs.push({

@@ -550,6 +550,12 @@ export class ThreadsDvm extends DnaViewModel {
         notif.author = new AgentId(x)
       }
     }
+    this.addSignaledThreadsNotif(notif);
+  }
+
+
+  /** Queue a notification for a popup */
+  addSignaledThreadsNotif(notif: ThreadsNotification) {
     this._perspective.signaledNotifications.push(notif);
   }
 

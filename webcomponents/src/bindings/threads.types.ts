@@ -215,6 +215,20 @@ export interface GetLatestBeadsInput {
   strategy: GetStrategy
 }
 
+/** Flag on a bead's global index entry: the bead mentions everyone (@all). */
+export const FLAG_MENTION_ALL = "mention:all";
+
+/**
+ * What a bead's link in the global time-index carries in its TimedItemTag.custom_data.
+ * Readers scan the global index when they poll, so a flag here reaches every peer
+ * without a link per peer. New fields must be `#[serde(default)]` so older tags still decode.
+ */
+export interface BeadIndexData {
+  ppAh: ActionArray
+  /** Opaque to the zome: the UI decides what each flag means (see FLAG_MENTION_ALL) */
+  flags: string[]
+}
+
 export interface BeadLink {
   creationTime: Timestamp
   beadAh: ActionArray
@@ -225,6 +239,8 @@ export interface BeadLink {
 export interface AddTextBeadAtInput {
   textBead: TextBead
   creationTime: Timestamp
+  /** Flags for the bead's global index entry (see BeadIndexData) */
+  indexFlags: string[]
 }
 
 export interface AddManyTextBeadAtInput {
@@ -254,6 +270,12 @@ export interface PublishDmThreadInput {
   appletId: string
 }
 
+/**
+ * Largest file a DM may carry, in bytes. The integrity zome rejects anything above
+ * `max_file_size`, and `FileLimits::default()` is 0, so the value has to be explicit.
+ */
+export const DM_MAX_FILE_SIZE = 16 * 1024 * 1024;
+
 export interface CommitGlobalLogInput {
   maybe_ts?: Timestamp
   maybe_last_known_pp_ah?: ActionArray
@@ -263,6 +285,8 @@ export interface ProbeAllOutput {
   searchedInterval: SweepInterval
   newThreadsBySubject: [string, ActionArray][]
   newBeadsByThread: [ActionArray, BeadLink][]
+  /** Flags of new beads that have any, as (BeadAh, flags) */
+  newBeadFlags: [ActionArray, string[]][]
 }
 
 /**  */
@@ -298,16 +322,16 @@ export interface PullNotifySettingsInput {
 }
 
 /**  */
-export interface UpdatePpTitleInput {
-  ppAh: ActionArray
-  newTitle: string
-}
-
-/**  */
 export interface MovePpInput {
   ppAh: ActionArray
   from: AnyLinkableArray
   to: AnyLinkableArray
+}
+
+/**  */
+export interface UpdatePpTitleInput {
+  ppAh: ActionArray
+  newTitle: string
 }
 
 /**  */
@@ -507,6 +531,8 @@ export interface ThreadsProperties {
   maxTopicNameLength: number
   groupName: string
   groupSvgIcon: string
+  /** Only stewards create categories and channels and move channels between categories. */
   stewarded: boolean
+  /** Base64 agent keys of the stewards. The instance's creator is always a steward too. */
   stewards: string[]
 }
