@@ -242,12 +242,12 @@ export class ThreadsPerspective {
     console.log("getNotifSetting()", settings);
     if (!settings) {
       /** Return default */
-      return NotifySetting.MentionsOnly;
+      return NotifySetting.AllMessages;
     }
     const maybeAgentSetting = settings.get(agent);
     if (!maybeAgentSetting) {
       /** Return default */
-      return NotifySetting.MentionsOnly;
+      return NotifySetting.AllMessages;
     }
     return maybeAgentSetting;
   }
