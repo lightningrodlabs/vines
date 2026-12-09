@@ -55,11 +55,19 @@ export function renderProfileAvatar(parent: LitElement, agentKey: AgentId | null
     if (agentKey) {
       e.stopPropagation();
       e.preventDefault();
+      /* ui5-avatar replaces the native click with its own event, which has no coordinates */
+      let x = e.clientX;
+      let y = e.clientY;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      }
       parent.dispatchEvent(new CustomEvent<ShowProfileEvent>('show-profile', {
         detail: {
           agentId: agentKey,
-          x: e.clientX,
-          y: e.clientY
+          x,
+          y
         }, bubbles: true, composed: true
       }));
     }
