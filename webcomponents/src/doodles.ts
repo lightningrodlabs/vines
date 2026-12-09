@@ -1,5 +1,10 @@
-import {html} from "lit";
+import {html, unsafeStatic} from "lit/static-html.js";
 import {palette} from "./theme";
+
+/** css-doodle reads its text content and then replaces it, which removes the
+ *  marker nodes of any Lit part inside it, so a re-render of the host throws.
+ *  Colors are therefore baked into the template as static text, not as parts. */
+const c = (color: string) => unsafeStatic(color);
 
 export const doodle_weave = html`
   <css-doodle>
@@ -16,7 +21,7 @@ export const doodle_weave = html`
             path {
               fill: none;
               stroke-linecap: square;
-              stroke: ${palette.surface2};
+              stroke: ${c(palette.surface2)};
               stroke-width: 0.6;
               draw: 0.1s;
               d: M 4 5
@@ -36,7 +41,7 @@ export const doodle_threads = html`
       @grid: 1 / 100%;
       @content: @svg(
       viewBox: 0 0 16 16 p 1;
-      stroke: ${palette.accentAlt};
+      stroke: ${c(palette.accentAlt)};
       stroke-width: .1;
       stroke-linecap: round;
       line*16x16 {
@@ -58,7 +63,7 @@ export const doodle_comment_manual = html`
           gap: 1px;
           @size: 100% 100%;
         }
-        background: ${palette.accentAlt};
+        background: ${c(palette.accentAlt)};
         width: @rand(5%, 100%); /* from 5% to 100% by random */
     </css-doodle>
 `;
@@ -66,7 +71,7 @@ export const doodle_comment_manual = html`
 export const doodle_leafs = html`
     <css-doodle>
     @grid: 1 / 100%;
-    background-color: ${palette.ink};
+    background-color: ${c(palette.ink)};
     background-image: @doodle(
     :doodle {
     @grid: 1 / 10000px;
@@ -79,11 +84,11 @@ export const doodle_leafs = html`
     border-radius: 0% 60%;
     }
     position: absolute;
-    border: 1px solid ${palette.border};
+    border: 1px solid ${c(palette.border)};
     @nth(1) { border-radius: 0% 60%; }
     @size: calc(100% - 100% / @I * (@i - 1));
     background: linear-gradient(
-    45deg, @stripe(transparent, ${palette.border} 1px, transparent)
+    45deg, @stripe(transparent, ${c(palette.border)} 1px, transparent)
     );
     );
     );
