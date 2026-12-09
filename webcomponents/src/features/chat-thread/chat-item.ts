@@ -763,7 +763,7 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
                      }
                  }}>
                 <!-- avatar column -->
-                <div id="avatarColumn" style="display: flex; flex-direction: column; min-width:48px;">
+                <div id="avatarColumn" style="display: flex; flex-direction: column;">
                     ${hidemeta? html`` : renderAvatar(this, this._dvm.profilesZvm, baseBeadInfo.author, "S")}
                     <div style="display:flex; flex-direction:row; flex-grow:1; margin-top:1px; position:relative;">
                         <div id="colMeta" class="${hidemeta? "meta" : "no-meta"}" style="position: absolute; left:5px;">
@@ -1054,8 +1054,37 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
           overflow: auto;
         }
 
+        #innerChatItem {
+          container-type: inline-size;
+        }
+
+        #avatarColumn {
+          min-width: 48px;
+        }
+
         .chatAvatar {
           margin: 2px 0px 0px 2px;
+        }
+
+        /* Narrow views (e.g. an asset embedded in a small panel): shrink the avatar */
+        @container (max-width: 360px) {
+          .chatItem {
+            gap: 8px;
+          }
+          #avatarColumn {
+            min-width: 32px;
+          }
+          /* keep the vine centered under the smaller avatar (5px margin + 32/2) */
+          #bottomLeft, .topVine {
+            width: 42px;
+          }
+          #avatarColumn .chatAvatar {
+            width: 2rem;
+            height: 2rem;
+            min-width: 2rem;
+            min-height: 2rem;
+            font-size: var(--_ui5_avatar_fontsize_XS);
+          }
         }
 
         .replyAvatar {
