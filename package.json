@@ -118,7 +118,8 @@
     "clean:all": "git clean -f -x -d -e .idea && rm -rf submodules",
     "check:colors": "node --no-warnings=ExperimentalWarning scripts/color-literals.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
-    "test:theme": "node --experimental-strip-types --no-warnings --test webcomponents/src/theme.test.ts"
+    "test:theme": "node --experimental-strip-types --no-warnings --test webcomponents/src/theme.test.ts",
+    "test:search": "node --experimental-strip-types --no-warnings --test we-applet/src/appletServices/searchHits.test.ts"
   },
   "devDependencies": {
     "@ddd-qc/hc-prebuilt": "0.601.0",
