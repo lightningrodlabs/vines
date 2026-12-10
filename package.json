@@ -159,7 +159,7 @@
     "@theweave/api": "^0.7.0-rc.6",
     "@theweave/elements": "^0.7.0-rc.2",
     "cytoscape": "~3.30.3",
-    "lit": "3.3.2"
+    "lit": "3.3.3"
   },
   "engines": {
     "npm": ">=7.0.0"
@@ -170,6 +170,8 @@
     "@holochain-open-dev/elements": "^0.701.0",
     "@holochain-open-dev/profiles": "^0.702.0",
     "@theweave/api": "^0.7.0-rc.6",
+    "lit": "$lit",
+    "lit-html": "3.3.3",
     "@shoelace-style/shoelace": "2.20.1",
     "@ui5/webcomponents": "=2.28.1",
     "@ui5/webcomponents-base": "=2.28.1",
