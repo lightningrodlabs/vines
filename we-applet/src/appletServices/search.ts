@@ -1,46 +1,62 @@
 import {AppClient} from "@holochain/client";
-import {AppletHash, WAL} from "@theweave/api/dist/types";
-import {WeaveServices} from "@theweave/api/dist/api";
-//import {asCellProxy} from "@ddd-qc/we-utils";
-//import {FilesProxy} from "@ddd-qc/files";
-import {ParcelDescription} from "@ddd-qc/delivery";
-//import {VINES_DEFAULT_ROLE_NAME} from "@vines/elements";
-import {AgentId} from "@ddd-qc/cell-proxy";
+import {AppletHash, SearchHit, SearchMatch, SearchOptions, WAL, WeaveServices} from "@theweave/api";
+import {wrapPathInSvg} from "@ddd-qc/we-utils";
+import {ActionId} from "@ddd-qc/cell-proxy";
+import {mdiCommentTextMultiple} from "@mdi/js";
+import {searchThreads, VinesApp} from "@vines/app";
+import {rankThreads, VinesSearchOpenContext} from "./searchHits";
 
-/** */
-export interface VinesSearchContext {
-  isPrivate: boolean
-  author: AgentId,
-  description: ParcelDescription,
+
+/**
+ * The app that Moss searches. Moss sends its search requests to the Tool's main view, which is the
+ * iframe where `createVinesApplet()` builds this app, so the search reads the messages it holds.
+ */
+let resolveApp: (app: VinesApp) => void;
+const searchApp: Promise<VinesApp> = new Promise((resolve) => resolveApp = resolve);
+
+export function setSearchApp(app: VinesApp) {
+  resolveApp(app);
 }
 
 
-/** Return EntryHashs of Manifests whose name match the search filter */
-export async function search(_appletClient: AppClient, _appletHash: AppletHash, _weServices: WeaveServices, searchFilter: string): Promise<Array<WAL>> {
-  console.log("Vines/we-applet/search():", searchFilter);
-  // const searchLC = searchFilter.toLowerCase();
-  //
-  // /** Get Cell proxy */
-  // const mainAppInfo = await appletClient.appInfo();
-  // const cellProxy = await asCellProxy(
-  //     appletClient,
-  //     undefined,
-  //     mainAppInfo.installed_app_id,
-  //     VINES_DEFAULT_ROLE_NAME);
-  // console.log("Vines/we-applet/search(): cellProxy", cellProxy);
-  // const proxy/*: FilesProxy */ = new FilesProxy(cellProxy);
-  // //const dnaHash = decodeHashFromBase64(proxy.cell.dnaHash);
-  //
-  // /** Search PP / messages / subjects? */
-  // const items = [];
-  //
-  // /** Transform results into WAL */
-  // // const results: Array<WAL> = items
-  // //     .map(([eh, description, author, isPrivate]) => { return {
-  // //         hrl: [dnaHash, eh],
-  // //         context: {isPrivate, author, description} as FilesSearchContext,
-  // //     }})
+/**
+ * Threads whose name or messages match the search, one hit per thread. Each match is a message,
+ * and opening it opens the thread at that message. The search covers the messages this agent
+ * already loaded.
+ */
+export async function searchAssets(
+  _appletClient: AppClient,
+  _appletHash: AppletHash,
+  _weServices: WeaveServices,
+  searchFilter: string,
+  options: SearchOptions,
+): Promise<SearchHit[]> {
+  if (!searchFilter.trim()) return [];
+  const app = await searchApp;
+  const hits: SearchHit[] = [];
+  for (let i = 0; i < app.hvms.length; i += 1) {
+    const cell = searchThreads(app.threadsDvm(i), searchFilter);
+    const ranked = rankThreads(cell.threads, cell.keywords, options.limit, options.maxMatchesPerHit);
+    const dnaHash = cell.dnaId.hash;
+    for (const result of ranked) {
+      const wal: WAL = {hrl: [dnaHash, new ActionId(result.ppAhB64).hash]};
+      const hit: SearchHit = {wal, assetInfo: {name: result.name, icon_src: wrapPathInSvg(mdiCommentTextMultiple)}};
+      if (result.matches.length) {
+        hit.matches = result.matches.map((m): SearchMatch => {
+          const openContext: VinesSearchOpenContext = {beadAh: m.beadAhB64};
+          return {snippet: m.snippet, openContext};
+        });
+      }
+      if (result.matchCount > result.matches.length) hit.matchCount = result.matchCount;
+      hits.push(hit);
+    }
+  }
+  return hits.slice(0, options.limit);
+}
 
-  /** Done */
-  return [];
+
+/** For a Moss that does not call searchAssets: the same threads, as plain WALs */
+export async function search(appletClient: AppClient, appletHash: AppletHash, weServices: WeaveServices, searchFilter: string): Promise<Array<WAL>> {
+  const hits = await searchAssets(appletClient, appletHash, weServices, searchFilter, {limit: 50, maxMatchesPerHit: 0});
+  return hits.map((h) => h.wal);
 }

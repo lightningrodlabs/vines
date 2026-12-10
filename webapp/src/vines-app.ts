@@ -583,8 +583,11 @@ export class VinesApp extends HappMultiElement {
               case ThreadsEntryType.ParticipationProtocol:
                 const ppAh = new ActionId(dhtId.b64);
                 console.log("asset ppAh:", ppAh);
+                /** A Moss search hit opens the thread at the matching message */
+                const searchBeadB64 = assetViewInfo.wal.context?.beadAh;
+                const searchBeadAh = typeof searchBeadB64 == "string" ? new ActionId(searchBeadB64) : undefined;
                 view = html`
-                    <comment-thread-view assetview .threadHash=${ppAh} style="height: 100%;"
+                    <comment-thread-view assetview .threadHash=${ppAh} .beadAh=${searchBeadAh} style="height: 100%;"
                                          showInput="true"></comment-thread-view>`;
                 break;
               case ThreadsEntryType.EncryptedBead:

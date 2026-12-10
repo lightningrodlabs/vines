@@ -5,7 +5,7 @@ import {AppletServices, initializeHotReload} from "@theweave/api";
 import {creatables} from "./appletServices/creatables";
 import {getAssetInfo} from "./appletServices/getAssetInfo";
 import {setupVinesEntryView, devtestNames} from "./devtest";
-import {search} from "./appletServices/search";
+import {search, searchAssets} from "./appletServices/search";
 import {LitElement} from "lit/development";
 
 
@@ -49,6 +49,7 @@ async function setupVinesMainView() {
     getAssetInfo,
     //bindAsset,//: async (a, b, c, d) => {},
     search,
+    searchAssets,
   };
   return setup(appletServices, createVinesApplet, devtestNames, createDefaultWeServicesMock);
 }

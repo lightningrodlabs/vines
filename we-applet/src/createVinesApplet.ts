@@ -13,6 +13,7 @@ import {EntryId, ExternalAppProxy} from "@ddd-qc/cell-proxy/";
 import {destructureCloneId, HCL} from "@ddd-qc/lit-happ";
 import {AppletGroup, VinesApp} from "@vines/app";
 import {ProfilesClient} from "@holochain-open-dev/profiles";
+import {setSearchApp} from "./appletServices/search";
 
 
 /** */
@@ -63,6 +64,10 @@ export async function createVinesApplet(renderInfo: RenderInfo, weServices: Weav
 
   /** -- Create VinesApp -- */
   const app = await VinesApp.fromWe(weServices, undefined, renderInfo.type == "cross-group-view", appletGroups);
+  /** Moss sends its searches to the main view */
+  if (renderInfo.type == "applet-view" && renderInfo.view.type == "main") {
+    setSearchApp(app);
+  }
   return app;
 }
 
