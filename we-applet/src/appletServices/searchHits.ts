@@ -12,6 +12,8 @@ export interface FoundBead {
 export interface ThreadCandidate {
   ppAhB64: string,
   name: string,
+  /** Time of the thread's newest message, or its creation time, in microseconds */
+  lastModified: number,
   beads: FoundBead[],
 }
 
@@ -24,11 +26,15 @@ export interface Snippet {
 export interface ThreadMatch {
   beadAhB64: string,
   snippet: Snippet,
+  /** Creation time of the message, in microseconds */
+  time: number,
 }
 
 export interface ThreadResult {
   ppAhB64: string,
   name: string,
+  /** In microseconds */
+  lastModified: number,
   matches: ThreadMatch[],
   /** All the matching messages in the thread, also the ones left out of `matches` */
   matchCount: number,
@@ -84,31 +90,29 @@ export function nameMatches(name: string, keywords: string[]): boolean {
 
 /**
  * The threads to return to Moss: those whose name holds a keyword or that have a matching message.
- * Threads whose name matches come first, then the thread with the newest matching message.
+ * The most recently modified threads come first, and `limit` keeps the most recent ones.
  * Each thread keeps its newest `maxMatchesPerHit` messages as matches.
  */
 export function rankThreads(candidates: ThreadCandidate[], keywords: string[], limit: number, maxMatchesPerHit: number): ThreadResult[] {
-  const found: Array<{result: ThreadResult, inName: boolean, newest: number}> = [];
+  const found: ThreadResult[] = [];
   for (const thread of candidates) {
     const inName = nameMatches(thread.name, keywords);
     if (!inName && thread.beads.length == 0) continue;
     const beads = [...thread.beads].sort((a, b) => b.time - a.time);
     found.push({
-      result: {
-        ppAhB64: thread.ppAhB64,
-        name: thread.name,
-        matches: beads.slice(0, Math.max(0, maxMatchesPerHit)).map((bead) => ({
-          beadAhB64: bead.ahB64,
-          snippet: snippetOf(bead.text, keywords),
-        })),
-        matchCount: beads.length,
-      },
-      inName,
-      newest: beads.length ? beads[0]!.time : 0,
+      ppAhB64: thread.ppAhB64,
+      name: thread.name,
+      /** A matching message can be newer than the thread's last known one */
+      lastModified: Math.max(thread.lastModified, beads.length ? beads[0]!.time : 0),
+      matches: beads.slice(0, Math.max(0, maxMatchesPerHit)).map((bead) => ({
+        beadAhB64: bead.ahB64,
+        snippet: snippetOf(bead.text, keywords),
+        time: bead.time,
+      })),
+      matchCount: beads.length,
     });
   }
   return found
-    .sort((a, b) => Number(b.inName) - Number(a.inName) || b.newest - a.newest)
-    .slice(0, Math.max(0, limit))
-    .map((f) => f.result);
+    .sort((a, b) => b.lastModified - a.lastModified)
+    .slice(0, Math.max(0, limit));
 }

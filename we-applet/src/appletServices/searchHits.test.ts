@@ -31,31 +31,37 @@ test("nameMatches ignores case and empty keywords", () => {
 });
 
 const candidates: ThreadCandidate[] = [
-  {ppAhB64: "old", name: "Random", beads: [{ahB64: "o1", text: "the cat", time: 10}]},
-  {ppAhB64: "new", name: "Pets", beads: [
+  {ppAhB64: "old", name: "Random", lastModified: 10, beads: [{ahB64: "o1", text: "the cat", time: 10}]},
+  {ppAhB64: "new", name: "Pets", lastModified: 40, beads: [
     {ahB64: "n1", text: "a cat", time: 20},
     {ahB64: "n2", text: "cat again", time: 30},
     {ahB64: "n3", text: "cats", time: 25},
   ]},
-  {ppAhB64: "named", name: "Cat lovers", beads: []},
-  {ppAhB64: "none", name: "Dogs", beads: []},
+  {ppAhB64: "named", name: "Cat lovers", lastModified: 15, beads: []},
+  {ppAhB64: "none", name: "Dogs", lastModified: 50, beads: []},
 ];
 
-test("rankThreads puts name matches first, then the newest message", () => {
+test("rankThreads puts the most recently modified thread first", () => {
   const ranked = rankThreads(candidates, ["cat"], 50, 5);
-  assert.deepEqual(ranked.map((r) => r.ppAhB64), ["named", "new", "old"]);
-  assert.deepEqual(ranked[0]!.matches, []);
-  assert.equal(ranked[0]!.matchCount, 0);
+  assert.deepEqual(ranked.map((r) => r.ppAhB64), ["new", "named", "old"]);
+  assert.deepEqual(ranked.map((r) => r.lastModified), [40, 15, 10]);
+  assert.deepEqual(ranked[1]!.matches, []);
+  assert.equal(ranked[1]!.matchCount, 0);
 });
 
-test("rankThreads keeps the newest matches up to the limit and counts all", () => {
+test("rankThreads takes a matching message newer than the thread's lastModified", () => {
+  const stale: ThreadCandidate[] = [{ppAhB64: "t", name: "T", lastModified: 5, beads: [{ahB64: "b", text: "cat", time: 99}]}];
+  assert.equal(rankThreads(stale, ["cat"], 50, 5)[0]!.lastModified, 99);
+});
+
+test("rankThreads keeps the newest matches up to the limit, with their times, and counts all", () => {
   const ranked = rankThreads(candidates, ["cat"], 50, 2);
   const pets = ranked.find((r) => r.ppAhB64 == "new")!;
-  assert.deepEqual(pets.matches.map((m) => m.beadAhB64), ["n2", "n3"]);
+  assert.deepEqual(pets.matches.map((m) => [m.beadAhB64, m.time]), [["n2", 30], ["n3", 25]]);
   assert.equal(pets.matchCount, 3);
 });
 
-test("rankThreads stops at the hit limit", () => {
-  assert.equal(rankThreads(candidates, ["cat"], 1, 5).length, 1);
+test("rankThreads keeps the most recent threads at the hit limit", () => {
+  assert.deepEqual(rankThreads(candidates, ["cat"], 1, 5).map((r) => r.ppAhB64), ["new"]);
   assert.equal(rankThreads(candidates, ["cat"], 0, 5).length, 0);
 });

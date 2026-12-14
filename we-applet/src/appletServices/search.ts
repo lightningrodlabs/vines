@@ -40,18 +40,24 @@ export async function searchAssets(
     const dnaHash = cell.dnaId.hash;
     for (const result of ranked) {
       const wal: WAL = {hrl: [dnaHash, new ActionId(result.ppAhB64).hash]};
-      const hit: SearchHit = {wal, assetInfo: {name: result.name, icon_src: wrapPathInSvg(mdiCommentTextMultiple)}};
+      const hit: SearchHit = {
+        wal,
+        assetInfo: {name: result.name, icon_src: wrapPathInSvg(mdiCommentTextMultiple)},
+        /** Holochain times are in microseconds, Moss's in milliseconds */
+        lastModified: Math.floor(result.lastModified / 1000),
+      };
       if (result.matches.length) {
         hit.matches = result.matches.map((m): SearchMatch => {
           const openContext: VinesSearchOpenContext = {beadAh: m.beadAhB64};
-          return {snippet: m.snippet, openContext};
+          return {snippet: m.snippet, openContext, timestamp: Math.floor(m.time / 1000)};
         });
       }
       if (result.matchCount > result.matches.length) hit.matchCount = result.matchCount;
       hits.push(hit);
     }
   }
-  return hits.slice(0, options.limit);
+  /** With several Vines cells, keep the most recent hits of all of them */
+  return hits.sort((a, b) => b.lastModified! - a.lastModified!).slice(0, options.limit);
 }
 
 
