@@ -22,6 +22,8 @@ export interface SearchedBead {
 export interface SearchedThread {
   ppAhB64: string,
   name: string,
+  /** Time of the thread's newest known message, or its creation time, in microseconds */
+  lastModified: number,
   beads: SearchedBead[],
 }
 
@@ -66,8 +68,10 @@ export function searchThreads(dvm: ThreadsDvm, searchFilter: string): CellSearch
     let found = byThread.get(ppAh.b64);
     if (!found) {
       const name = threadName(dvm, ppAh);
-      if (name === undefined) return undefined;
-      found = {ppAhB64: ppAh.b64, name, beads: []};
+      const thread = perspective.threads.get(ppAh);
+      if (name === undefined || !thread) return undefined;
+      const lastModified = Math.max(thread.creationTime, thread.beadLinksTree.end?.key ?? 0);
+      found = {ppAhB64: ppAh.b64, name, lastModified, beads: []};
       byThread.set(ppAh.b64, found);
     }
     return found;
