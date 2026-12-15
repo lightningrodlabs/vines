@@ -116,3 +116,21 @@ export function rankThreads(candidates: ThreadCandidate[], keywords: string[], l
     .sort((a, b) => b.lastModified - a.lastModified)
     .slice(0, Math.max(0, limit));
 }
+
+
+/** A Holochain time (microseconds) as Moss wants it (milliseconds). 0 or less is an unknown time. */
+export function toMs(us: number): number | undefined {
+  return us > 0 ? Math.floor(us / 1000) : undefined;
+}
+
+
+/**
+ * Keeps the `limit` most recent hits: most recent `lastModified` first, hits without a time last.
+ * Used to merge the hits of several Vines cells.
+ */
+export function mostRecentHits<H extends {lastModified?: number}>(hits: H[], limit: number): H[] {
+  const time = (h: H) => h.lastModified ?? -Infinity;
+  return [...hits]
+    .sort((a, b) => time(b) - time(a))
+    .slice(0, Math.max(0, limit));
+}

@@ -4,7 +4,7 @@ import {wrapPathInSvg} from "@ddd-qc/we-utils";
 import {ActionId} from "@ddd-qc/cell-proxy";
 import {mdiCommentTextMultiple} from "@mdi/js";
 import {searchThreads, VinesApp} from "@vines/app";
-import {rankThreads, VinesSearchOpenContext} from "./searchHits";
+import {mostRecentHits, rankThreads, toMs, VinesSearchOpenContext} from "./searchHits";
 
 
 /**
@@ -40,16 +40,17 @@ export async function searchAssets(
     const dnaHash = cell.dnaId.hash;
     for (const result of ranked) {
       const wal: WAL = {hrl: [dnaHash, new ActionId(result.ppAhB64).hash]};
-      const hit: SearchHit = {
-        wal,
-        assetInfo: {name: result.name, icon_src: wrapPathInSvg(mdiCommentTextMultiple)},
-        /** Holochain times are in microseconds, Moss's in milliseconds */
-        lastModified: Math.floor(result.lastModified / 1000),
-      };
+      const hit: SearchHit = {wal, assetInfo: {name: result.name, icon_src: wrapPathInSvg(mdiCommentTextMultiple)}};
+      /** Holochain times are in microseconds, Moss's in milliseconds */
+      const lastModified = toMs(result.lastModified);
+      if (lastModified !== undefined) hit.lastModified = lastModified;
       if (result.matches.length) {
         hit.matches = result.matches.map((m): SearchMatch => {
           const openContext: VinesSearchOpenContext = {beadAh: m.beadAhB64};
-          return {snippet: m.snippet, openContext, timestamp: Math.floor(m.time / 1000)};
+          const match: SearchMatch = {snippet: m.snippet, openContext};
+          const timestamp = toMs(m.time);
+          if (timestamp !== undefined) match.timestamp = timestamp;
+          return match;
         });
       }
       if (result.matchCount > result.matches.length) hit.matchCount = result.matchCount;
@@ -57,7 +58,7 @@ export async function searchAssets(
     }
   }
   /** With several Vines cells, keep the most recent hits of all of them */
-  return hits.sort((a, b) => b.lastModified! - a.lastModified!).slice(0, options.limit);
+  return mostRecentHits(hits, options.limit);
 }
 
 
