@@ -11,6 +11,45 @@ jobs:
     uses: ./.github/workflows/build-webhapps.yml
     secrets: inherit
 
+  # The tryorama tests (with the Moss search test) and the unit tests.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install nix
+        uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = flakes nix-command
+
+      - uses: cachix/cachix-action@v15
+        with:
+          name: holochain-ci
+
+      - name: Install npm dependencies
+        run: nix develop --no-update-lock-file --accept-flake-config --command npm ci
+
+      # The tests run on the frozen canonical happ, as the release does.
+      - name: Download frozen canonical happ (never rebuilt)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          HAPP_TAG=$(tr -d '[:space:]' < .happ-version)
+          mkdir -p artifacts
+          gh release download "$HAPP_TAG" -p vines.happ -D artifacts --clobber
+          echo "$(tr -d '[:space:]' < .happ-sha256)  artifacts/vines.happ" | sha256sum -c -
+
+      # The tests load the UI source, which imports these generated files.
+      - name: Generate the version and localization modules
+        run: nix develop --no-update-lock-file --accept-flake-config --command bash -c "node scripts/generate-version.js && npm run build:localize"
+
+      - name: Tryorama tests
+        run: nix develop --no-update-lock-file --accept-flake-config --command npm test -w tests
+
+      - name: Unit tests
+        run: nix develop --no-update-lock-file --accept-flake-config --command bash -c "npm run test:search && npm run test:theme && npm run test:scripts"
+
   show-artifacts:
     needs: call-build
     runs-on: ubuntu-latest
