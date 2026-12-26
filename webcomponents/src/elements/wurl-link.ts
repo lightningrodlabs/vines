@@ -13,6 +13,7 @@ import {ThreadsEntryType} from "../bindings/threads.types";
 import {beadJumpEvent, threadJumpEvent, viewFileEvent} from "../events";
 import {localized, msg} from "@lit/localize";
 import {toasty} from "../toast";
+import {ASSET_ICON} from "../icons";
 import {FilesDvm} from "@ddd-qc/files";
 
 import "@ddd-qc/files/dist/elements/file-button.js";
@@ -248,7 +249,7 @@ export class WurlLink extends ZomeElement<ThreadsPerspective, ThreadsZvm> {
       }
     }}>
               ${this._assetName}
-              <ui5-icon slot="icon" name="chain-link"></ui5-icon>              
+              <ui5-icon slot="icon" name=${ASSET_ICON}></ui5-icon>
           </ui5-tag>
         <!-- </sl-tooltip> -->
     `;

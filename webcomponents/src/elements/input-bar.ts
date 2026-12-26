@@ -34,6 +34,7 @@ import {ThreadsDnaPerspective, ThreadsDvm} from "../viewModels/threads.dvm";
 import {FilesDvm, prettyFileSize} from "@ddd-qc/files";
 import {AudioPanel} from "../features/chat-thread/audio-panel";
 import {isTypingElsewhere} from "./focus";
+import {ADD_ASSET_ICON, EMBED_ASSET_ICON} from "../icons";
 
 
 /**
@@ -704,9 +705,10 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
             ${this.weServices? html`
                 <ui5-menu-separator></ui5-menu-separator>
                 <ui5-menu-item id="linkWalItem" ?disabled=${!this._limitations.canText} text=${msg("Insert an Asset Link")}
-                               icon="chain-link"></ui5-menu-item>
+                               icon=${ADD_ASSET_ICON}></ui5-menu-item>
                 <ui5-menu-separator></ui5-menu-separator>
-                <ui5-menu-item id="embedWalItem" ?disabled=${!this._limitations.canWal} text=${msg("Embed an Asset")}></ui5-menu-item>
+                <ui5-menu-item id="embedWalItem" ?disabled=${!this._limitations.canWal} text=${msg("Embed an Asset")}
+                               icon=${EMBED_ASSET_ICON}></ui5-menu-item>
             ` : html``}
         </ui5-menu>
         <!-- CreateThreadDialog -->
