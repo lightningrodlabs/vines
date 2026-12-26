@@ -122,14 +122,15 @@ export const vinesTokens: CSSResult = css`
     --vines-sidebar-row-selected: var(--weave-color-surface-raised, #ffffff);
     --vines-sidebar-row-hover: var(--weave-color-surface-hover, rgba(255,255,255,0.6));
     --vines-row-hover: var(--weave-color-surface-hover, rgba(21,26,17,0.04));
-    --vines-button-bg: var(--weave-color-button-bg, #ffffff);
-    --vines-button-bg-hover: var(--weave-color-button-bg-hover, #f4f4f4);
+    /* the primary button only, always with --vines-on-accent text; other buttons are a surface */
+    --vines-button-bg: var(--weave-color-button-bg, #4c6a39);
+    --vines-button-bg-hover: var(--weave-color-button-bg-hover, #445e33);
     --vines-overlay: var(--weave-color-overlay, rgba(113,113,122,0.33));
 
     /* Ink */
     --vines-ink: var(--weave-color-text, #151a11);
     --vines-ink-muted: var(--weave-color-text-muted, #757575);
-    --vines-ink-hint: var(--weave-color-text-subtle, #324d47);
+    --vines-ink-hint: var(--weave-color-text, #324d47);
     --vines-link: var(--weave-color-accent, #4c6a39);
     /* text and icons drawn on an accent, positive, negative or warning fill */
     --vines-on-accent: var(--weave-color-text-on-accent, #ffffff);
@@ -215,15 +216,22 @@ export const frameworkTokenMap: CSSResult = css`
     --sapList_BorderColor: var(--vines-border);
     --sapList_Hover_Background: var(--vines-row-hover);
     --sapList_SelectionBackgroundColor: var(--vines-surface-tint);
-    --sapButton_Background: var(--vines-button-bg);
+    --sapButton_Background: var(--vines-surface);
     --sapButton_BorderColor: var(--vines-border);
     --sapButton_TextColor: var(--vines-ink);
-    --sapButton_Hover_Background: var(--vines-button-bg-hover);
+    --sapButton_Hover_Background: var(--vines-surface-2);
+    --sapButton_Hover_TextColor: var(--vines-ink);
+    --sapButton_Hover_BorderColor: var(--vines-accent);
+    --sapButton_Active_Background: var(--vines-surface);
     --sapButton_Lite_TextColor: var(--vines-ink);
     --sapButton_Lite_Hover_Background: var(--vines-row-hover);
-    --sapButton_Emphasized_Background: var(--vines-accent);
-    --sapButton_Emphasized_BorderColor: var(--vines-accent);
+    --sapButton_Emphasized_Background: var(--vines-button-bg);
+    --sapButton_Emphasized_BorderColor: var(--vines-button-bg);
     --sapButton_Emphasized_TextColor: var(--vines-on-accent);
+    --sapButton_Emphasized_Hover_TextColor: var(--vines-on-accent);
+    --sapButton_Emphasized_Active_Background: var(--vines-button-bg-hover);
+    --sapButton_Emphasized_Active_BorderColor: var(--vines-button-bg-hover);
+    --sapButton_Emphasized_Active_TextColor: var(--vines-on-accent);
     --sapButton_BorderCornerRadius: var(--vines-radius-s);
     --sapElement_BorderCornerRadius: var(--vines-radius-l);
     --sapField_BorderCornerRadius: var(--vines-radius-m);
@@ -244,8 +252,8 @@ export const frameworkTokenMap: CSSResult = css`
     --sapScrollBar_TrackColor: transparent;
     /* hover / active / selected states that Horizon paints blue */
     --sapButton_Lite_Hover_TextColor: var(--vines-ink);
-    --sapButton_Emphasized_Hover_Background: color-mix(in srgb, var(--vines-accent) 85%, var(--vines-ink));
-    --sapButton_Emphasized_Hover_BorderColor: color-mix(in srgb, var(--vines-accent) 85%, var(--vines-ink));
+    --sapButton_Emphasized_Hover_Background: var(--vines-button-bg-hover);
+    --sapButton_Emphasized_Hover_BorderColor: var(--vines-button-bg-hover);
     --sapButton_IconColor: var(--vines-ink);
     --sapButton_Active_BorderColor: var(--vines-accent);
     --sapButton_Active_TextColor: var(--vines-accent);

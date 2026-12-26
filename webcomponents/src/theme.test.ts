@@ -26,11 +26,11 @@ const ROLE_TOKENS: [string, string, string][] = [
   ["--vines-sidebar-row-selected", "surface-raised", "#ffffff"],
   ["--vines-sidebar-row-hover", "surface-hover", "rgba(255,255,255,0.6)"],
   ["--vines-row-hover", "surface-hover", "rgba(21,26,17,0.04)"],
-  ["--vines-button-bg", "button-bg", "#ffffff"],
-  ["--vines-button-bg-hover", "button-bg-hover", "#f4f4f4"],
+  ["--vines-button-bg", "button-bg", "#4c6a39"],
+  ["--vines-button-bg-hover", "button-bg-hover", "#445e33"],
   ["--vines-ink", "text", "#151a11"],
   ["--vines-ink-muted", "text-muted", "#757575"],
-  ["--vines-ink-hint", "text-subtle", "#324d47"],
+  ["--vines-ink-hint", "text", "#324d47"],
   ["--vines-link", "accent", "#4c6a39"],
   ["--vines-on-accent", "text-on-accent", "#ffffff"],
   ["--vines-accent", "accent", "#4c6a39"],
@@ -93,6 +93,19 @@ test("hostThemeTokens applies only under a host theme", () => {
   assert.ok(text.includes("--vines-themed-accent-soft:"));
   assert.ok(vinesTokens.cssText.includes("--vines-accent-soft: var(--vines-themed-accent-soft, #85b46e)"));
   assert.match(text, /\[data-weave-color-scheme='dark'\] \{ color-scheme: dark/);
+});
+
+/* The `button-bg` role is the primary button and pairs with `text-on-accent`. The Moss default
+   is black, so on an ordinary button, with ink text, the label disappears. */
+test("only the emphasized button uses the primary button colors", () => {
+  const text = frameworkTokenMap.cssText.replace(/\s+/g, " ");
+  assert.ok(text.includes("--sapButton_Background: var(--vines-surface);"));
+  assert.ok(text.includes("--sapButton_TextColor: var(--vines-ink);"));
+  assert.ok(text.includes("--sapButton_Emphasized_Background: var(--vines-button-bg);"));
+  assert.ok(text.includes("--sapButton_Emphasized_TextColor: var(--vines-on-accent);"));
+  for (const [, param] of text.matchAll(/(--[\w-]+): var\(--vines-button-bg(?:-hover)?\)/g)) {
+    assert.match(param!, /^--sapButton_Emphasized_/);
+  }
 });
 
 test("frameworkTokenMap mixes toward tokens, never toward a fixed white or black", () => {

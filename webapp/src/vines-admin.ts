@@ -738,7 +738,7 @@ export class VinesAdmin extends LitElement {
               /* Colors */
 
               /* shoelace dialog overlay background */
-              --sl-overlay-background-color: color-mix(in srgb, var(--vines-ink-hint) 50%, transparent);
+              --sl-overlay-background-color: var(--weave-color-overlay, color-mix(in srgb, var(--vines-ink-hint) 50%, transparent));
 
               /* tooltip border radius */
               --sl-tooltip-border-radius: 8px;
