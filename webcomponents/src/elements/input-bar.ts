@@ -182,6 +182,11 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
       elem.style.background = this.background;
       elem.style.borderRadius = "20px";
     }
+    /** willUpdate() does this for a later thread. At the first one there is no input element yet. */
+    const draft = this.threadHash && this.perspective.threadInputs.get(this.threadHash);
+    if (draft && this.inputElem && !this.inputElem.value) {
+      this.inputElem.value = draft;
+    }
   }
 
 

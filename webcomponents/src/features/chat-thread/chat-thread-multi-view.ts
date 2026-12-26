@@ -187,7 +187,7 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
     for (const dvm of this._dvms.values()) {
       const ppAh = dvm.threadsZvm.perspective.dmAgents.get(agent);
       if (ppAh) {
-        dvm.threadsZvm.commitThreadProbeLog(ppAh).catch((e) => console.warn("commitThreadProbeLog() failed", e));
+        /*await*/ dvm.threadsZvm.markThreadSeen(ppAh);
       }
     }
   }

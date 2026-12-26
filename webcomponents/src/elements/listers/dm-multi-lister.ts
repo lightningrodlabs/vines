@@ -3,37 +3,29 @@ import {customElement, property, state} from "lit/decorators.js";
 import "@ui5/webcomponents/dist/Icon.js";
 import "@ui5/webcomponents-icons/dist/slim-arrow-right.js";
 import "@ui5/webcomponents-icons/dist/slim-arrow-down.js";
-import {AgentId, AgentIdMap, DnaId, DnaMultiElement, EntryId, ViewModel} from "@ddd-qc/lit-happ";
+import {AgentId, AgentIdMap, EntryId} from "@ddd-qc/lit-happ";
 //import {ThreadsPerspective} from "../../viewModels/threads.perspective";
 import {msg} from "@lit/localize";
 import {multiJumpEvent, HideEvent} from "../../events";
-import {ThreadsDvm} from "../../viewModels/threads.dvm";
 import {renderProfileAvatar} from "../../render";
 import {sharedStyles} from "../../styles";
 import {groupIconStyle, PersonThread, personThreads, renderGroupIcon} from "../../groups";
 import {distinctFaces, distinctNames} from "../../person";
-import {consume} from "@lit/context";
-import {weClientContext} from "../../contexts";
-import {WeServicesEx} from "@ddd-qc/we-utils";
+import {GroupsElement} from "../groups-element";
 
 
 /**
  *
  */
 @customElement("dm-multi-lister")
-export class DmMultiLister extends DnaMultiElement<ThreadsDvm> {
-
-  constructor() {
-    super(ThreadsDvm.DEFAULT_BASE_ROLE_NAME);
-  }
+export class DmMultiLister extends GroupsElement {
 
   /** -- Properties -- */
 
-  @consume({context: weClientContext, subscribe: true})
-  weServices?: WeServicesEx;
-
   @property() showArchived?: string;
   @property() selectedAgent?: AgentId;
+  /** Ids of the groups that the user does not want to see */
+  @property() hiddenGroups: Set<string> = new Set();
 
   @state() private _collapsed = false;
 
@@ -44,41 +36,11 @@ export class DmMultiLister extends DnaMultiElement<ThreadsDvm> {
 
   /** -- Methods -- */
 
-  /** A new message or name changes a zvm, which does not notify the subscribers of its dvm */
-  private _zvms: Map<string, ViewModel[]> = new Map();
-
-  private watchZvms(dnaId: DnaId, dvm: ThreadsDvm) {
-    this._zvms.get(dnaId.b64)?.forEach((zvm) => zvm.unsubscribe(this));
-    const zvms = [dvm.threadsZvm, dvm.profilesZvm];
-    zvms.forEach((zvm) => zvm.subscribe(this, ''));
-    this._zvms.set(dnaId.b64, zvms);
-  }
-
-  override connectedCallback() {
-    super.connectedCallback();
-    for (const [dnaId, dvm] of this._dvms.entries()) {
-      this.watchZvms(dnaId, dvm);
-    }
-  }
-
-  override disconnectedCallback() {
-    super.disconnectedCallback();
-    this._zvms.forEach((zvms) => zvms.forEach((zvm) => zvm.unsubscribe(this)));
-    this._zvms.clear();
-  }
-
-  protected override async dvmUpdated(dnaId: DnaId, newDvm: ThreadsDvm): Promise<void> {
-    this.watchZvms(dnaId, newDvm);
-    /** The dvm is stored after this returns, and that alone does not trigger a render */
-    setTimeout(() => this.requestUpdate());
-  }
-
-
   /** One person: how they look, and the groups they write in with what is unread in each */
   private renderPerson(agent: AgentId, threads: PersonThread[], hidden: boolean): {latest: number, keep: boolean, tmpl: TemplateResult<1>} {
     const counts = threads.map((t) => {
       const perspective = t.dvm.threadsZvm.perspective;
-      return perspective.getAllNotificationsForPp(t.ppAh).length || (perspective.unreads.get(t.ppAh)?.[1].length ?? 0);
+      return Math.max(perspective.getAllNotificationsForPp(t.ppAh).length, perspective.unreads.get(t.ppAh)?.[1].length ?? 0);
     });
     const total = counts.reduce((a, b) => a + b, 0);
     const notified = threads.some((t) => t.dvm.threadsZvm.perspective.getAllNotificationsForPp(t.ppAh).length > 0);
@@ -135,7 +97,7 @@ export class DmMultiLister extends DnaMultiElement<ThreadsDvm> {
 
   /** */
   override render() {
-    const dvms = [...this._dvms.values()];
+    const dvms = this.dvms.filter((dvm) => !this.hiddenGroups.has(dvm.cell.address.dnaId.b64));
     /** The same person has the same key in every group: one row each */
     const agents = new AgentIdMap<true>();
     for (const dvm of dvms) {

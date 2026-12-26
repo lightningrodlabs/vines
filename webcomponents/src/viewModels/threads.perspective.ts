@@ -1331,11 +1331,22 @@ export class ThreadsPerspectiveMutable extends ThreadsPerspective {
         ThreadsPerspective._warnedUnknownProbeLog.add(ppAh.b64);
         console.warn("Getting ThreadLastProbeLog for unknown thread", ppAh);
       }
-      this._tempThreadLogs.set(ppAh, log);
+      /** A thread has one log per look, and they come in any order: keep the newest */
+      if (log.ts > (this._tempThreadLogs.get(ppAh)?.ts ?? 0)) {
+        this._tempThreadLogs.set(ppAh, log);
+      }
       return;
     }
     thread.setLatestProbeLogTime(log.ts);
-    this.unreads.delete(ppAh);
+    this.newThreads.delete(ppAh);
+    /** A message can arrive between the look and its log */
+    const unread = this.unreads.get(ppAh);
+    const later = unread?.[1].filter(([_ah, ts]) => ts > log.ts) ?? [];
+    if (unread && later.length > 0) {
+      this.unreads.set(ppAh, [unread[0], later]);
+    } else {
+      this.unreads.delete(ppAh);
+    }
   }
 
 

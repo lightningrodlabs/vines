@@ -470,10 +470,22 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
     }
 
 
-    /** @param canCommit false to only look: what is found stays new for the group's own view */
+    /** When I first opened this group. The latest global log is no use to the unified view: the group's own view
+     *  moves it each time it starts, also when nobody looks at what it found. */
+    private async firstGlobalProbeTs(): Promise<Timestamp> {
+        if (!this._perspective.globalProbeLogTs) {
+            return 0;
+        }
+        /** Returns the existing first log, does not create one */
+        return this.zomeProxy.commitFirstGlobalLog();
+    }
+
+
+    /** @param canCommit false to only look: what is found stays new for the group's own view.
+     *  Then all that is newer than the last look at its own thread is found. */
     async probeAllLatest(canCommit: boolean = true): Promise<void> {
         console.log("ThreadsZvm.probeAllLatest()");
-        const latest = await this.zomeProxy.probeAllLatest(this._perspective.globalProbeLogTs);
+        const latest = await this.zomeProxy.probeAllLatest(canCommit? this._perspective.globalProbeLogTs : await this.firstGlobalProbeTs());
         if (canCommit) {
             await this.commitUpdateGlobalLog(latest.searchedInterval.end);
         }
@@ -484,7 +496,9 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
             const ppAh = new ActionId(pp_ah)
             //const _ppMat = await this.fetchPp(ppAh);
             let maybeThread = this._perspective.threads.get(ppAh);
-            if (maybeThread && !maybeThread.author.equals(this.cell.address.agentId)) {
+            /** Without a commit the same threads are found again later: leave out those I opened since */
+            const isOpened = !canCommit && !!maybeThread && maybeThread.latestProbeLogTime >= maybeThread.creationTime;
+            if (maybeThread && !isOpened && !maybeThread.author.equals(this.cell.address.agentId)) {
                 newThreads.push([ppAh, intoAnyId(subject_hash)]);
             }
         }
@@ -1248,7 +1262,12 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
      *  Returns true if it was stored. */
     private storeMentionAll(beadAh: ActionId, ppAh: ActionId, author: AgentId, creationTime: Timestamp): boolean {
         const me = this.cell.address.agentId;
-        if (!this.isMainView || author.equals(me) || this._perspective.inbox.get(beadAh)) {
+        if (author.equals(me) || this._perspective.inbox.get(beadAh)) {
+            return false;
+        }
+        /** The unified view does not commit the global probe log, so it finds mentions again that I already read */
+        const thread = this._perspective.threads.get(ppAh);
+        if (!this.isMainView && thread && thread.latestProbeLogTime >= creationTime) {
             return false;
         }
         if (this._perspective.getNotifSetting(ppAh, me) == NotifySetting.Never) {
@@ -1294,8 +1313,23 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         }
         /** */
         console.log("deleteNotification() unpublish", linkAh.short);
-        await this.zomeProxy.unpublishNotification(linkAh.hash);
+        try {
+            await this.zomeProxy.unpublishNotification(linkAh.hash);
+        } catch (e) {
+            if (this.isMainView) throw e;
+            /** The unified view shows a notification from its tip, before its link is here */
+            console.warn("deleteNotification() link not found", linkAh.short, e);
+            this._perspective.unstoreNotification(linkAh);
+        }
         this.notifySubscribers();
+    }
+
+
+    /** The user saw this thread: remove its notifications */
+    async clearNotifications(ppAh: ActionId): Promise<void> {
+        for (const [linkAh, _notif] of this._perspective.getAllNotificationsForPp(ppAh)) {
+            await this.deleteNotification(linkAh);
+        }
     }
 
 
@@ -1496,6 +1530,12 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         await this.commitUpdateGlobalLog();
         /** Commit each Thread Log */
         for (const ppAh of this._perspective.getAllPps()) {
+            const thread = this._perspective.threads.get(ppAh);
+            if (thread && !thread.probedUnion) {
+                /** Never opened here, so its messages are not known */
+                await this.zomeProxy.commitThreadLog({ppAh: ppAh.hash, ts: Date.now() * 1000});
+                continue;
+            }
             await this.commitThreadProbeLog(ppAh);
         }
     }
@@ -1514,16 +1554,50 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
 
     /** */
     async commitThreadProbeLog(ppAh: ActionId): Promise<void> {
+        const probeLog = this.nextThreadProbeLog(ppAh);
+        if (probeLog) {
+            await this.zomeProxy.commitThreadLog(probeLog);
+        }
+    }
+
+
+    /** The user leaves this thread: what is in it now counts as read. Never fails. */
+    async markThreadSeen(ppAh: ActionId): Promise<void> {
+        /** Read now, so that a retry does not include what arrives later */
+        const probeLog = this.nextThreadProbeLog(ppAh);
+        this.clearNotifications(ppAh).catch((e) => console.warn("clearNotifications() failed", e));
+        /** Calls that follow each other quickly are refused, for example when the user looks through some channels */
+        for (let attempt = 0; probeLog && attempt < 4; attempt += 1) {
+            try {
+                await this.zomeProxy.commitThreadLog(probeLog);
+                return;
+            } catch (e: any) {
+                if (!e.throttled) {
+                    console.warn("markThreadSeen() failed", e);
+                    return;
+                }
+                await delay(1000 * (attempt + 1));
+            }
+        }
+    }
+
+
+    /** What to store as seen in this thread. Nothing if that did not change. */
+    private nextThreadProbeLog(ppAh: ActionId): ThreadLastProbeLog | undefined {
         const thread = this._perspective.threads.get(ppAh);
-        if (!thread || !thread.probedUnion || thread.probedUnion.end <= thread.latestProbeLogTime) {
-            return;
+        if (!thread || !thread.probedUnion) {
+            return undefined;
+        }
+        const lastTs = thread.beadLinksTree.end.key || thread.creationTime;
+        if (lastTs <= thread.latestProbeLogTime) {
+            return undefined;
         }
         console.log(`commitThreadProbeLog() Thread "${thread.pp.purpose}":`, thread.probedUnion, thread.latestProbeLogTime, thread.beadLinksTree, thread.beadLinksTree.length);
         const probeLog: ThreadLastProbeLog = {ppAh: ppAh.hash, ts: 0};
         if (thread.beadLinksTree.end.value) probeLog.maybeLastKnownBeadAh = thread.beadLinksTree.end.value.beadAh.hash;
-        if (thread.beadLinksTree.end.key) probeLog.ts = thread.beadLinksTree.end.key;
+        probeLog.ts = lastTs;
         console.log(`commitThreadProbeLog() probeLog:`, probeLog);
-        await this.zomeProxy.commitThreadLog(probeLog);
+        return probeLog;
     }
 
 
@@ -1918,8 +1992,11 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         console.log("castNotificationTip()", notificationTip, agent/*, notification.author*/);
         const notifTip: ThreadsAppTip = {type: "notification", data: notificationTip};
         const serTip = this._encoder.encode(notifTip);
-        this.broadcastTip({AppCustom: serTip}, [agent]);
-        return;
+        if (this.isMainView) {
+            this.broadcastTip({AppCustom: serTip}, [agent]);
+        } else if (this._notifiedHere.has(notification.content.b64)) {
+            this.castTipTo({AppCustom: serTip}, [agent]);
+        }
     }
 
 
@@ -1950,12 +2027,12 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
                 }
                 this.ensurePp(targetAh, GetStrategy.Local);
                 /** Notify peer of DmThread */
-                if (this.isMainView && !isForMe && pulse.isNew) {
-                    await this.zomeProxy.notifyPeer({
+                if (!isForMe && pulse.isNew) {
+                    await this.notifyOnce(targetAh, () => this.zomeProxy.notifyPeer({
                         content: targetAh.hash,
                         who: forPeer.hash,
                         event_index: getIndexByVariant(NotifiableEvent, NotifiableEvent.NewDmThread)
-                    });
+                    }));
                 }
             }
                 break;
@@ -2172,6 +2249,7 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
               /** Skip signal only pp */
               if (pulse.validatedBy == ValidatedBy.None) {
                     console.debug("ThreadsZvm PP received via signal. Don't show and look for gossip");
+                    this._signaledPps.add(pulse.ah.b64);
                     delay(5000)
                         .then(() => this.probeAllInner());
                     return;
@@ -2192,8 +2270,9 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
                     const origTs = maybe? maybe[0] : pulse.ts;
                     //console.log("EntryPulse | storeThread", prettyTimestamp(pulse.ts), prettyTimestamp(origTs));
                     const already = this._perspective.threads.get(pulse.ah);
+                    const isNewLive = !this.isMainView && !isEntryFromSelf && this._signaledPps.delete(pulse.ah.b64);
                     // @ts-ignore
-                    this._perspective.storeThread(this.cell, pulse.ah, pp, maybeTitle, origTs, author, pulse.validatedBy, pulse.isNew);
+                    this._perspective.storeThread(this.cell, pulse.ah, pp, maybeTitle, origTs, author, pulse.validatedBy, pulse.isNew || isNewLive);
                     /** grab latest title edit */
                     if (!already) {
                       console.debug("calling getPpTitle()", pulse.ah.b64);
@@ -2305,8 +2384,12 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
             createLinkAh: pulse.create_link_hash,
             content: ActionId.from(pulse.target),
         };
+        /** Another view of mine can be the one that notifies: see notifyOnce() */
+        if (isLinkFromMe && pulse.isNew) {
+            this._notifiedContents.add(pulse.target.b64);
+        }
         /** I got notified by a peer */
-        if (isForMe && this.isMainView) {
+        if (isForMe) {
             /** Store Notification */
             const ppAh = await this.fetchPpAhFromNotification(notif);
             /** make sure we have the content signaled in the notification */
@@ -2440,7 +2523,7 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         if (beadType == ThreadsEntryType.TextBead && !this.cell.address.agentId.equals(author)
             && creationTime > this._perspective.globalProbeLogTs && mentionsAll((typed as TextBead).value)) {
             const ppAh = (typedMat as unknown as TypedBaseBeadMat).bead.ppAh;
-            if (this.storeMentionAll(beadAh, ppAh, author, creationTime)) {
+            if (this.storeMentionAll(beadAh, ppAh, author, creationTime) && this.isMainView) {
                 (this._dvmParent as ThreadsDvm).addSignaledThreadsNotif(this._perspective.inbox.get(beadAh)![1]);
             }
         }
@@ -2503,18 +2586,56 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
     private _missingLinkAhs: ActionIdMap<ThreadsNotificationTip> = new ActionIdMap();
     private _notifLoopIntervalId: any | undefined = undefined;
 
-    /** Unified view: the person in the open conversation. Only a main view sends tips, and the group's
-     *  own view may not be open, so the unified view sends to this person itself.
+    /** Unified view: who reads the open conversation. Only a main view sends tips, and the group's
+     *  own view may not be open, so the unified view sends to these people itself.
      *  The receiver skips the duplicate when both are open. */
-    directPeer?: AgentId;
+    directPeers: AgentId[] = [];
 
     override broadcastTip(tip: TipProtocol, agents?: AgentId[], timeoutMs?: number): void {
-        if (this.isMainView || agents || !this.directPeer) {
+        if (this.isMainView || agents) {
             super.broadcastTip(tip, agents, timeoutMs);
             return;
         }
-        this.zomeProxy.call('cast_tip', {tip, peers: [this.directPeer.hash]}, undefined, timeoutMs ?? 10 * 1000)
-            .catch((e: any) => console.warn("broadcastTip() to direct peer failed: ", e));
+        this.castTipTo(tip, this.directPeers, timeoutMs);
+    }
+
+    private castTipTo(tip: TipProtocol, agents: AgentId[], timeoutMs?: number): void {
+        const peers = agents.filter((agent) => !agent.equals(this.cell.address.agentId)).map((agent) => agent.hash);
+        if (peers.length == 0) {
+            return;
+        }
+        this.zomeProxy.call('cast_tip', {tip, peers}, undefined, timeoutMs ?? 10 * 1000)
+            .catch((e: any) => console.warn("castTipTo() failed: ", e));
+    }
+
+
+    /** Threads that a peer just made: known from a signal, not stored yet */
+    private _signaledPps: Set<string> = new Set();
+
+    /** What peers were notified about, by any of my views */
+    private _notifiedContents: Set<string> = new Set();
+    /** What peers were notified about by this unified view */
+    private _notifiedHere: Set<string> = new Set();
+
+    /** Peers get one notification, also when the group's own view and the unified view are both open.
+     *  The group's own view sends at once. The unified view sends what is written in its open
+     *  conversation, if the other view did not do so after a few seconds. */
+    private async notifyOnce(content: LinkableId, send: () => Promise<unknown>): Promise<void> {
+        if (this.isMainView) {
+            await send();
+            return;
+        }
+        if (this.directPeers.length == 0) {
+            return;
+        }
+        /** Not awaited: the message must show at once */
+        delay(3000).then(async () => {
+            if (this._notifiedContents.has(content.b64)) {
+                return;
+            }
+            this._notifiedHere.add(content.b64);
+            await send();
+        }).catch((e) => console.warn("notifyOnce() failed", e));
     }
 
 
@@ -2526,6 +2647,20 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         /** Handle Notification Tip */
         const notifTip = appTip.data;
         console.log(`ThreadZvm.handleCustomTip() Received notifTip of type ${JSON.stringify(notifTip.event)}:`, notifTip, from, this._missingLinkAhs, this._notifLoopIntervalId);
+        /** The unified view shows it from the tip. Its link comes later, and has the same id. */
+        if (!this.isMainView) {
+            if (NotifiableEvent.NewDmThread !== notifTip.event) {
+                this._perspective.storeNotification({
+                    event: notifTip.event,
+                    author: from,
+                    timestamp: notifTip.timestamp,
+                    createLinkAh: notifTip.link_ah,
+                    content: notifTip.content,
+                }, notifTip.pp_ah);
+                this.notifySubscribers();
+            }
+            return;
+        }
         /** Poll with an interval until we get it from the DHT */
         if (this.isMainView && !this._missingLinkAhs.has(notifTip.link_ah)) {
             this._missingLinkAhs.set(notifTip.link_ah, notifTip);
@@ -2631,10 +2766,12 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
     /** */
     private async notifyPeers(ppAh: ActionId, content: LinkableId, notifs: NotifyPeerInput[]) {
         console.log("notifyPeers()", ppAh, notifs, this.isMainView);
-        if (!this.isMainView) {
-            // Only MainView can notify
-            return;
-        }
+        await this.notifyOnce(content, () => this.sendNotifications(ppAh, content, notifs));
+    }
+
+
+    /** */
+    private async sendNotifications(ppAh: ActionId, content: LinkableId, notifs: NotifyPeerInput[]) {
         /** Get latest notif settings */
         let settings = await this.pullNotifSettings(ppAh);
         /** Get alls & nevers */

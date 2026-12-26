@@ -195,6 +195,11 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
          *  they arrive, which is how the DM view has always ordered this. */
         this._loading = false;
         await dvm.threadsZvm.commitThreadProbeLog(threadAh);
+      })
+      .catch((e) => {
+        /** Refused as a repeat when the user opens some channels quickly */
+        this._loading = false;
+        console.warn("<chat-thread-view>.loadlatestMessages() failed", e);
       });
     this._loading = true;
   }

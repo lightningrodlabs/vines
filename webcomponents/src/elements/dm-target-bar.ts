@@ -1,16 +1,13 @@
 import {css, html} from "lit";
 import {customElement, property, query} from "lit/decorators.js";
-import {consume} from "@lit/context";
 import {localized, msg, str} from "@lit/localize";
-import {AgentId, DnaId, DnaMultiElement, ViewModel} from "@ddd-qc/lit-happ";
-import {WeServicesEx} from "@ddd-qc/we-utils";
+import {AgentId, DnaId} from "@ddd-qc/lit-happ";
+import {GroupsElement} from "./groups-element";
 import "@ui5/webcomponents/dist/Popover.js";
 import "@ui5/webcomponents/dist/Icon.js";
 import "@ui5/webcomponents-icons/dist/slim-arrow-down.js";
 import "@ui5/webcomponents-icons/dist/accept.js";
 import Popover from "@ui5/webcomponents/dist/Popover";
-import {ThreadsDvm} from "../viewModels/threads.dvm";
-import {weClientContext} from "../contexts";
 import {sharedStyles} from "../styles";
 import {selectGroupThreadEvent} from "../events";
 import {groupIconStyle, myProfileIn, PersonThread, personThreads, renderGroupIcon} from "../groups";
@@ -24,42 +21,13 @@ import {renderProfileAvatar} from "../render";
  */
 @localized()
 @customElement("dm-target-bar")
-export class DmTargetBar extends DnaMultiElement<ThreadsDvm> {
-
-  constructor() {
-    super(ThreadsDvm.DEFAULT_BASE_ROLE_NAME);
-  }
-
-  @consume({context: weClientContext, subscribe: true})
-  weServices?: WeServicesEx;
+export class DmTargetBar extends GroupsElement {
 
   @property() agent?: AgentId;
   /** The group that a message is sent to now */
   @property() dnaId?: DnaId;
 
   @query("#groups") private _menu!: Popover;
-
-  private _zvms: Map<string, ViewModel[]> = new Map();
-
-  /** Names and conversations can arrive later */
-  protected override async dvmUpdated(dnaId: DnaId, newDvm: ThreadsDvm): Promise<void> {
-    this._zvms.get(dnaId.b64)?.forEach((zvm) => zvm.unsubscribe(this));
-    const zvms = [newDvm.threadsZvm, newDvm.profilesZvm];
-    zvms.forEach((zvm) => zvm.subscribe(this, ''));
-    this._zvms.set(dnaId.b64, zvms);
-    setTimeout(() => this.requestUpdate());
-  }
-
-  override disconnectedCallback() {
-    super.disconnectedCallback();
-    this._zvms.forEach((zvms) => zvms.forEach((zvm) => zvm.unsubscribe(this)));
-  }
-
-  override connectedCallback() {
-    super.connectedCallback();
-    this._zvms.forEach((zvms) => zvms.forEach((zvm) => zvm.subscribe(this, '')));
-  }
-
 
   private pick(t: PersonThread) {
     this._menu.open = false;

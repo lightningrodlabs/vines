@@ -26,6 +26,10 @@ export * from './elements/input-bar';
 export * from './elements/wurl-link';
 export * from './elements/all-groups-button';
 export * from './elements/dm-target-bar';
+export * from './elements/groups-element';
+export * from './elements/channel-group-bars';
+export * from './elements/group-filter';
+export * from './elements/new-dm-picker';
 export * from './groups';
 export * from './person';
 export * from './elements/peer-list';
@@ -80,6 +84,7 @@ export * from './elements/listers/topics-lister';
 export * from './elements/listers/my-threads-lister';
 export * from './elements/listers/dm-lister';
 export * from './elements/listers/dm-multi-lister';
+export * from './elements/listers/channels-multi-lister';
 
 export * from './viewModels/threads.materialize';
 export * from './viewModels/threads.perspective';

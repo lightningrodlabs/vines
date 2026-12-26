@@ -230,6 +230,7 @@ import {
   markdownItMentions,
   md,
   multiJumpEvent,
+  NewDmRequest,
   GroupThread,
   selectGroupEvent,
   networkCallerContext,
@@ -402,6 +403,10 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
   /** Unified view: the names that the selected person has in the groups */
   @state() private _personNames?: string;
   @state() private _replyToAh: ActionId | undefined = undefined;
+  /** Unified view: the message box of a channel is closed at first, so that nobody writes to a group by accident */
+  @state() private _isReplyOpen: boolean = false;
+  /** Unified view: ids of the groups that are not shown */
+  @state() private _hiddenGroups: Set<string> = new Set(JSON.parse(localStorage.getItem("vinesHiddenGroups") ?? "[]"));
   @state() private _selectedThreadHash: ActionId | undefined = undefined;
   @state() private _selectedBeadAh: ActionId | undefined = undefined;
   @state() private _currentCommentRequest: CommentRequest | undefined = undefined;
@@ -506,6 +511,8 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
   /** Handle 'jump' event */
   override connectedCallback() {
     super.connectedCallback();
+    /** Moss shows this view again */
+    window.addEventListener('resize', this.markSelectedSeen);
     // @ts-ignore
     this.addEventListener('popstate', this.onPopState);
     // @ts-ignore
@@ -538,6 +545,8 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
+    window.removeEventListener('resize', this.markSelectedSeen);
+    clearTimeout(this._markSeenTimer);
     this._filesDvm?.unsubscribe(this);
     // @ts-ignore
     this.removeEventListener('popstate', this.onPopState);
@@ -640,6 +649,12 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
   async onInputCommit(e: CustomEvent<VinesInputEvent>) {
     console.log("<vines-page> onInputCommit()", e.detail);
     let ppAh = e.detail.ppAh;
+    /** In the unified view the current group can change before this is done */
+    const dvm = this._dvm;
+    const filesDvm = this._filesDvm;
+    /** The message box of this conversation, to give back what could not be sent */
+    const sameInputBar = () => this._dvm === dvm && this._selectedThreadHash?.equals(e.detail.ppAh)
+      ? this.shadowRoot!.getElementById("input-bar") as InputBar : null;
     /** Determine replyToAh */
     let replyToAh = this._replyToAh;
     if (!this._selectedThreadHash || this._selectedThreadHash != ppAh) {
@@ -655,13 +670,13 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
      *  It is cleared when the publish returns; the render-time check below
      *  only ends the wait early if the bead shows up first. */
     if (e.detail.text || e.detail.wal) {
-      this._waitingForBeadCommit = await this._dvm.threadsZvm.createNextBead(ppAh, replyToAh);
+      this._waitingForBeadCommit = await dvm.threadsZvm.createNextBead(ppAh, replyToAh);
     }
     /** DM */
     if (e.detail.agent) {
       console.debug("onInputCommit() is DM");
       try {
-          await this._dvm.publishDm(e.detail.agent, ThreadsEntryType.TextBead, e.detail.text!, undefined, this.weServices);
+          await dvm.publishDm(e.detail.agent, ThreadsEntryType.TextBead, e.detail.text!, undefined, this.weServices);
       } catch(e:any) {
           toasty(msg("Publish DM failed: ") + e.failure);
       } finally {
@@ -690,10 +705,10 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         return;
       }
       try {
-        await this._dvm.publishMessage(ThreadsEntryType.TextBead, e.detail.text, ppAh, undefined, replyToAh, this.weServices);
+        await dvm.publishMessage(ThreadsEntryType.TextBead, e.detail.text, ppAh, undefined, replyToAh, this.weServices);
       } catch(error:any) {
         toasty(msg("Publish Message failed: ") + error.failure);
-        const inputBar = this.shadowRoot!.getElementById("input-bar") as InputBar;
+        const inputBar = sameInputBar();
         if (inputBar) {
           inputBar.setValue(e.detail.text);
         }
@@ -707,11 +722,11 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
       //const entryInfo = await this.weServices.entryInfo(maybeHrl.hrl);
       try {
         // TODO: make sure hrl is an entryHash
-        await this._dvm.publishMessage(ThreadsEntryType.AnyBead, e.detail.wal, ppAh, undefined, replyToAh, this.weServices);
+        await dvm.publishMessage(ThreadsEntryType.AnyBead, e.detail.wal, ppAh, undefined, replyToAh, this.weServices);
       } catch(error:any) {
         toasty(msg("Publish Message failed: ") + error.failure);
         console.warn(error);
-        const inputBar = this.shadowRoot!.getElementById("input-bar") as InputBar;
+        const inputBar = sameInputBar();
         if (inputBar) {
           inputBar.setWal(e.detail.wal);
         }
@@ -721,20 +736,20 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     }
     /* Create File Message */
     if (e.detail.file) {
-      console.log("<vines-page>.onCreateFileMessage()", e.detail.file.name, e.detail.file, this._filesDvm);
+      console.log("<vines-page>.onCreateFileMessage()", e.detail.file.name, e.detail.file, filesDvm);
       this._uploadingFile = true;
       this.requestUpdate();
-      splitFile(e.detail.file, this._filesDvm.dnaProperties.maxChunkSize).then(async (obj) => {
+      splitFile(e.detail.file, filesDvm.dnaProperties.maxChunkSize).then(async (obj) => {
         this._splitObj = obj;
         /** A DM file must not be published to the group */
-        const otherAgent = this._dvm.threadsZvm.isThreadDm(ppAh);
+        const otherAgent = dvm.threadsZvm.isThreadDm(ppAh);
         if (otherAgent) {
           /*await*/ this.sendPrivateFileMessage(e.detail.file!, obj, otherAgent, ppAh, replyToAh);
           return;
         }
         const restoreFile = () => {
           this._waitingForBeadCommit = undefined;
-          const inputBar = this.shadowRoot!.getElementById("input-bar") as InputBar;
+          const inputBar = sameInputBar();
           if (inputBar && e.detail.file) {
             inputBar.setFile(e.detail.file!);
           }
@@ -745,7 +760,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
           console.debug("<vines-page> publishFileBead", eh);
           const type = simplifyMimeType(e.detail.file!.type);
           try {
-            await this._dvm.publishMessage(
+            await dvm.publishMessage(
               ThreadsEntryType.EntryBead,
               { eh, size: e.detail.file!.size, type },
               ppAh,
@@ -764,7 +779,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         };
         /** The chain holds a file's bytes once by default (see dm-files.ts): reuse a public
          *  copy; a private one, sent in a DM, is only duplicated with consent. */
-        const copies = findLocalCopies(this._filesDvm.deliveryZvm.perspective, obj.dataHash);
+        const copies = findLocalCopies(filesDvm.deliveryZvm.perspective, obj.dataHash);
         if (copies.publicEh) {
           await publishFileBead(copies.publicEh);
           return;
@@ -777,7 +792,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
             return;
           }
           try {
-            const eh = await commitFileCopy(this._filesDvm, e.detail.file!, obj, false);
+            const eh = await commitFileCopy(filesDvm, e.detail.file!, obj, false);
             await publishFileBead(eh);
           } catch (error: any) {
             toasty(msg("Failed to load file"));
@@ -786,7 +801,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
           }
           return;
         }
-        const succeeded = this._filesDvm.startPublishFile(e.detail.file!, obj, [], this._dvm.profilesZvm.perspective.agents, publishFileBead);
+        const succeeded = filesDvm.startPublishFile(e.detail.file!, obj, [], dvm.profilesZvm.perspective.agents, publishFileBead);
         if (!succeeded) {
           toasty(msg("Failed to load file"));
           restoreFile();
@@ -1187,11 +1202,14 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
   /** DM files go through the files module's private path: committed on this chain, delivered to
    *  the other party only, never published. There is no callback, so wait for the manifest. */
   private async sendPrivateFileMessage(file: File, splitObj: SplitObject, otherAgent: AgentId, ppAh: ActionId, replyToAh?: ActionId): Promise<void> {
+    /** In the unified view the current group can change before this is done */
+    const dvm = this._dvm;
+    const filesDvm = this._filesDvm;
     const inputBar = this.shadowRoot!.getElementById("input-bar") as InputBar;
     try {
       let eh: EntryId;
       try {
-        eh = await commitPrivateFileForDm(this._filesDvm, file, splitObj, otherAgent);
+        eh = await commitPrivateFileForDm(filesDvm, file, splitObj, otherAgent);
       } catch (e: any) {
         if (!(e instanceof FileAlreadyPublicError)) {
           throw e;
@@ -1206,9 +1224,9 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
           }
           return;
         }
-        eh = await sendPrivateCopyForDm(this._filesDvm, file, splitObj, otherAgent);
+        eh = await sendPrivateCopyForDm(filesDvm, file, splitObj, otherAgent);
       }
-      await this._dvm.publishMessage(
+      await dvm.publishMessage(
         ThreadsEntryType.EntryBead,
         {eh, size: file.size, type: simplifyMimeType(file.type)},
         ppAh,
@@ -1489,13 +1507,15 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
       if (this._dvm.threadsZvm.perspective.unreads.has(this._selectedThreadHash)) {
         console.log("<vines-page> deleteNotification selected unread", this._selectedThreadHash.b64);
         this._dvm.threadsZvm.unstoreUnreadThread(this._selectedThreadHash);
+        this.markSelectedSeen();
       }
       const prevThreadNotifs = this._dvm.threadsZvm.perspective.getAllNotificationsForPp(this._selectedThreadHash);
       for (const [linkAh, _notif] of prevThreadNotifs) {
         console.log("<vines-page> deleteNotification selected notif", linkAh.b64);
         /*await*/
+        const threadsZvm = this._dvm.threadsZvm;
         delay(1000).then(() => {
-          catchThrottled(this._dvm.threadsZvm.deleteNotification(linkAh));
+          catchThrottled(threadsZvm.deleteNotification(linkAh));
           //this._dvm.threadsZvm.notifySubscribers();
         }); // FOR UNKNOWN REASON (holochain bug?) Link record might not be available immediately even though holochain told us about it...
       }
@@ -1738,6 +1758,44 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     this._replyToAh = beadAh;
     if (inputBar) {
       inputBar.focusInput();
+    } else {
+      await this.openReply();
+    }
+  }
+
+
+  /** Unified view: shows the message box of a channel */
+  private async openReply() {
+    this._isReplyOpen = true;
+    await this.updateComplete;
+    const inputBar = this.shadowRoot!.getElementById("input-bar") as InputBar | null;
+    await inputBar?.updateComplete;
+    inputBar?.focusInput();
+  }
+
+
+  /** Unified view: remembers the choice */
+  private setHiddenGroups(hidden: Set<string>) {
+    this._hiddenGroups = hidden;
+    localStorage.setItem("vinesHiddenGroups", JSON.stringify([...hidden]));
+  }
+
+
+  /** Unified view: starts or opens a conversation in the chosen group */
+  private async onNewDm(e: CustomEvent<NewDmRequest>) {
+    (this.shadowRoot!.getElementById("pick-agent-dialog") as Dialog).open = false;
+    const {dnaId, agent} = e.detail;
+    if (!await this.selectGroup(dnaId)) {
+      return;
+    }
+    const threadsZvm = this._dvm.threadsZvm;
+    threadsZvm.directPeers = [agent];
+    try {
+      const ppAh = await threadsZvm.createDmThread(agent, this.weServices);
+      this.dispatchEvent(multiJumpEvent(ppAh, agent, dnaId));
+    } catch (err: any) {
+      console.warn("createDmThread() failed", err);
+      toasty(msg("Failed to start the conversation"));
     }
   }
 
@@ -1866,8 +1924,10 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     this._replyToAh = undefined;
     prevDvm.setLocation(null);
     if (prevThread) {
-      prevDvm.threadsZvm.commitThreadProbeLog(prevThread).catch((err) => console.warn("commitThreadProbeLog() failed", err));
+      /*await*/ prevDvm.threadsZvm.markThreadSeen(prevThread);
     }
+    prevDvm.threadsZvm.directPeers = [];
+    this._isReplyOpen = false;
     const prevFilesDvm = this._filesDvm;
     this.dispatchEvent(selectGroupEvent(dnaId));
     if (this._filesDvm !== prevFilesDvm) {
@@ -1906,7 +1966,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         return;
       }
       this._selectedThreadHash = thread;
-      this._dvm.threadsZvm.directPeer = agent;
+      this._dvm.threadsZvm.directPeers = agent? [agent] : [];
       this._dvm.setLocation(thread);
       await this.updateComplete;
       const newBar = this.shadowRoot!.getElementById("input-bar") as InputBar;
@@ -1944,6 +2004,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
     /** Reset state */
     this._replyToAh = undefined;
+    this._isReplyOpen = false;
     this._selectedAgent = undefined;
 
 
@@ -1974,15 +2035,10 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         //console.log("onJump() Thread", maybePrevThreadId, nextThreadAh);
         if (!maybePrevThreadId || !nextThreadAh!.equals(maybePrevThreadId)) {
           this._selectedThreadHash = nextThreadAh;
-          /** set lastProbeTime for current thread */
+          this._selectedAgent = e.detail.agent;
+          /** Set lastProbeTime and clear the notifications of the previous thread */
           if (maybePrevThreadId) {
-            await this._dvm.threadsZvm.commitThreadProbeLog(maybePrevThreadId);
-            /** Clear notifications on prevThread */
-            const prevThreadNotifs = this._dvm.threadsZvm.perspective.getAllNotificationsForPp(maybePrevThreadId);
-            for (const [linkAh, _notif] of prevThreadNotifs) {
-              console.log("<vines-page> deleteNotification selected 2", linkAh.b64);
-              await this._dvm.threadsZvm.deleteNotification(linkAh);
-            }
+            /*await*/ this._dvm.threadsZvm.markThreadSeen(maybePrevThreadId);
           }
           // Add to stack
           //console.log!("onJump() Add to stack?", e.detail.history, this._selectedThreadHash, this._threadStack);
@@ -2006,11 +2062,9 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         if (this.multi && !this._selectedAgent && this._selectedThreadHash) {
           this._selectedAgent = this._dvm.threadsZvm.isThreadDm(this._selectedThreadHash) ?? undefined;
         }
-        if (e.detail.title) {
-          this._personNames = e.detail.title;
-        }
+        this._personNames = e.detail.title;
         if (this.multi) {
-          this._dvm.threadsZvm.directPeer = this._selectedAgent;
+          this._dvm.threadsZvm.directPeers = this._selectedAgent? [this._selectedAgent] : this._dvm.profilesZvm.perspective.agents;
         }
         break;
     }
@@ -2242,7 +2296,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         <div id="emptyPane">
             ${emptyMark}
             <div class="hint">
-                ${msg("Pick a channel on the left, or create one with +")}
+                ${this.multi? msg("Pick a person or a channel on the left") : msg("Pick a channel on the left, or create one with +")}
             </div>
         </div>`;
     /** First run for the progenitor (not in cross-group view): offer import or a first channel */
@@ -2299,7 +2353,14 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         const canParticipate = this._dvm.threadsZvm.canParticipate(this._selectedThreadHash, this.cell.address.agentId);
         const canDisplayInput = !isEditOther && canParticipate && !uploadState && !this._uploadingFile;
 
-        const threadView = this.multi
+        /** Unified view: a channel is in one group, a DM can be in several */
+        const isMultiChannel = this.multi && !dmThread;
+        const dnaId = this._dvm.cell.address.dnaId;
+        if (isMultiChannel) {
+          primaryTitle = "";
+        }
+        const isWriting = !isMultiChannel || this._isReplyOpen;
+        const threadView = this.multi && dmThread
           ? html`
                     <chat-thread-multi-view id="chat-view" .agent=${this._selectedAgent}
                                             .beadAh=${this._selectedBeadAh}></chat-thread-multi-view>`
@@ -2329,7 +2390,12 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
             typingMsg += msg(" is typing...");
           }
         }
+        const targetBar = !this.multi || !canDisplayInput? html`` : dmThread
+          ? html`<dm-target-bar .agent=${this._selectedAgent} .dnaId=${dnaId}></dm-target-bar>`
+          : html`<channel-reply-bar .dnaId=${dnaId} .threadHash=${this._selectedThreadHash} ?writing=${this._isReplyOpen}
+                                    @open-reply=${() => this.openReply()}></channel-reply-bar>`;
         centerSide = html`
+            ${isMultiChannel? html`<channel-group-banner .dnaId=${dnaId} .threadHash=${this._selectedThreadHash}></channel-group-banner>` : html``}
             <presence-panel .hash=${this._selectedThreadHash}></presence-panel>
             ${threadView}
             ${uploadState || this._uploadingFile? html`
@@ -2355,12 +2421,12 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                 </div>
                 ${typingMsg? html`<div id="typing-div">${typingMsg}</div>` : html``}
             `}
-            ${this.multi && canDisplayInput? html`<dm-target-bar .agent=${this._selectedAgent} .dnaId=${this._dvm.cell.address.dnaId}></dm-target-bar>` : html``}
-            <vines-input-bar id="input-bar"
+            ${targetBar}
+            ${isWriting? html`<vines-input-bar id="input-bar"
                              style="display: ${canDisplayInput? "block" : "none"}"
                              ?busy=${!!this._waitingForBeadCommit}
                              .topic=${topic}
-                             .threadHash=${this._selectedThreadHash}></vines-input-bar>
+                             .threadHash=${this._selectedThreadHash}></vines-input-bar>` : html``}
         `;
       }
     }
@@ -2480,6 +2546,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         <dm-multi-lister nobtn
                          .showArchived=${this._canViewArchivedSubjects}
                          .selectedAgent=${this._selectedAgent}
+                         .hiddenGroups=${this._hiddenGroups}
                          @createNewDm=${(_e: any) => {
                              const dialog = this.shadowRoot!.getElementById("pick-agent-dialog") as Dialog;
                              /*await*/ dialog.open = true;
@@ -2641,13 +2708,18 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
     const leftSide = this.multi? html`
         ${dmSign}
-        <div style="padding-top:12px; margin-left:10px; min-width:0; margin-bottom: 15px">
-            <div style="overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:1.25rem">
+        <div style="display:flex; align-items:center; gap:8px; height:44px; margin:0 5px 8px 10px; min-width:0">
+            <div style="flex-grow:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:1.1rem">
                 ${msg("Unified group view")}
             </div>
+            <group-filter .hiddenGroups=${this._hiddenGroups}
+                          @hidden-groups=${(e: CustomEvent<Set<string>>) => this.setHiddenGroups(e.detail)}></group-filter>
         </div>
         <div id="listerGroup" style="display:flex; flex-direction:column; overflow:auto">
             ${dmLister}
+            <channels-multi-lister .selectedThreadHash=${this._selectedAgent? undefined : this._selectedThreadHash}
+                                   .selectedDnaId=${this._dvm.cell.address.dnaId}
+                                   .hiddenGroups=${this._hiddenGroups}></channels-multi-lister>
             <div style="min-height: 50px"></div>
         </div>
     ` : html`
@@ -2866,7 +2938,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                             : html`
                                 <div id="topBarChannelBtns" style="margin-left: 25px; display: flex;">
 
-                                    ${this.cell.address.agentId.equals(thread.author)? html`
+                                    ${!this.multi && this.cell.address.agentId.equals(thread.author)? html`
                                         <ui5-button id=${"edit-" + this._selectedThreadHash.b64} icon="edit"
                                                     tooltip=${msg("Edit Title")} design="Transparent"
                                                     @click=${(_e: any) => {/*await */
@@ -2900,7 +2972,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                                                      name=${msg("Channel")}
                                                      style="color: var(--vines-ink); display: block;"></copy-wal-button>
                                     ${commentButton}
-                                    ${deleteChannelButton}
+                                    ${this.multi? html`` : deleteChannelButton}
                                 </div>
                             `
                     }
@@ -2962,7 +3034,8 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                                         this._dvm.probeAll(GetStrategy.Network);
                                         this.requestUpdate();
                         }}></ui5-button>
-                        <div style="display:flex; flex-direction: row-reverse; align-items: center;">
+                        <!-- The inbox is of one group. The unified view shows mentions in its list. -->
+                        <div style="display:${this.multi? "none" : "flex"}; flex-direction: row-reverse; align-items: center;">
                             <ui5-button icon="inbox" tooltip=${msg('Inbox')}
                                         style="color: ${filteredInbox.length? "var(--vines-accent-soft)" : ""}"
                                         @click=${() => {
@@ -3119,19 +3192,17 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
             </ui5-dialog>
             <!-- View members dialog -->
             <ui5-dialog id="pick-agent-dialog" style="width:600px;" header-text=${msg('Select a peer')}>
+                ${this.multi? html`
+                <new-dm-picker .dnaId=${this._dvm.cell.address.dnaId} @new-dm=${this.onNewDm}></new-dm-picker>` : html`
                 <peer-list id="message-peer-list"
                         @avatar-clicked=${async (e: any) => {
                             console.log("@avatar-clicked", e.detail)
                             const dialog = this.shadowRoot!.getElementById("pick-agent-dialog") as Dialog;
                             dialog.open = false;
                             const ppAh = await this._dvm.threadsZvm.createDmThread(e.detail, this.weServices);
-                            if (this.multi) {
-                                this.dispatchEvent(multiJumpEvent(ppAh, e.detail));
-                            } else {
-                                this.dispatchEvent(threadJumpEvent(ppAh));
-                            }
+                            this.dispatchEvent(threadJumpEvent(ppAh));
                         }}>
-                </peer-list>
+                </peer-list>`}
                 <div class="dialog-footer" style="margin-top: 10px;">
                 <ui5-button
                         @click=${(_e: any) => {
@@ -3140,7 +3211,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                         }}>
                     ${msg("Cancel")}
                 </ui5-button>
-                ${this.networkCaller.isLooping()? html`
+                ${this.multi? html`` : this.networkCaller.isLooping()? html`
                     <ui5-button
                                @click=${() => {
                                    this.dispatchEvent(new CustomEvent<boolean>('loop-network-info', {
@@ -3593,6 +3664,20 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
   async refresh(_e?: any) {
     await this._dvm.threadsZvm.zomeProxy.probeInbox(GetStrategy.Network);
     console.log("Inbox:", this._dvm.threadsZvm.perspective.inbox.size);
+  }
+
+
+  private _markSeenTimer?: ReturnType<typeof setTimeout>;
+
+  /** What arrives in the open conversation counts as read, also for my other views and after a restart.
+   *  Not when Moss hides this view: then its window has no size. */
+  private markSelectedSeen = () => {
+    clearTimeout(this._markSeenTimer);
+    this._markSeenTimer = setTimeout(() => {
+      if (window.innerWidth > 0 && this._selectedThreadHash) {
+        /*await*/ this._dvm.threadsZvm.markThreadSeen(this._selectedThreadHash);
+      }
+    }, 1000);
   }
 
 

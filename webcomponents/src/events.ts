@@ -143,9 +143,9 @@ export function beadJumpEvent(bead: ActionId): CustomEvent<JumpEvent> {
   });
 }
 
-export function threadJumpEvent(ah: ActionId, history?: boolean): CustomEvent<JumpEvent> {
+export function threadJumpEvent(ah: ActionId, history?: boolean, dnaId?: DnaId): CustomEvent<JumpEvent> {
   return new CustomEvent<JumpEvent>('jump', {
-    detail: {thread: ah, type: MainViewType.Thread, history},
+    detail: {thread: ah, type: MainViewType.Thread, history, dnaId},
     bubbles: true,
     composed: true
   });
