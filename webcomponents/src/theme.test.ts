@@ -58,7 +58,7 @@ test("vinesTokens declares every spec token", () => {
 
 test("vinesTokens uses the spec values", () => {
   const text = vinesTokens.cssText.replace(/\s+/g, " ");
-  assert.ok(text.includes("--vines-page-bg: var(--weave-color-app-bg, linear-gradient(180deg, #e0eed5 0%, #f5f5f3 55%))"));
+  assert.ok(text.includes("--vines-page-bg: var(--vines-themed-page-bg, linear-gradient(180deg, #e0eed5 0%, #f5f5f3 55%))"));
   assert.ok(text.includes("--vines-radius-l: 12px"));
   assert.ok(text.includes("--vines-shadow-card: 0 1px 3px var(--weave-color-shadow, rgba(21,26,17,0.06))"));
   assert.ok(text.includes("--vines-font: 'Inter Variable'"));
@@ -91,6 +91,7 @@ test("hostThemeTokens applies only under a host theme", () => {
     assert.match(rule, /html:root\[data-weave-theme\]/);
   }
   assert.ok(text.includes("--vines-themed-accent-soft:"));
+  assert.ok(text.includes("--vines-themed-page-bg: linear-gradient("));
   assert.ok(vinesTokens.cssText.includes("--vines-accent-soft: var(--vines-themed-accent-soft, #85b46e)"));
   assert.match(text, /\[data-weave-color-scheme='dark'\] \{ color-scheme: dark/);
 });

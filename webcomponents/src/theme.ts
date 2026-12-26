@@ -109,13 +109,13 @@ export function livePalette(doc: Document = document): Record<PaletteKey, string
  * into every shadow root. The fallback is the Vines color, used when the host
  * offers no theme, when its theme lacks that role, and outside a Weave host.
  *
- * Tokens with no matching role (`--vines-accent-soft`) read a `--vines-themed-*`
+ * Tokens with no single matching role (`--vines-page-bg`, `--vines-accent-soft`) read a `--vines-themed-*`
  * property that `hostThemeTokens` derives from the theme at document level.
  */
 export const vinesTokens: CSSResult = css`
   :host, :root {
     /* Surfaces */
-    --vines-page-bg: var(--weave-color-app-bg, linear-gradient(180deg, #e0eed5 0%, #f5f5f3 55%));
+    --vines-page-bg: var(--vines-themed-page-bg, linear-gradient(180deg, #e0eed5 0%, #f5f5f3 55%));
     --vines-surface: var(--weave-color-surface, #ffffff);
     --vines-surface-2: var(--weave-color-surface-sunken, #f4f4f4);
     --vines-surface-tint: var(--weave-color-accent-subtle, #e0eed5);
@@ -170,6 +170,10 @@ export const vinesTokens: CSSResult = css`
  */
 export const hostThemeTokens: CSSResult = css`
   html:root[data-weave-theme] {
+    /* Moss draws its group sidebar, right next to the page, in plain app-bg: start a shade away from it */
+    --vines-themed-page-bg: linear-gradient(180deg,
+      color-mix(in srgb, var(--weave-color-app-bg) 55%, var(--weave-color-surface-sunken)) 0%,
+      var(--weave-color-surface-sunken) 55%);
     --vines-themed-accent-soft: color-mix(in srgb, var(--weave-color-accent) 65%, var(--weave-color-surface));
   }
   /* native controls, scrollbars and form fields follow a dark theme */
