@@ -632,9 +632,15 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     let inputPlaceholder = msg('<Text message forbidden>');
     if (this._limitations.canText) {
       const maxTextLength = this._limitations.canText!.maxTextLength;
-      inputPlaceholder = maxTextLength > 0 && maxTextLength != DEFAULT_MAX_TEXT_LENGTH
-        ? `${msg("Message")} ${this.topic}, @ ${msg("to mention")} (${msg('limit:')} ${maxTextLength} ${msg('characters')})`
-        : `${msg("Message")} ${this.topic}, @ ${msg("to mention")}`;
+      /** Mentions are of no use in a DM: there is only one other person */
+      const isDm = !!this.agentHash || (!!this.threadHash && !!this._dvm.threadsZvm.isThreadDm(this.threadHash));
+      inputPlaceholder = `${msg("Message")} ${this.topic}`;
+      if (!isDm) {
+        inputPlaceholder += `, @ ${msg("to mention")}`;
+      }
+      if (maxTextLength > 0 && maxTextLength != DEFAULT_MAX_TEXT_LENGTH) {
+        inputPlaceholder += ` (${msg('limit:')} ${maxTextLength} ${msg('characters')})`;
+      }
     }
 
     const canSend = (this.inputElem && this.inputElem.value.length > 0) || this._file || this._wal;
@@ -869,6 +875,13 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
         ui5-textarea::part(textarea) {
           text-wrap: auto;
+        }
+
+        /* a long name or language must not wrap the hint: the box is one line high and would scroll */
+        ui5-textarea::part(textarea)::placeholder {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
       `,
 

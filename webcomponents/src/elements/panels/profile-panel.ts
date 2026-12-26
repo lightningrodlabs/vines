@@ -135,7 +135,8 @@ export class ProfilePanel extends ZomeElement<ProfilesAltPerspective, ProfilesAl
       :host {
         display: flex;
         flex-direction: column;
-        min-width: 300px;
+        /* room for the message box and its placeholder on one line */
+        width: min(400px, 95vw);
       }
 
       h3 {
