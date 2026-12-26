@@ -49,3 +49,17 @@ unsafeRegisterIcon("embed-asset", {
       <path d="M158 226L320 320L482 226M320 320V509" />
     </g>`,
 });
+
+
+/** Three overlapping circles: the groups, brought together in one view. */
+export const ALL_GROUPS_ICON = "vines/all-groups";
+unsafeRegisterIcon("all-groups", {
+  collection: "vines",
+  packageName: "@vines/elements",
+  viewBox: "0 0 640 640",
+  ltr: true,
+  customTemplateAsString: `
+    <g fill="none" stroke="currentColor" stroke-width="46">
+      <circle cx="320" cy="229" r="185" /><circle cx="215" cy="411" r="185" /><circle cx="425" cy="411" r="185" />
+    </g>`,
+});

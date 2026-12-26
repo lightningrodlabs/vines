@@ -24,6 +24,7 @@ export * as templates_webcomp_tr from './generated/tr.js';
 export * from './elements/emoji-bar';
 export * from './elements/input-bar';
 export * from './elements/wurl-link';
+export * from './elements/all-groups-button';
 export * from './elements/peer-list';
 export * from './elements/peer-status-badge';
 export * from './elements/copy-wal-button';

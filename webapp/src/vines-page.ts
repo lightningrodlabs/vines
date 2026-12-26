@@ -2866,6 +2866,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                                 ${filteredInbox.length? html`<span class="numberBadge">${filteredInbox.length}</span>` : html``}
                             </ui5-button>
                         </div>
+                        <all-groups-button ?multi=${this.multi}></all-groups-button>
                     </div>
                 </div>
 
