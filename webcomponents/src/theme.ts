@@ -170,10 +170,11 @@ export const vinesTokens: CSSResult = css`
  */
 export const hostThemeTokens: CSSResult = css`
   html:root[data-weave-theme] {
-    /* Moss draws its group sidebar, right next to the page, in plain app-bg: start a shade away from it */
+    /* Moss draws its group sidebar, right next to the page, in plain app-bg. The page keeps that
+       hue, from slightly deeper and richer at the top to a lighter tint at the bottom. */
     --vines-themed-page-bg: linear-gradient(180deg,
-      color-mix(in srgb, var(--weave-color-app-bg) 55%, var(--weave-color-surface-sunken)) 0%,
-      var(--weave-color-surface-sunken) 55%);
+      oklch(from var(--weave-color-app-bg) calc(l - 0.015) calc(c * 1.5) h) 0%,
+      color-mix(in oklab, var(--weave-color-app-bg) 45%, var(--weave-color-surface)) 100%);
     --vines-themed-accent-soft: color-mix(in srgb, var(--weave-color-accent) 65%, var(--weave-color-surface));
   }
   /* native controls, scrollbars and form fields follow a dark theme */
