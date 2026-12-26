@@ -42,6 +42,12 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
 
   @property() prevBeadAh?: ActionId;
 
+  /** Show author and time, also right after another message of the same author */
+  @property({type: Boolean}) showMeta: boolean = false;
+
+  /** In a direct message, my own messages stand on the right */
+  @property({type: Boolean}) ownRight: boolean = false;
+
   @property({type: Boolean}) assetview: boolean = false;
 
   @property({type: Boolean}) shortmenu: boolean = false;
@@ -328,7 +334,7 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
    */
   private onHoverPopupClosed() {
     requestAnimationFrame(() => {
-      const row = this.shadowRoot!.querySelector(".chatItem");
+      const row = this.shadowRoot!.getElementById("innerChatItem");
       if (!row?.matches(":hover") && !this.isHoverPopupOpen()) {
         this.setHoverBarShown(false);
       }
@@ -516,7 +522,7 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
     const noPopover = this.nomenu || validatedBy === ValidatedBy.None || !canParticipate || isFlagged;
     /** hide if prevBead is less than a minute older than the current bead and is from the same author */
     let hidemeta = false;
-    if (this.prevBeadAh) {
+    if (this.prevBeadAh && !this.showMeta) {
       const prevInfo = this.threadsPerspective.getBaseBeadInfo(this.prevBeadAh);
       if (prevInfo) {
         const diff = baseBeadInfo.creationTime - prevInfo.creationTime;
@@ -739,29 +745,30 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
 
     /** render all */
     return html`
-        <div id="innerChatItem" style="position: relative;">
+        <!-- The whole row, with its reply line: the bar sits above that line, and must not close on the way to it -->
+        <div id="innerChatItem" class=${this.ownRight && isMine? "own" : ""} style="position: relative;"
+             @mouseenter=${(_e: any) => {
+                 this.setHoverBarShown(true);
+                 if (!this.shortmenu) {
+                     refreshQuickReactions().then((q) => {
+                         if (q.join() !== this._quickReactions.join()) {
+                             this._quickReactions = q;
+                         }
+                     });
+                 }
+             }}
+             @mouseleave=${(_e: any) => {
+                 if (!this.isHoverPopupOpen()) {
+                     this.setHoverBarShown(false);
+                 }
+             }}>
             <!-- <div>${this._renderCount} ; ${this.hash.b64}</div> -->
             ${validatedBy !== ValidatedBy.None? html`` : html`<div class="grey-veil"></div>`}
             ${isUnvalidated? html`<div class="green-veil"></div>` : html``}
             <!-- Vine row -->
             ${hidemeta? html`` : this.renderTopVine(baseBeadInfo)}
             <!-- main horizontal div (row) -->
-            <div id=${"chat-item__" + this.hash.b64} class="chatItem"
-                 @mouseenter=${(_e: any) => {
-                     this.setHoverBarShown(true);
-                     if (!this.shortmenu) {
-                         refreshQuickReactions().then((q) => {
-                             if (q.join() !== this._quickReactions.join()) {
-                                 this._quickReactions = q;
-                             }
-                         });
-                     }
-                 }}
-                 @mouseleave=${(_e: any) => {
-                     if (!this.isHoverPopupOpen()) {
-                         this.setHoverBarShown(false);
-                     }
-                 }}>
+            <div id=${"chat-item__" + this.hash.b64} class="chatItem">
                 <!-- avatar column -->
                 <div id="avatarColumn" style="display: flex; flex-direction: column;">
                     ${hidemeta? html`` : renderAvatar(this, this._dvm.profilesZvm, baseBeadInfo.author, "S")}
@@ -774,8 +781,8 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
                     </div>
                 </div>
                 <!-- message column -->
-                <div style="display:flex; flex-direction:column; gap:0px; flex-grow:1;overflow:auto; position: relative">
-                    <div id="nameRow" style="display:flex; flex-direction:row; align-items: flex-end">
+                <div id="messageColumn">
+                    <div id="nameRow">
                         ${hidemeta? html`` : html`
                             <span id="agentName">${agentName}</span>
                             <span class="chatDate">${date_str}</span>
@@ -1052,6 +1059,73 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
           /*min-height: 55px;*/
           margin: 0px 5px 0px 5px;
           overflow: auto;
+        }
+
+        #messageColumn {
+          display: flex;
+          flex-direction: column;
+          flex-grow: 1;
+          overflow: auto;
+          position: relative;
+        }
+
+        #nameRow {
+          display: flex;
+          flex-direction: row;
+          align-items: flex-end;
+        }
+
+        /* My own message in a DM: mirrored, in a bubble no wider than its text */
+        .own .chatItem, .own #nameRow {
+          flex-direction: row-reverse;
+        }
+
+        .own .topRow {
+          flex-direction: row-reverse !important;
+        }
+
+        /* the bubble is tinted already */
+        .own .green-veil {
+          display: none;
+        }
+
+        .own .vine {
+          border: none;
+        }
+
+        .own .vineColumn {
+          display: none !important;
+        }
+
+        .own .topRow {
+          margin-right: 70px;
+        }
+
+        .own .topRow #prevBeadName {
+          flex-grow: 0;
+        }
+
+        .own #messageColumn {
+          flex-grow: 0;
+          max-width: 80%;
+          padding: 3px 12px;
+          margin: 1px 0px;
+          box-sizing: border-box;
+          border-radius: var(--vines-radius-l);
+          background: var(--vines-surface-tint);
+        }
+
+        .own .chatDate {
+          margin: 0px 10px 3px 0px;
+        }
+
+        .own #replyRow {
+          justify-content: flex-end;
+        }
+
+        /* above the bubble, which reaches the edge where the bar would lie */
+        .own #buttonsPop {
+          top: -32px;
         }
 
         #innerChatItem {

@@ -39,6 +39,8 @@ export class ChatHeader extends DnaElement<unknown, ThreadsDvm> {
   private _latestSubjectId?: AnyId;
 
   @property() groupNames?: string[];
+  /** Unified view: the person's names in all groups */
+  @property() names?: string;
 
   @state() _appletInfo?: AppletInfo;
 
@@ -99,7 +101,7 @@ export class ChatHeader extends DnaElement<unknown, ThreadsDvm> {
     let title: TemplateResult<1>;
     if (maybeDmThread) {
       lead = renderProfileAvatar(this, maybeDmThread, dmProfile!, "L");
-      title = html`<span class="path">${dmProfile!.nickname}</span>`;
+      title = html`<span class="path">${this.names ?? dmProfile!.nickname}</span>`;
       extraBtn = html`
           <ui5-button icon="number-sign" design="Transparent" tooltip=${msg("AgentPubKey") + ": " + maybeDmThread.b64}
                       @click=${(_e: any) => {

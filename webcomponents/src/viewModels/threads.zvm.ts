@@ -49,6 +49,7 @@ import {
   LinkableId,
   LinkPulseMat,
   StateChangeType,
+  TipProtocol,
   ValidatedBy,
   ZomeSignalProtocol,
   ZomeViewModelWithSignals,
@@ -469,11 +470,13 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
     }
 
 
-    /** */
-    async probeAllLatest(): Promise<void> {
+    /** @param canCommit false to only look: what is found stays new for the group's own view */
+    async probeAllLatest(canCommit: boolean = true): Promise<void> {
         console.log("ThreadsZvm.probeAllLatest()");
         const latest = await this.zomeProxy.probeAllLatest(this._perspective.globalProbeLogTs);
-        await this.commitUpdateGlobalLog(latest.searchedInterval.end);
+        if (canCommit) {
+            await this.commitUpdateGlobalLog(latest.searchedInterval.end);
+        }
 
         /* newThreads (filter out my threads) */
         const newThreads: [ActionId, AnyId][] = [];
@@ -2499,6 +2502,21 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
     /** Handle AppCustomTip */
     private _missingLinkAhs: ActionIdMap<ThreadsNotificationTip> = new ActionIdMap();
     private _notifLoopIntervalId: any | undefined = undefined;
+
+    /** Unified view: the person in the open conversation. Only a main view sends tips, and the group's
+     *  own view may not be open, so the unified view sends to this person itself.
+     *  The receiver skips the duplicate when both are open. */
+    directPeer?: AgentId;
+
+    override broadcastTip(tip: TipProtocol, agents?: AgentId[], timeoutMs?: number): void {
+        if (this.isMainView || agents || !this.directPeer) {
+            super.broadcastTip(tip, agents, timeoutMs);
+            return;
+        }
+        this.zomeProxy.call('cast_tip', {tip, peers: [this.directPeer.hash]}, undefined, timeoutMs ?? 10 * 1000)
+            .catch((e: any) => console.warn("broadcastTip() to direct peer failed: ", e));
+    }
+
 
     override handleCustomTip(serTip: Uint8Array, from: AgentId): ZomeSignalProtocol | undefined {
         const appTip = this._decoder.decode(serTip) as ThreadsAppTip;

@@ -249,6 +249,7 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
     /** Should grab all probed messages and request probes if the end has been reached */
 
     const all = thread.getAll();
+    const isDm = !!this._dvm.threadsZvm.isThreadDm(this.threadHash);
     //console.log("<chat-thread-view>.render() all", all.length);
     //all.sort((blm) => blm.creationTime)
 
@@ -326,7 +327,7 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
                 }
 
                 const chatItem = html`
-                    <chat-item id=${blm.beadAh.b64} .hash=${blm.beadAh} .prevBeadAh=${prevBeadAh} .canEdit=${false}
+                    <chat-item id=${blm.beadAh.b64} .hash=${blm.beadAh} .prevBeadAh=${prevBeadAh} .canEdit=${false} .ownRight=${isDm}
                                tabindex="-1"
                                style="${this.beadAh && blm.beadAh.equals(this.beadAh)? "background: var(--vines-surface-tint)" : ""}">
                     </chat-item>`;

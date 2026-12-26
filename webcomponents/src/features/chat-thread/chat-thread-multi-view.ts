@@ -1,7 +1,11 @@
 import {css, html, PropertyValues} from "lit";
 import {consume} from "@lit/context";
+import {repeat} from "lit/directives/repeat.js";
 import {property, state, customElement} from "lit/decorators.js";
-import {ActionId, ActionIdMap, AgentId, DnaId, DnaMultiElement} from "@ddd-qc/lit-happ";
+import {ActionId, ActionIdMap, AgentId, DnaId, DnaMultiElement, ViewModel} from "@ddd-qc/lit-happ";
+import {selectGroupThreadEvent} from "../../events";
+import {groupIconStyle, personThreads, renderGroupIcon} from "../../groups";
+import {distinctNames} from "../../person";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
 //import {ThreadsPerspective} from "../viewModels/threads.perspective";
 import {msg} from "@lit/localize";
@@ -78,16 +82,31 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
 
   /** -- Methods -- */
 
+  /** A new message or name changes a zvm, which does not notify the subscribers of its dvm */
+  private _zvms: Map<string, ViewModel[]> = new Map();
+
+  private watchZvms(dnaId: DnaId, dvm: ThreadsDvm) {
+    this._zvms.get(dnaId.b64)?.forEach((zvm) => zvm.unsubscribe(this));
+    const zvms = [dvm.threadsZvm, dvm.profilesZvm];
+    zvms.forEach((zvm) => zvm.subscribe(this, ''));
+    this._zvms.set(dnaId.b64, zvms);
+  }
+
+  override connectedCallback() {
+    super.connectedCallback();
+    for (const [dnaId, dvm] of this._dvms.entries()) {
+      this.watchZvms(dnaId, dvm);
+    }
+  }
+
+
   /** In dvmUpdated() this._dvm is not already set */
-  protected override async dvmUpdated(_cellAddress: DnaId, newDvm: ThreadsDvm, _oldDvm?: ThreadsDvm): Promise<void> {
+  protected override async dvmUpdated(dnaId: DnaId, newDvm: ThreadsDvm, _oldDvm?: ThreadsDvm): Promise<void> {
     //console.debug("<chat-thread-multi-view>.dvmUpdated()", cellAddress.b64, newDvm.threadsZvm.cell.address.dnaId.b64);
-    /** Subscribe to ThreadsZvm */
-    // if (oldDvm) {
-    //   oldDvm.threadsZvm.unsubscribe(this);
-    // }
-    // newDvm.threadsZvm.subscribe(this, 'threadsPerspective');
-    /** */
+    this.watchZvms(dnaId, newDvm);
     await this.loadlatestMessages(newDvm);
+    /** The dvm is stored after this returns, and that alone does not trigger a render */
+    setTimeout(() => this.requestUpdate());
   }
 
 
@@ -98,7 +117,7 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
     if (shouldnt) {
       return false;
     }
-    if (changedProperties.has("_loading")) {
+    if (changedProperties.has("_loading") || changedProperties.has("agent")) {
       return true;
     }
     return !this._loading;
@@ -110,6 +129,10 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
     super.willUpdate(changedProperties);
     this._keeper.beforeRender();
     /** Fetch notifSetting for current thread */
+    const prevAgent = changedProperties.get("agent") as AgentId | undefined;
+    if (prevAgent) {
+      this.markSeen(prevAgent);
+    }
     if (changedProperties.has("agent") && this.agent) {
       for (const dvm of this._dvms.values()) {
         const ppAh = dvm.threadsZvm.perspective.dmAgents.get(this.agent);
@@ -118,7 +141,7 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
         }
         this.loadlatestMessages(dvm);
         if (!dvm.threadsZvm.perspective.notifSettings.get(ppAh)) {
-          await dvm.threadsZvm.pullNotifSettings(ppAh);
+          dvm.threadsZvm.pullNotifSettings(ppAh).catch((e) => console.warn("pullNotifSettings() failed", e));
         }
       }
     }
@@ -150,7 +173,23 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
   /** */
   override disconnectedCallback() {
     super.disconnectedCallback();
+    if (this.agent) {
+      this.markSeen(this.agent);
+    }
+    this._zvms.forEach((zvms) => zvms.forEach((zvm) => zvm.unsubscribe(this)));
+    this._zvms.clear();
     this._keeper.detach();
+  }
+
+
+  /** What arrived while the conversation was open counts as read, in every group it is in */
+  private markSeen(agent: AgentId) {
+    for (const dvm of this._dvms.values()) {
+      const ppAh = dvm.threadsZvm.perspective.dmAgents.get(agent);
+      if (ppAh) {
+        dvm.threadsZvm.commitThreadProbeLog(ppAh).catch((e) => console.warn("commitThreadProbeLog() failed", e));
+      }
+    }
   }
 
 
@@ -176,6 +215,11 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
         .then(async () => {
           this._loading = false;
           await dvm.threadsZvm.commitThreadProbeLog(ppAh);
+        })
+        .catch((e) => {
+          /** Refused as a repeat when the same conversation is opened twice quickly */
+          this._loading = false;
+          console.warn("<chat-thread-multi-view>.loadlatestMessages() failed", e);
         });
       this._loading = true;
     }
@@ -219,10 +263,9 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
     console.log("<chat-thread-multi-view> mergedThread start", mergedThread);
     const dnaIdMap: ActionIdMap<DnaId> = new ActionIdMap();
     const groupNames: string[] = [];
-    let i = 0;
     for (const [dnaId, ppAh] of this.dmThreads) {
       const dvm = this._dvms.get(dnaId)!;
-      const groupProfile = determinerGroupProfile(dvm.dnaProperties, [this.weServices, i]);
+      const groupProfile = determinerGroupProfile(dvm.dnaProperties, [this.weServices, this.cells.findIndex((cell) => cell.address.dnaId.equals(dnaId))]);
       groupNames.push(groupProfile.name);
       const thread = dvm.threadsZvm.perspective.threads.get(ppAh)!;
       console.log("<chat-thread-multi-view> adding ${dnaId}", thread.getAll().length, mergedThread.getAll().length);
@@ -230,12 +273,13 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
         dnaIdMap.set(blm.beadAh, dnaId);
         mergedThread.addItem(blm);
       });
-      i += 1;
     }
     console.log("<chat-thread-multi-view> mergedThread:");
     mergedThread.print();
 
     const all = mergedThread.getAll();
+    const threads = personThreads(this.agent, [...this._dvms.values()], this.cells, this.weServices);
+    let markedDna: DnaId | undefined = undefined as DnaId | undefined;
 
     /** Render chat-header */
     let maybeHeader = html``;
@@ -247,14 +291,19 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
       }
     }
     if (hasReachedBeginning) {
-      maybeHeader = html`<chat-header .threadHash=${firstPpAh} .groupNames=${groupNames}></chat-header>`;
+      maybeHeader = html`
+        <cell-context .cell=${firstDvm.cell}>
+          <chat-header .threadHash=${firstPpAh} .groupNames=${groupNames}
+                       .names=${distinctNames(threads.map((t) => t.profile)).join(" / ")}></chat-header>
+        </cell-context>`;
     }
 
 
     /** render each bead */
       //let passedLog = false;
     let currentDay = "";
-    let prevBeadAh: ActionId | undefined = undefined;
+    /** The previous message in each group */
+    const prevBeads: Map<string, ActionId> = new Map();
     // <abbr title="${agent ? agent.nickname : "unknown"}">[${date_str}] ${tuple[2]}</abbr>
     let chatItems = Object.values(all).map(
       (blm) => {
@@ -290,17 +339,36 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
         `;
         }
 
+        /** Name the group wherever it changes, if there is more than one */
+        const dnaId = dnaIdMap.get(blm.beadAh)!;
+        const dvm = this._dvms.get(dnaId)!;
+        let groupMark = html``;
+        if (threads.length > 1 && (!markedDna || !markedDna.equals(dnaId))) {
+          const group = threads.find((t) => t.group.dnaId.equals(dnaId))!.group;
+          groupMark = html`<div class="groupMark">${renderGroupIcon(group, 20)}<span>${group.name}</span><hr/></div>`;
+        }
+        const isRunStart = !markedDna || !markedDna.equals(dnaId);
+        markedDna = dnaId;
+
         let chatItem = html`
-            <cell-context .cell=${this._dvms.get(dnaIdMap.get(blm.beadAh)!)!.cell}>
-              <chat-item id=${blm.beadAh.b64} .hash=${blm.beadAh} .prevBeadAh=${prevBeadAh}
+            <cell-context .cell=${dvm.cell}
+                          @reply-clicked=${(e: CustomEvent<ActionId>) => {
+                            /** A reply goes to the group of the message it answers */
+                            e.stopPropagation();
+                            this.dispatchEvent(selectGroupThreadEvent({
+                              dnaId, replyTo: e.detail, thread: dvm.threadsZvm.perspective.dmAgents.get(this.agent!)!,
+                            }));
+                          }}>
+              <chat-item id=${blm.beadAh.b64} .hash=${blm.beadAh} .prevBeadAh=${prevBeads.get(dnaId.b64)}
+                         .showMeta=${isRunStart} .ownRight=${true}
                          style="${this.beadAh && blm.beadAh.equals(this.beadAh)? "background: var(--vines-surface-tint)" : ""}">
               </chat-item>
             </cell-context>
         `;
 
-        prevBeadAh = blm.beadAh;
-        /** Render chatItem */
-        return html`${timeHr}${hr}${chatItem}`;
+        prevBeads.set(dnaId.b64, blm.beadAh);
+        /** Keyed: a message must not take over the element of one in another group */
+        return {key: blm.beadAh.b64, tmpl: html`${timeHr}${hr}${groupMark}${chatItem}`};
       }
     );
 
@@ -318,7 +386,7 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
       <div id="content">
         ${maybeHeader}
         ${this._loading && chatItems.length > 0? busyHistory : html``}
-        ${chatItems}
+        ${repeat(chatItems, (item) => item.key, (item) => item.tmpl)}
       </div>
     `;
   }
@@ -339,6 +407,7 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
   static override get styles() {
     return [
       sharedStyles,
+      groupIconStyle,
       css`
         :host {
           flex:1;
@@ -351,6 +420,28 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
           height: inherit;
           background: var(--vines-surface);
           font-family: '72-Light';
+        }
+
+        /* Only carries the group of a message. Without this the messages are laid out
+           inline, so the hover highlight does not show. */
+        cell-context {
+          display: contents;
+        }
+
+        .groupMark {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 12px 10px 4px;
+          font-size: var(--vines-text-m);
+          font-weight: bold;
+          color: var(--vines-ink);
+        }
+
+        .groupMark hr {
+          flex-grow: 1;
+          border: none;
+          border-top: 1px solid var(--vines-border);
         }
 
         #content {

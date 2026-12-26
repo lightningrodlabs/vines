@@ -1,9 +1,10 @@
-import {ActionId, AnyId, EntryId} from "@ddd-qc/lit-happ";
+import {ActionId, AnyId, DnaId, EntryId} from "@ddd-qc/lit-happ";
 import {AgentId} from "@ddd-qc/cell-proxy";
 import {DM_SUBJECT_TYPE_NAME, SEMANTIC_TOPIC_TYPE_NAME} from "./bindings/threads.types";
 import {WAL} from "@theweave/api";
 import {NotifiableEvent, ThreadsNotification} from "./viewModels/threads.materialize";
 import {HoloHashB64} from "@holochain/client";
+import type {ThreadsZvm} from "./viewModels/threads.zvm";
 
 // export type ViewFileEvent = {
 //   dnaId: DnaId,
@@ -81,6 +82,7 @@ export type HideEvent = {
   address: AnyId, // Action = pp or Topic ; AgentId dm
   type: string,
   hide: boolean
+  threadsZvms?: ThreadsZvm[], // unified view: those of the groups it is in
 }
 
 export type ShowRulesEvent = {
@@ -101,7 +103,8 @@ export type JumpEvent = {
   thread?: ActionId,
   bead?: ActionId,
   agent?: AgentId,
-  //dna?: DnaId,
+  dnaId?: DnaId, // unified view: the group the thread is in
+  title?: string, // unified view: the person's names in all groups
   history: boolean | undefined,
 }
 
@@ -148,11 +151,27 @@ export function threadJumpEvent(ah: ActionId, history?: boolean): CustomEvent<Ju
   });
 }
 
-export function multiJumpEvent(thread: ActionId, agent: AgentId): CustomEvent<JumpEvent> {
+/** Unified view: asks <vines-app> to make this group the current one */
+export function selectGroupEvent(dnaId: DnaId): CustomEvent<DnaId> {
+  return new CustomEvent<DnaId>('select-group', {detail: dnaId, bubbles: true, composed: true});
+}
+
+
+/** Unified view: a conversation in one group, and maybe a message in it to reply to */
+export type GroupThread = {dnaId: DnaId, thread: ActionId, replyTo?: ActionId};
+
+/** Unified view: asks <vines-page> to send to this group, in the open conversation */
+export function selectGroupThreadEvent(detail: GroupThread): CustomEvent<GroupThread> {
+  return new CustomEvent<GroupThread>('select-group-thread', {detail, bubbles: true, composed: true});
+}
+
+export function multiJumpEvent(thread: ActionId, agent: AgentId, dnaId?: DnaId, title?: string): CustomEvent<JumpEvent> {
   return new CustomEvent<JumpEvent>('jump', {
     detail: {
       thread,
       agent,
+      dnaId,
+      title,
       type: MainViewType.MultiThread,
       history: undefined
     }, bubbles: true, composed: true

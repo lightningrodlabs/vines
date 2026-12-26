@@ -87,6 +87,10 @@ export class VinesApp extends HappMultiElement {
   @state() private _loadedNetwork = false;
   private _onlineLoadedProvider?: any;
 
+  /** Unified view: the group of the selected conversation */
+  @state() private _currentGroup = 0;
+  private _filesProvider?: ContextProvider<typeof filesContext>;
+
   @state() private _hasHolochainFailed: boolean | undefined = undefined;
 
   /** happId -> am I progenitor */
@@ -324,8 +328,7 @@ export class VinesApp extends HappMultiElement {
     /** Provide Files DVM context  */
     console.log(`\t\tProviding context "${filesContext}" | in host `, this);
     // @ts-ignore
-    /*let _filesProvider =*/
-    new ContextProvider(this, filesContext, this.filesDvm(0));
+    this._filesProvider = new ContextProvider(this, filesContext, this.filesDvm(this._currentGroup));
     const allFilesDvm = this.hvms.map(([_proxy, hvm]) => hvm.getDvm(FilesDvm.DEFAULT_BASE_ROLE_NAME)! as FilesDvm)
     // @ts-ignore
     /*let _filesProvider =*/
@@ -375,6 +378,12 @@ export class VinesApp extends HappMultiElement {
       //const maybeProfile = await this.threadsDvm(i).profilesZvm.findProfile(this.filesDvm(i).cell.address.agentId);
       //console.debug("<vines-app> perspectiveInitializedFromLocal() maybeProfile", i, maybeProfile, this.threadsDvm(i).cell.address.agentId);
     }
+    /** The unified view finds what is new itself: the groups' own views may not have been open.
+     *  It does not mark any of it as seen: that is for the group's own view. */
+    if (!this.isMainView) {
+      await Promise.all(this.hvms.map((_hvm, i) => this.threadsDvm(i).threadsZvm.probeAllLatest(false)
+        .catch((e: any) => console.warn("<vines-app> probeAllLatest() failed for group", i, e))));
+    }
     /** Done */
     this._loadedLocal = true;
   }
@@ -395,6 +404,18 @@ export class VinesApp extends HappMultiElement {
     console.log("onDumpNetworkLogs()")
     //await this.networkInfoAll();
     this.networkCaller?.dumpNetworkMetricsLogs();
+  }
+
+
+  /** Unified view: everything below reads and writes in the current group */
+  private onSelectGroup(e: CustomEvent<DnaId>) {
+    const idx = this.cells.findIndex((cell) => cell.address.dnaId.equals(e.detail));
+    if (idx == -1) {
+      console.warn("<vines-app>.onSelectGroup() unknown group", e.detail.b64);
+      return;
+    }
+    this._currentGroup = idx;
+    this._filesProvider?.setValue(this.filesDvm(idx));
   }
 
 
@@ -685,7 +706,7 @@ export class VinesApp extends HappMultiElement {
     }
     /** Render all Multi View */
     return html`
-        <cell-context .cell=${this.threadsDvm(0).cell}>
+        <cell-context .cell=${this.threadsDvm(this._currentGroup).cell} @select-group=${this.onSelectGroup}>
             <cell-multi-context .cells=${this.cells}>
                 <vines-page multi="true" ?stewarded=${false} ?steward=${true}></vines-page>
             </cell-multi-context>

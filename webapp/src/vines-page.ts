@@ -230,6 +230,8 @@ import {
   markdownItMentions,
   md,
   multiJumpEvent,
+  GroupThread,
+  selectGroupEvent,
   networkCallerContext,
   networkStatsContext,
   NetworkStatsSource,
@@ -397,6 +399,8 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
   /** Main */
   @state() private _waitingForBeadCommit: Bead | undefined = undefined;
   @state() private _mainView: MainViewType | undefined = undefined;
+  /** Unified view: the names that the selected person has in the groups */
+  @state() private _personNames?: string;
   @state() private _replyToAh: ActionId | undefined = undefined;
   @state() private _selectedThreadHash: ActionId | undefined = undefined;
   @state() private _selectedBeadAh: ActionId | undefined = undefined;
@@ -851,16 +855,21 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
       oldDvm.threadsZvm.unsubscribe(this);
     }
     newDvm.threadsZvm.subscribe(this, 'threadsPerspective');
+    /** The unified view changed group: what is already there is not news */
+    if (oldDvm) {
+      this._lastKnownNotificationIndex = newDvm.perspective.signaledNotifications.length;
+      return;
+    }
     md.use(markdownItMentions, {
           getValidNames: () => {
-              const profiles: [ActionId, ProfileMat][] = unimportedProfiles(newDvm.profilesZvm);
+              const profiles: [ActionId, ProfileMat][] = unimportedProfiles((this._dvm ?? newDvm).profilesZvm);
               const names: string[] = profiles.map(([_actionId, profile]) => profile.nickname);
               names.push("all");
               //console.log("markdownIt getValidNames()", names);
               return names;
           },
           getAgentKey: (name:string): AgentPubKeyB64 => {
-              const agents = newDvm.profilesZvm.perspective.agentByName[name];
+              const agents = (this._dvm ?? newDvm).profilesZvm.perspective.agentByName[name];
               if (!agents || agents.length == 0) {
                   return this.cell.address.agentId.b64;
               }
@@ -890,6 +899,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
   /** */
   async onArchive(e: CustomEvent<HideEvent>) {
+    const threadsZvms = e.detail.threadsZvms ?? [this._dvm.threadsZvm];
     const verb = e.detail.hide? msg("Hide") : msg("Unhide");
     const dialog = this.shadowRoot!.getElementById("confirm-hide-topic") as ConfirmDialog;
     this._abortConfirmController.abort();
@@ -900,10 +910,10 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
       dialog.title = verb + " " + msg("DM channel") + "?";
       this.addEventListener('confirmed', async (_f) => {
         if (e.detail.hide) {
-          await this._dvm.threadsZvm.hideDmThread(agentId);
+          await Promise.all(threadsZvms.map((zvm) => zvm.hideDmThread(agentId)));
           toasty(msg(`DM channel hidden`));
         } else {
-          await this._dvm.threadsZvm.unhideDmThread(agentId);
+          await Promise.all(threadsZvms.map((zvm) => zvm.unhideDmThread(agentId)));
           toasty(msg("DM channel unhidden"));
         }
       }, { signal: this._abortConfirmController.signal });
@@ -1339,7 +1349,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     //await this._dvm.threadsZvm.generateTestData("");
 
     /** If no global commit log ; commit first one */
-    if (!this._dvm.threadsZvm.perspective.globalProbeLogTs) {
+    if (!this.multi && !this._dvm.threadsZvm.perspective.globalProbeLogTs) {
       console.log("<vines-page> Calling commitFirstGlobalLog()");
       await this._dvm.threadsZvm.zomeProxy.commitFirstGlobalLog();
     }
@@ -1835,9 +1845,97 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
   }
 
 
+  private _wantedGroup?: DnaId;
+
+  /** Unified view: makes this group the current one, and waits until this page reads from it.
+   *  Returns false if another group was asked for meanwhile, or the group is not there. */
+  private async selectGroup(dnaId: DnaId, keepConversation = false): Promise<boolean> {
+    this._wantedGroup = dnaId;
+    const isCurrent = () => this.cell.address.dnaId.equals(dnaId) && this._dvm.cell.address.dnaId.equals(dnaId);
+    if (isCurrent()) {
+      return true;
+    }
+    /** Leave the conversation of the group we go away from */
+    const prevThread = this._selectedThreadHash;
+    const prevDvm = this._dvm;
+    if (!keepConversation) {
+      this._selectedThreadHash = undefined;
+      this._selectedAgent = undefined;
+      this._selectedBeadAh = undefined;
+    }
+    this._replyToAh = undefined;
+    prevDvm.setLocation(null);
+    if (prevThread) {
+      prevDvm.threadsZvm.commitThreadProbeLog(prevThread).catch((err) => console.warn("commitThreadProbeLog() failed", err));
+    }
+    const prevFilesDvm = this._filesDvm;
+    this.dispatchEvent(selectGroupEvent(dnaId));
+    if (this._filesDvm !== prevFilesDvm) {
+      prevFilesDvm.unsubscribe(this);
+      this._filesDvm.subscribe(this, 'filesPerspective');
+    }
+    for (let i = 0; i < 250 && this._wantedGroup === dnaId; i += 1) {
+      if (isCurrent()) {
+        return true;
+      }
+      await delay(20);
+    }
+    if (this._wantedGroup === dnaId) {
+      console.warn("<vines-page>.selectGroup() group did not load", dnaId.b64);
+    }
+    return false;
+  }
+
+
+  /** Unified view: the conversation stays open, and what is written goes to another of its groups */
+  async onSelectGroupThread(e: CustomEvent<GroupThread>) {
+    const {dnaId, thread, replyTo} = e.detail;
+    if (!this._dvm.cell.address.dnaId.equals(dnaId)) {
+      const agent = this._selectedAgent;
+      const inputBar = this.shadowRoot!.getElementById("input-bar") as InputBar;
+      const text = inputBar? inputBar.value : "";
+      /** The text moves along, so it is no longer a draft in the group it leaves */
+      if (inputBar) {
+        inputBar.setValue("");
+        await inputBar.updateComplete;
+      }
+      this._groupThread = e.detail;
+      const isThere = await this.selectGroup(dnaId, true);
+      this._groupThread = undefined;
+      if (!isThere) {
+        return;
+      }
+      this._selectedThreadHash = thread;
+      this._dvm.threadsZvm.directPeer = agent;
+      this._dvm.setLocation(thread);
+      await this.updateComplete;
+      const newBar = this.shadowRoot!.getElementById("input-bar") as InputBar;
+      if (newBar) {
+        await newBar.updateComplete;
+        if (text) newBar.setValue(text);
+      }
+    }
+    this._replyToAh = replyTo;
+    (this.shadowRoot!.getElementById("input-bar") as InputBar)?.focusInput();
+  }
+
+  private _groupThread?: GroupThread;
+
+  /** The thread changes in the same render as the group that it is in */
+  protected override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties);
+    if (this._groupThread && this._dvm.cell.address.dnaId.equals(this._groupThread.dnaId)) {
+      this._selectedThreadHash = this._groupThread.thread;
+    }
+  }
+
+
   /** */
   async onJump(e: CustomEvent<JumpEvent>) {
     console.log("<vines-page>.onJump()", e.detail, this._selectedThreadHash);
+    if (e.detail.dnaId && !await this.selectGroup(e.detail.dnaId)) {
+      return;
+    }
     this.closePopups();
     if (isMobile()) {
       this._canShowLeft = false;
@@ -1904,6 +2002,16 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         }
         this._selectedBeadAh = e.detail.bead;
         this._selectedAgent = e.detail.agent;
+        /** The unified view shows a conversation by its person */
+        if (this.multi && !this._selectedAgent && this._selectedThreadHash) {
+          this._selectedAgent = this._dvm.threadsZvm.isThreadDm(this._selectedThreadHash) ?? undefined;
+        }
+        if (e.detail.title) {
+          this._personNames = e.detail.title;
+        }
+        if (this.multi) {
+          this._dvm.threadsZvm.directPeer = this._selectedAgent;
+        }
         break;
     }
     /*await*/
@@ -2158,7 +2266,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         if (dmThread) {
           console.log("<vines-page>.render() dmThread", dmThread);
           const profile = this._dvm.profilesZvm.perspective.getProfile(dmThread);
-          primaryTitle = profile? profile.nickname : "unknown";
+          primaryTitle = (this.multi && this._personNames) || (profile? profile.nickname : "unknown");
         }
         /** Set input bar 'topic' */
         let topic = msg("Reply");
@@ -2247,6 +2355,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                 </div>
                 ${typingMsg? html`<div id="typing-div">${typingMsg}</div>` : html``}
             `}
+            ${this.multi && canDisplayInput? html`<dm-target-bar .agent=${this._selectedAgent} .dnaId=${this._dvm.cell.address.dnaId}></dm-target-bar>` : html``}
             <vines-input-bar id="input-bar"
                              style="display: ${canDisplayInput? "block" : "none"}"
                              ?busy=${!!this._waitingForBeadCommit}
@@ -2370,7 +2479,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     const dmLister = this.multi? html`
         <dm-multi-lister nobtn
                          .showArchived=${this._canViewArchivedSubjects}
-                         .selectedThreadHash=${this._selectedThreadHash}
+                         .selectedAgent=${this._selectedAgent}
                          @createNewDm=${(_e: any) => {
                              const dialog = this.shadowRoot!.getElementById("pick-agent-dialog") as Dialog;
                              /*await*/ dialog.open = true;
@@ -2534,7 +2643,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         ${dmSign}
         <div style="padding-top:12px; margin-left:10px; min-width:0; margin-bottom: 15px">
             <div style="overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:1.25rem">
-                ${msg("DMs Cross View")}
+                ${msg("Unified group view")}
             </div>
         </div>
         <div id="listerGroup" style="display:flex; flex-direction:column; overflow:auto">
@@ -2562,6 +2671,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         <div id="mainDiv"
              @commenting-clicked=${this.onCommentingClicked}
              @reply-clicked=${this.onReplyClicked}
+             @select-group-thread=${this.onSelectGroupThread}
              @edit-channel-clicked=${this.onEditChannelClicked}
              @edit-topic-clicked=${this.onEditTopicClicked}
              @merge-topic-clicked=${this.onMergeTopicClicked}>
