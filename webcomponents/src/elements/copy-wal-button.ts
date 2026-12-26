@@ -1,5 +1,5 @@
 import {localized, msg} from "@lit/localize";
-import {css, html, LitElement} from "lit";
+import {css, html, LitElement, svg} from "lit";
 import {customElement, property} from "lit/decorators.js";
 import {DhtId, DnaId} from "@ddd-qc/lit-happ";
 import {consume} from "@lit/context";
@@ -7,6 +7,18 @@ import {weClientContext} from "../contexts";
 import {intoHrl, WeServicesEx} from "@ddd-qc/we-utils";
 import {sharedStyles} from "../styles";
 import {Hrl} from "@theweave/api/dist/types";
+
+
+/** The Moss pocket with a plus: the drawing of <wal-to-pocket> in @theweave/elements, which does
+ *  not export it. The view box is tighter and the lines heavier, to match the UI5 icons beside it. */
+const pocketIcon = svg`
+  <svg class="logo" viewBox="-40 -12 670 670" fill="none" stroke="currentColor" stroke-width="50"
+       stroke-linejoin="round" aria-hidden="true">
+    <path d="M90 175V15H255L355 115V175M255 15V115H355" />
+    <path d="M430 345V175H15V480L222 585L296 548" stroke-linecap="round" />
+    <path d="M15 262H430" stroke-dasharray="40 34" />
+    <path d="M470 430V630M370 530H570" stroke-width="54" stroke-linecap="round" />
+  </svg>`;
 
 
 /**
@@ -52,7 +64,7 @@ export class CopyWalButton extends LitElement {
       return html`
           <sl-tooltip .content=${tooltip} placement="bottom">
               <div class="add-to-pocket" @click=${this.onClick}>
-                <div class="logo"></div>
+                ${pocketIcon}
               </div>
           </sl-tooltip>
       `;
@@ -78,14 +90,12 @@ export class CopyWalButton extends LitElement {
           display: inline-flex;
         }
 
-        /* Sized and styled like a transparent icon ui5-button (2.25rem box, 1rem icon) so
+        /* Sized and styled like a transparent icon ui5-button (2.25rem box) so
            it reads as one set with the buttons beside it */
         .logo {
-          width: 1.125rem;
-          height: 1.125rem;
-          background-color: currentColor;
-          -webkit-mask: url(add-to-pocket.svg) no-repeat center / contain;
-          mask: url(add-to-pocket.svg) no-repeat center / contain;
+          display: block;
+          width: 1.25rem;
+          height: 1.25rem;
         }
 
         .add-to-pocket {
@@ -108,9 +118,6 @@ export class CopyWalButton extends LitElement {
           color: var(--vines-on-accent);
         }
 
-        .add-to-pocket img {
-          width: 32px;
-        }
       `,];
   }
 }

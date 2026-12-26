@@ -43,7 +43,6 @@ export default defineConfig({
       targets: [
         {src: "weave.config.json", dest: DIST_FOLDER},
         {src: "../webapp/icon.png", dest: DIST_FOLDER},
-        {src: "../webapp/add-to-pocket.svg", dest: DIST_FOLDER},
         {src: "../webapp/vines-mark.png", dest: DIST_FOLDER},
 
         //{ src: '../node_modules/@shoelace-style/shoelace', dest: DIST_FOLDER }
