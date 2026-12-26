@@ -3599,6 +3599,10 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
               min-width: 0 !important;
               max-width: 0 !important;
               overflow-clip-margin: 0;
+              /* zero width alone leaves the resize handle and the focused button usable and partly
+                 visible at the edge; hide the content once the slide is over */
+              visibility: hidden;
+              transition: width 0.2s ease, min-width 0.2s ease, max-width 0.2s ease, visibility 0s 0.2s;
           }
 
           .leftSide.resizing {
@@ -3606,7 +3610,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
           }
 
           @media (prefers-reduced-motion: reduce) {
-              .leftSide { transition: none; }
+              .leftSide, .leftSide.closed { transition: none; }
           }
 
           .resize-handle {
