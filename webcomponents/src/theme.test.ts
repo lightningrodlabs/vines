@@ -1,5 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {THEME_COLOR_ROLES} from "@theweave/api/dist/theme.js";
 import {
   palette, paletteTokens, pixelToCss, vinesTokens, hostThemeTokens, frameworkTokenMap, themeStyles,
@@ -107,6 +108,20 @@ test("frameworkTokenMap covers the plain UI5 surfaces and text, so no white box 
   for (const p of ["--sapField_TextColor", "--sapList_TextColor", "--sapGroup_TitleTextColor", "--sapContent_IconColor"]) {
     assert.ok(text.includes(`${p}: var(--vines-ink);`), `missing ${p}`);
   }
+});
+
+/* An unmapped neutral stays white or near-black under a dark theme: a white box, or text that
+   disappears. Families that carry a status color keep Horizon's own light and dark pairs. */
+test("frameworkTokenMap maps every white and near-black parameter of the installed UI5", () => {
+  const bundle = readFileSync(new URL(
+    "../../node_modules/@ui5/webcomponents-theming/dist/generated/themes/sap_horizon/parameters-bundle.css.js",
+    import.meta.url), "utf8");
+  const keepsHorizon = /Accept|Attention|Critical|Information|Negative|Neutral_|Positive|Reject|Success|Invalid|Warning|IndicationColor|Avatar_|Illustrative|Contrast|Shell|Slider|_Tab_|sapTab|Legend|Calendar|Chart|Assistant|Emphasized|Message|Accent/;
+  const neutral = [...bundle.matchAll(/(--sap\w+):\s*(?:#fff|#131e29);/g)].map((m) => m[1]!)
+    .filter((name) => !keepsHorizon.test(name));
+  assert.ok(neutral.length > 20, "found the UI5 parameters");
+  const missing = neutral.filter((name) => !frameworkTokenMap.cssText.includes(`${name}:`));
+  assert.deepEqual([...new Set(missing)], []);
 });
 
 /* The `button-bg` role is the primary button and pairs with `text-on-accent`. The Moss default
