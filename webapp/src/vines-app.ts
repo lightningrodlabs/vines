@@ -275,6 +275,8 @@ export class VinesApp extends HappMultiElement {
     this.removeEventListener('jump', this.onJump);
     // @ts-ignore
     this.removeEventListener('copy', this.onCopy);
+    window.removeEventListener('resize', this.onShown);
+    clearInterval(this._arrivalsInterval);
   }
 
 
@@ -384,8 +386,41 @@ export class VinesApp extends HappMultiElement {
       await Promise.all(this.hvms.map((_hvm, i) => this.threadsDvm(i).threadsZvm.probeAllLatest(false)
         .catch((e: any) => console.warn("<vines-app> probeAllLatest() failed for group", i, e))));
     }
+    this._arrivalsInterval = window.setInterval(this.probeArrivals, 30 * 1000);
+    window.addEventListener('resize', this.onShown);
     /** Done */
     this._loadedLocal = true;
+  }
+
+
+  private _arrivalsInterval?: number;
+  private _isProbingArrivals = false;
+  private _wasHidden = false;
+
+  /** Moss hides a view by giving its window no size */
+  private onShown = () => {
+    const isHidden = window.innerWidth == 0;
+    if (this._wasHidden && !isHidden) {
+      this.probeArrivals();
+    }
+    this._wasHidden = isHidden;
+  }
+
+  /** Look for messages that came in without a signal. The unified view does not while nobody can see it.
+   *  A group's own view does, since it tells Moss what is new. */
+  private probeArrivals = async () => {
+    if (this._isProbingArrivals || (!this.isMainView && window.innerWidth == 0)) {
+      return;
+    }
+    this._isProbingArrivals = true;
+    for (let i = 0; i < this.hvms.length; i += 1) {
+      try {
+        await this.threadsDvm(i).threadsZvm.probeArrivals();
+      } catch (e: any) {
+        console.warn("<vines-app> probeArrivals() failed for group", i, e);
+      }
+    }
+    this._isProbingArrivals = false;
   }
 
 

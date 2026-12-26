@@ -470,22 +470,122 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
     }
 
 
-    /** When I first opened this group. The latest global log is no use to the unified view: the group's own view
+    /** When I first opened this group. The latest global log does not tell what I read: the group's own view
      *  moves it each time it starts, also when nobody looks at what it found. */
     private async firstGlobalProbeTs(): Promise<Timestamp> {
         if (!this._perspective.globalProbeLogTs) {
             return 0;
         }
         /** Returns the existing first log, does not create one */
-        return this.zomeProxy.commitFirstGlobalLog();
+        if (!this._firstGlobalProbeTs) {
+            this._firstGlobalProbeTs = await this.zomeProxy.commitFirstGlobalLog();
+        }
+        return this._firstGlobalProbeTs;
+    }
+
+    private _firstGlobalProbeTs?: Timestamp;
+
+    /** Threads that are not for me, such as the direct messages of others */
+    private _foreignPps: Set<string> = new Set();
+
+
+    /** Find what peers wrote while this computer or theirs was offline. It comes in by gossip, and
+     *  nothing tells us when. Only looks at what is already on this computer, and only adds to what is unread. */
+    async probeArrivals(): Promise<void> {
+        /** The group's own view must first find what is new since its last start */
+        if (this.isMainView && !this._hasProbedLatest) {
+            return;
+        }
+        const now = Date.now() * 1000;
+        /** Not further back, since the time index gets long */
+        const begin = Math.max(await this.firstGlobalProbeTs(), now - 14 * 24 * 3600 * 1e6);
+        const latest = await this.zomeProxy.probeAllBetween({begin, end: now});
+        await this.fetchArrivedThreads([...latest.newThreadsBySubject.map(([_subject, ppAh]) => ppAh), ...latest.newBeadsByThread.map(([ppAh, _bl]) => ppAh)]);
+
+        let hasChanged = false;
+        for (const [subjectHash, pp_ah] of latest.newThreadsBySubject) {
+            const ppAh = new ActionId(pp_ah);
+            const thread = this._perspective.threads.get(ppAh);
+            if (thread && thread.latestProbeLogTime < thread.creationTime && !thread.author.equals(this.cell.address.agentId)
+                && !this.isThreadDm(ppAh) && !this._perspective.newThreads.has(ppAh)) {
+                this._perspective.storeAllNewThreads([[ppAh, intoAnyId(subjectHash)]]);
+                hasChanged = true;
+            }
+        }
+        const mentionAllBeads = new Set(latest.newBeadFlags.filter(([_ah, flags]) => flags.includes(FLAG_MENTION_ALL)).map(([ah, _flags]) => new ActionId(ah).b64));
+        const incomplete: ActionIdMap<true> = new ActionIdMap();
+        for (const [pp_ah, bl] of latest.newBeadsByThread) {
+            const ppAh = new ActionId(pp_ah);
+            const beadAh = new ActionId(bl.beadAh);
+            const thread = this._perspective.threads.get(ppAh);
+            if (!thread || this.cell.address.agentId.equals(bl.author)) {
+                continue;
+            }
+            /** Show it too, if its thread is already loaded */
+            if (thread.probedUnion && !this._perspective.getBeadInfo(beadAh)) {
+                incomplete.set(ppAh, true);
+            }
+            if (this._perspective.storeUnread(ppAh, beadAh, bl.creationTime)) {
+                hasChanged = true;
+            }
+            if (mentionAllBeads.has(beadAh.b64)) {
+                this.storeMentionAll(beadAh, ppAh, new AgentId(bl.author), bl.creationTime);
+            }
+        }
+        if (hasChanged) {
+            this.notifySubscribers();
+        }
+        for (const ppAh of incomplete.keys()) {
+            await catchThrottled(this.pullLatestBeads(ppAh, undefined, undefined, 20));
+        }
+        /** Mentions and replies */
+        await catchThrottled(this.zomeProxy.probeInbox(GetStrategy.Local));
     }
 
 
-    /** @param canCommit false to only look: what is found stays new for the group's own view.
-     *  Then all that is newer than the last look at its own thread is found. */
+    /** Load the threads that are not known yet */
+    private async fetchArrivedThreads(pp_ahs: Uint8Array[]): Promise<void> {
+        const unknowns = new ActionIdMap<true>();
+        for (const pp_ah of pp_ahs) {
+            const ppAh = new ActionId(pp_ah);
+            if (!this._perspective.threads.has(ppAh) && !this._perspective.deletedThreads.has(ppAh.b64) && !this._foreignPps.has(ppAh.b64)) {
+                unknowns.set(ppAh, true);
+            }
+        }
+        if (unknowns.size == 0) {
+            return;
+        }
+        /** For their names */
+        await catchThrottled(this.zomeProxy.pullAllSemanticTopics(GetStrategy.Local));
+        const fetched: ActionId[] = [];
+        for (const ppAh of unknowns.keys()) {
+            const [throttleError, maybe] = await catchThrottled(this.zomeProxy.fetchPp({ah: ppAh.hash, strategy: GetStrategy.Local}));
+            /** Without a result, the index is here before the thread: try again next time */
+            if (!throttleError && maybe) {
+                fetched.push(ppAh);
+            }
+        }
+        /** They are stored when their signal comes in */
+        await delay(1000);
+        for (const ppAh of fetched) {
+            if (!this._perspective.threads.has(ppAh)) {
+                this._foreignPps.add(ppAh.b64);
+            }
+        }
+    }
+
+
+    private _hasProbedLatest = false;
+
+    /** New threads that an earlier start of the group's own view already found: no need to announce them again */
+    readonly announcedPps: Set<string> = new Set();
+
+    /** Find all that is newer than the last look at its own thread.
+     *  @param canCommit false to leave the global log as it is: only the group's own view moves it. */
     async probeAllLatest(canCommit: boolean = true): Promise<void> {
         console.log("ThreadsZvm.probeAllLatest()");
-        const latest = await this.zomeProxy.probeAllLatest(canCommit? this._perspective.globalProbeLogTs : await this.firstGlobalProbeTs());
+        const previousGlobalTs = this._perspective.globalProbeLogTs;
+        const latest = await this.zomeProxy.probeAllLatest(await this.firstGlobalProbeTs());
         if (canCommit) {
             await this.commitUpdateGlobalLog(latest.searchedInterval.end);
         }
@@ -496,10 +596,13 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
             const ppAh = new ActionId(pp_ah)
             //const _ppMat = await this.fetchPp(ppAh);
             let maybeThread = this._perspective.threads.get(ppAh);
-            /** Without a commit the same threads are found again later: leave out those I opened since */
-            const isOpened = !canCommit && !!maybeThread && maybeThread.latestProbeLogTime >= maybeThread.creationTime;
+            /** The same threads are found again each time: leave out those I opened since */
+            const isOpened = !!maybeThread && maybeThread.latestProbeLogTime >= maybeThread.creationTime;
             if (maybeThread && !isOpened && !maybeThread.author.equals(this.cell.address.agentId)) {
                 newThreads.push([ppAh, intoAnyId(subject_hash)]);
+                if (maybeThread.creationTime <= previousGlobalTs) {
+                    this.announcedPps.add(ppAh.b64);
+                }
             }
         }
         console.log("ThreadsZvm.probeAllLatest() newThreads", newThreads.length);
@@ -540,11 +643,17 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         for (const [pp_ah, bl] of latest.newBeadsByThread) {
             const beadAh = new ActionId(bl.beadAh);
             if (mentionAllBeads.has(beadAh)) {
+                /** The group's own view showed it at an earlier start, and I may have dismissed it */
+                if (canCommit && bl.creationTime <= previousGlobalTs) {
+                    this._handledMentions.add(beadAh.b64);
+                    continue;
+                }
                 this.storeMentionAll(beadAh, new ActionId(pp_ah), new AgentId(bl.author), bl.creationTime);
             }
         }
 
         /** Done */
+        this._hasProbedLatest = true;
         this.notifySubscribers();
     }
 
@@ -1258,16 +1367,19 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
     }
 
 
+    /** Mentions of @all that were shown, so that a dismissed one does not come back */
+    private _handledMentions: Set<string> = new Set();
+
     /** Store a Mention notification for a bead that mentions @all. It has no inbox link: its id is the bead's hash.
      *  Returns true if it was stored. */
     private storeMentionAll(beadAh: ActionId, ppAh: ActionId, author: AgentId, creationTime: Timestamp): boolean {
         const me = this.cell.address.agentId;
-        if (author.equals(me) || this._perspective.inbox.get(beadAh)) {
+        if (author.equals(me) || this._handledMentions.has(beadAh.b64) || this._perspective.inbox.get(beadAh)) {
             return false;
         }
-        /** The unified view does not commit the global probe log, so it finds mentions again that I already read */
+        /** The same mentions are found again each time: leave out those I already read */
         const thread = this._perspective.threads.get(ppAh);
-        if (!this.isMainView && thread && thread.latestProbeLogTime >= creationTime) {
+        if (thread && thread.latestProbeLogTime >= creationTime) {
             return false;
         }
         if (this._perspective.getNotifSetting(ppAh, me) == NotifySetting.Never) {
@@ -1282,6 +1394,7 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
             isLocal: true,
         };
         this._perspective.storeNotification(notif, ppAh);
+        this._handledMentions.add(beadAh.b64);
         this.notifySubscribers();
         return true;
     }
@@ -1295,7 +1408,7 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         }
         /** Delete all new bead notifications from same author in same thread */
         const [ppAh, notif] = this._perspective.inbox.get(linkAh)!;
-        /** A local notification has no link to unpublish. The global probe log keeps it from coming back. */
+        /** A local notification has no link to unpublish. See _handledMentions for what keeps it from coming back. */
         if (notif.isLocal) {
             this._perspective.unstoreNotification(linkAh);
             this.notifySubscribers();

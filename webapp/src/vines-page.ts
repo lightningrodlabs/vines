@@ -1539,7 +1539,9 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
       }
       /** Notify Frame of some new content: FIXME move to zvm? */
         //const allCount = this._dvm.threadsZvm.perspective.unreadThreads.size + this._dvm.threadsZvm.perspective.newThreads.size;
-      const comparableNew = Array.from(this._dvm.threadsZvm.perspective.newThreads.values()).map((id) => id.b64);
+      const comparableNew = Array.from(this._dvm.threadsZvm.perspective.newThreads.entries())
+        .filter(([ppAh, _subjectId]) => !this._dvm.threadsZvm.announcedPps.has(ppAh.b64))
+        .map(([_ppAh, subjectId]) => subjectId.b64);
       //console.debug("<vines-page>.updated() weServices comparableNew", comparableNew);
       //if (allCount > 0 && (comparableUnread != this._cachedUnread || comparableNew != this._cachedNew)) {
       for (const threadAh of comparableNew) {

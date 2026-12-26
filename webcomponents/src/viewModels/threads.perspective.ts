@@ -936,6 +936,21 @@ export class ThreadsPerspectiveMutable extends ThreadsPerspective {
     }
   }
 
+  /** Returns true if it was not known, and is newer than the last look at its thread */
+  storeUnread(ppAh: ActionId, beadAh: ActionId, creationTime: Timestamp): boolean {
+    const thread = this.threads.get(ppAh);
+    if (!thread || creationTime <= thread.latestProbeLogTime) {
+      return false;
+    }
+    const [subjectId, beads] = this.unreads.get(ppAh) ?? [intoAnyId(thread.pp.subject.address), []];
+    if (beads.some(([ah, _ts]) => ah.equals(beadAh))) {
+      return false;
+    }
+    this.unreads.set(ppAh, [subjectId, [...beads, [beadAh, creationTime]]]);
+    return true;
+  }
+
+
   /** */
   storeSubjectsWithType(typePathEh: EntryId, subjectB64s: [DnaId, AnyId][]) {
     this.subjectsPerType.set(typePathEh, subjectB64s);
