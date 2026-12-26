@@ -15,7 +15,7 @@ export function toasty(title: string, jumpEvent?: CustomEvent<JumpEvent>, parent
 
   /** Create toast element */
   const toastElem: Toast = Object.assign(document.createElement('ui5-toast'), {
-    style: "background:var(--vines-positive);",
+    style: "background:var(--vines-positive); color:var(--vines-on-accent);",
     placement,
     duration,
   }) as unknown as Toast;

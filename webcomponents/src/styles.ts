@@ -154,7 +154,7 @@ export const sharedStyles = [
 
     ui5-tag::part(root) {
         background: var(--vines-border);
-        color: var(--vines-ink-muted);
+        color: var(--vines-ink);
         border: none;
         border-radius: var(--vines-radius-pill);
         font-family: var(--vines-font);
@@ -180,7 +180,7 @@ export const sharedStyles = [
 
     .tempBadge::part(root) {
         color: var(--vines-on-accent);
-        background: var(--vines-warning);
+        background: color-mix(in srgb, var(--vines-warning) 75%, var(--vines-ink));
     }
 
     /* outlined tag variants */
@@ -203,7 +203,7 @@ export const sharedStyles = [
     }
 
     .tag-warning::part(root) {
-        color: var(--vines-warning);
+        color: color-mix(in srgb, var(--vines-warning) 60%, var(--vines-ink));
         background: var(--vines-surface-tint);
     }
 

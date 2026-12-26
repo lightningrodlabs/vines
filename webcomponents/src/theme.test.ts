@@ -91,11 +91,16 @@ test("hostThemeTokens applies only under a host theme", () => {
   for (const rule of text.split("}").filter((r) => r.trim())) {
     assert.match(rule, /html:root\[data-weave-theme\]/);
   }
-  assert.ok(text.includes("--vines-themed-accent-soft:"));
+  assert.ok(text.includes("--vines-themed-accent-alt:"));
   assert.ok(text.includes("--vines-themed-row-selected:"));
   assert.ok(vinesTokens.cssText.includes("--vines-sidebar-row-selected: var(--vines-themed-row-selected, var(--weave-color-surface-raised, #ffffff))"));
   assert.ok(text.includes("--vines-themed-page-bg: linear-gradient("));
-  assert.ok(vinesTokens.cssText.includes("--vines-accent-soft: var(--vines-themed-accent-soft, #85b46e)"));
+  /* every derived property that a sheet reads is declared, and each read has a fallback */
+  const codeCss = readFileSync(new URL("./markdown/code-css.ts", import.meta.url), "utf8");
+  for (const [, name, next] of (vinesTokens.cssText + codeCss).matchAll(/var\((--vines-themed-[a-z-]+)(.)/g)) {
+    assert.ok(text.includes(`${name}:`), `undeclared ${name}`);
+    assert.equal(next, ",", `${name} has no fallback`);
+  }
   assert.match(text, /\[data-weave-color-scheme='dark'\] \{ color-scheme: dark;[^}]*--vines-themed-page-bg: linear-gradient\(/);
 });
 

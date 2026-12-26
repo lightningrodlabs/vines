@@ -109,7 +109,7 @@ export function livePalette(doc: Document = document): Record<PaletteKey, string
  * into every shadow root. The fallback is the Vines color, used when the host
  * offers no theme, when its theme lacks that role, and outside a Weave host.
  *
- * Tokens with no single matching role (`--vines-page-bg`, `--vines-accent-soft`),
+ * Tokens with no single matching role (`--vines-page-bg`, `--vines-accent-alt`),
  * or whose role needs a change in a dark theme, read a `--vines-themed-*`
  * property that `hostThemeTokens` derives from the theme at document level.
  */
@@ -139,8 +139,9 @@ export const vinesTokens: CSSResult = css`
 
     /* Accents */
     --vines-accent: var(--weave-color-accent, #4c6a39);
+    /* also the text of unread channels and the fill of count badges, so a theme gives a strong one */
     --vines-accent-soft: var(--vines-themed-accent-soft, #85b46e);
-    --vines-accent-alt: #7461eb;
+    --vines-accent-alt: var(--vines-themed-accent-alt, #7461eb);
     --vines-positive: var(--weave-color-success, #85b46e);
     --vines-negative: var(--weave-color-danger, #c10a0a);
     --vines-warning: var(--weave-color-warning, #a8a187);
@@ -152,7 +153,7 @@ export const vinesTokens: CSSResult = css`
     --vines-radius-pill: 999px;
     --vines-shadow-card: 0 1px 3px var(--weave-color-shadow, rgba(21,26,17,0.06));
     --vines-shadow-row: 0 1px 2px var(--weave-color-shadow, rgba(21,26,17,0.08));
-    --vines-shadow-pop: 0 2px 8px var(--weave-color-shadow, rgba(0,0,0,0.12));
+    --vines-shadow-pop: var(--vines-themed-shadow-pop, 0 2px 8px var(--weave-color-shadow, rgba(0,0,0,0.12)));
     --vines-border: var(--weave-color-border, #e8e8e8);
 
     /* Type */
@@ -177,7 +178,8 @@ export const hostThemeTokens: CSSResult = css`
     --vines-themed-page-bg: linear-gradient(180deg,
       oklch(from var(--weave-color-app-bg) calc(l - 0.015) calc(c * 1.5) h) 0%,
       color-mix(in oklab, var(--weave-color-app-bg) 45%, var(--weave-color-surface)) 100%);
-    --vines-themed-accent-soft: color-mix(in srgb, var(--weave-color-accent) 65%, var(--weave-color-surface));
+    --vines-themed-accent-soft: color-mix(in oklab, var(--weave-color-accent) 78%, var(--weave-color-text));
+    --vines-themed-accent-alt: color-mix(in oklab, var(--weave-color-accent) 50%, var(--weave-color-text-muted));
   }
   /* native controls, scrollbars and form fields follow a dark theme */
   html:root[data-weave-theme][data-weave-color-scheme='dark'] {
@@ -188,7 +190,25 @@ export const hostThemeTokens: CSSResult = css`
       oklch(from var(--weave-color-app-bg) calc(l + 0.1) calc(c * 1.8) h) 0%,
       oklch(from var(--weave-color-app-bg) calc(l + 0.06) calc(c * 1.5) h) 100%);
     /* surface-raised is about as light as that page */
-    --vines-themed-row-selected: color-mix(in oklab, var(--weave-color-text) 22%, var(--weave-color-surface-raised));
+    /* a shadow does not show on a dark surface, so popups and floating buttons also get a thin edge */
+    --vines-themed-shadow-pop: 0 0 0 1px color-mix(in oklab, var(--weave-color-text) 22%, var(--weave-color-surface)),
+      0 2px 8px var(--weave-color-shadow);
+    /* code blocks: GitHub's dark syntax colors (markdown/code-css.ts holds the light ones) */
+    --vines-themed-code-bg: var(--weave-color-surface-sunken);
+    --vines-themed-code-text: var(--weave-color-text);
+    --vines-themed-code-keyword: #ff7b72;
+    --vines-themed-code-title: #d2a8ff;
+    --vines-themed-code-constant: #79c0ff;
+    --vines-themed-code-string: #a5d6ff;
+    --vines-themed-code-builtin: #ffa657;
+    --vines-themed-code-comment: #8b949e;
+    --vines-themed-code-name: #7ee787;
+    --vines-themed-code-bullet: #f2cc60;
+    --vines-themed-code-added: #aff5b4;
+    --vines-themed-code-added-bg: #033a16;
+    --vines-themed-code-deleted: #ffdcd7;
+    --vines-themed-code-deleted-bg: #67060c;
+    --vines-themed-row-selected: color-mix(in oklab, var(--weave-color-text) 17%, var(--weave-color-surface-raised));
   }
 `;
 
@@ -273,7 +293,7 @@ export const frameworkTokenMap: CSSResult = css`
     --sapButton_Active_TextColor: var(--vines-accent);
     --sapButton_Selected_Background: var(--vines-surface-tint);
     --sapButton_Selected_BorderColor: var(--vines-accent);
-    --sapButton_Selected_TextColor: var(--vines-accent);
+    --sapButton_Selected_TextColor: color-mix(in srgb, var(--vines-accent) 70%, var(--vines-ink));
     --sapButton_Selected_Hover_Background: var(--vines-surface-tint);
     --sapButton_Selected_Hover_BorderColor: var(--vines-accent);
     --sapButton_Track_Selected_Background: var(--vines-accent);
@@ -357,16 +377,16 @@ export const frameworkTokenMap: CSSResult = css`
     --sapPageFooter_TextColor: var(--vines-ink);
     --sapPageHeader_TextColor: var(--vines-ink);
     --sapProgress_TextColor: var(--vines-ink);
-    --sapButton_Track_Background: var(--vines-ink-muted);
-    --sapButton_Track_BorderColor: var(--vines-ink-muted);
-    --sapButton_Track_Hover_Background: var(--vines-ink-muted);
-    --sapButton_Track_Hover_BorderColor: var(--vines-ink-muted);
+    --sapButton_Track_Background: color-mix(in srgb, var(--vines-ink) 25%, var(--vines-surface));
+    --sapButton_Track_BorderColor: color-mix(in srgb, var(--vines-ink) 25%, var(--vines-surface));
+    --sapButton_Track_Hover_Background: color-mix(in srgb, var(--vines-ink) 32%, var(--vines-surface));
+    --sapButton_Track_Hover_BorderColor: color-mix(in srgb, var(--vines-ink) 32%, var(--vines-surface));
     --sapContent_ImagePlaceholderForegroundColor: var(--vines-ink-muted);
     --sapObjectHeader_Subtitle_TextColor: var(--vines-ink-muted);
-    --sapProgress_Value_Background: var(--vines-ink-muted);
+    --sapProgress_Value_Background: color-mix(in srgb, var(--vines-accent) 40%, var(--vines-surface));
     --sapTitleColor: var(--vines-ink);
     --sapContent_ForegroundTextColor: var(--vines-ink);
-    --sapButton_Track_TextColor: var(--vines-on-accent);
+    --sapButton_Track_TextColor: var(--vines-ink);
     --sapButton_Track_Selected_TextColor: var(--vines-on-accent);
     --sapButton_ReadOnly_TokenBackground: var(--vines-surface);
     --sapField_HelpBackground: var(--vines-surface);
@@ -438,6 +458,20 @@ export const frameworkTokenMap: CSSResult = css`
     --lumo-base-color: var(--vines-surface);
     --lumo-body-text-color: var(--vines-ink);
     --lumo-secondary-text-color: var(--vines-ink-muted);
+    --lumo-header-text-color: var(--vines-ink);
+    --lumo-tertiary-text-color: var(--vines-ink-muted);
+    --lumo-disabled-text-color: color-mix(in srgb, var(--vines-ink) 40%, transparent);
+    --lumo-primary-contrast-color: var(--vines-on-accent);
+    --lumo-primary-color-50pct: color-mix(in srgb, var(--vines-accent) 50%, transparent);
+    --lumo-primary-color-10pct: color-mix(in srgb, var(--vines-accent) 10%, transparent);
+    --lumo-contrast: var(--vines-ink);
+    --lumo-contrast-30pct: color-mix(in srgb, var(--vines-ink) 30%, transparent);
+    --lumo-contrast-40pct: color-mix(in srgb, var(--vines-ink) 40%, transparent);
+    --lumo-contrast-50pct: color-mix(in srgb, var(--vines-ink) 50%, transparent);
+    --lumo-contrast-60pct: color-mix(in srgb, var(--vines-ink) 60%, transparent);
+    --lumo-contrast-70pct: color-mix(in srgb, var(--vines-ink) 70%, transparent);
+    --lumo-contrast-80pct: color-mix(in srgb, var(--vines-ink) 80%, transparent);
+    --lumo-contrast-90pct: color-mix(in srgb, var(--vines-ink) 90%, transparent);
     --lumo-contrast-5pct: var(--vines-row-hover);
     --lumo-contrast-10pct: var(--vines-surface-2);
     --lumo-contrast-20pct: var(--vines-border);

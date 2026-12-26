@@ -3,6 +3,7 @@ export * from './utils';
 export * from './styles';
 export * from './theme';
 export * from './host-theme';
+export * from './files-theme';
 export * from './doodles';
 export * from './events';
 export * from './render';

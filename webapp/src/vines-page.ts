@@ -20,7 +20,7 @@ import {setDefaultFontLoading} from "@ui5/webcomponents-base/dist/config/Fonts.j
 import {getTheme, setTheme} from "@ui5/webcomponents-base/dist/config/Theme.js";
 import {attachBoot} from "@ui5/webcomponents-base/dist/Boot.js";
 import applyTheme from "@ui5/webcomponents-base/dist/theming/applyTheme.js";
-import {followHostTheme, installDocumentTheme, onVinesThemeChange} from "@vines/elements";
+import {followHostTheme, installDocumentTheme, onVinesThemeChange, themeFilesElements} from "@vines/elements";
 /** Registers the loaders of the other UI5 themes; each theme is fetched only when set.
  *  Not `Assets.js`, which also registers every UI5 language and CLDR set. */
 import "@ui5/webcomponents-theming/dist/generated/json-imports/Themes.js";
@@ -302,6 +302,7 @@ setBasePath('/shoelace-assets');
 setDefaultFontLoading(false);
 setTheme("sap_horizon");
 installDocumentTheme();
+themeFilesElements();
 /** The UI5 parameters that the theme does not map come from Horizon's own light or dark set */
 onVinesThemeChange(({scheme}) => setTheme(scheme == "dark"? "sap_horizon_dark" : "sap_horizon"));
 followHostTheme();
