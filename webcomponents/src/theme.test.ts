@@ -23,7 +23,6 @@ const ROLE_TOKENS: [string, string, string][] = [
   ["--vines-surface", "surface", "#ffffff"],
   ["--vines-surface-2", "surface-sunken", "#f4f4f4"],
   ["--vines-surface-tint", "accent-subtle", "#e0eed5"],
-  ["--vines-sidebar-row-selected", "surface-raised", "#ffffff"],
   ["--vines-sidebar-row-hover", "surface-hover", "rgba(255,255,255,0.6)"],
   ["--vines-row-hover", "surface-hover", "rgba(21,26,17,0.04)"],
   ["--vines-button-bg", "button-bg", "#4c6a39"],
@@ -91,9 +90,11 @@ test("hostThemeTokens applies only under a host theme", () => {
     assert.match(rule, /html:root\[data-weave-theme\]/);
   }
   assert.ok(text.includes("--vines-themed-accent-soft:"));
+  assert.ok(text.includes("--vines-themed-row-selected:"));
+  assert.ok(vinesTokens.cssText.includes("--vines-sidebar-row-selected: var(--vines-themed-row-selected, var(--weave-color-surface-raised, #ffffff))"));
   assert.ok(text.includes("--vines-themed-page-bg: linear-gradient("));
   assert.ok(vinesTokens.cssText.includes("--vines-accent-soft: var(--vines-themed-accent-soft, #85b46e)"));
-  assert.match(text, /\[data-weave-color-scheme='dark'\] \{ color-scheme: dark/);
+  assert.match(text, /\[data-weave-color-scheme='dark'\] \{ color-scheme: dark;[^}]*--vines-themed-page-bg: linear-gradient\(/);
 });
 
 /* The `button-bg` role is the primary button and pairs with `text-on-accent`. The Moss default

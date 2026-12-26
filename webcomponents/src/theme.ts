@@ -109,7 +109,8 @@ export function livePalette(doc: Document = document): Record<PaletteKey, string
  * into every shadow root. The fallback is the Vines color, used when the host
  * offers no theme, when its theme lacks that role, and outside a Weave host.
  *
- * Tokens with no single matching role (`--vines-page-bg`, `--vines-accent-soft`) read a `--vines-themed-*`
+ * Tokens with no single matching role (`--vines-page-bg`, `--vines-accent-soft`),
+ * or whose role needs a change in a dark theme, read a `--vines-themed-*`
  * property that `hostThemeTokens` derives from the theme at document level.
  */
 export const vinesTokens: CSSResult = css`
@@ -119,7 +120,7 @@ export const vinesTokens: CSSResult = css`
     --vines-surface: var(--weave-color-surface, #ffffff);
     --vines-surface-2: var(--weave-color-surface-sunken, #f4f4f4);
     --vines-surface-tint: var(--weave-color-accent-subtle, #e0eed5);
-    --vines-sidebar-row-selected: var(--weave-color-surface-raised, #ffffff);
+    --vines-sidebar-row-selected: var(--vines-themed-row-selected, var(--weave-color-surface-raised, #ffffff));
     --vines-sidebar-row-hover: var(--weave-color-surface-hover, rgba(255,255,255,0.6));
     --vines-row-hover: var(--weave-color-surface-hover, rgba(21,26,17,0.04));
     /* the primary button only, always with --vines-on-accent text; other buttons are a surface */
@@ -180,6 +181,13 @@ export const hostThemeTokens: CSSResult = css`
   /* native controls, scrollbars and form fields follow a dark theme */
   html:root[data-weave-theme][data-weave-color-scheme='dark'] {
     color-scheme: dark;
+    /* A darker top disappears next to the group sidebar in a dark theme. The page starts lighter
+       instead, and stays lighter than both the sidebar (app-bg) and the content pane (surface). */
+    --vines-themed-page-bg: linear-gradient(180deg,
+      oklch(from var(--weave-color-app-bg) calc(l + 0.1) calc(c * 1.8) h) 0%,
+      oklch(from var(--weave-color-app-bg) calc(l + 0.06) calc(c * 1.5) h) 100%);
+    /* surface-raised is about as light as that page */
+    --vines-themed-row-selected: color-mix(in oklab, var(--weave-color-text) 22%, var(--weave-color-surface-raised));
   }
 `;
 
