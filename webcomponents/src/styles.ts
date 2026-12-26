@@ -166,11 +166,11 @@ export const sharedStyles = [
 
     .unreadBadge::part(root) {
         background: var(--vines-accent-soft);
-        color: var(--vines-surface);
+        color: var(--vines-on-accent);
     }
 
     .notifBadge::part(root) {
-        color: var(--vines-surface);
+        color: var(--vines-on-accent);
         background: var(--vines-positive);
     }
 
@@ -179,7 +179,7 @@ export const sharedStyles = [
     }
 
     .tempBadge::part(root) {
-        color: var(--vines-surface);
+        color: var(--vines-on-accent);
         background: var(--vines-warning);
     }
 
@@ -266,7 +266,7 @@ export const sharedStyles = [
         font-size: 10px;
         font-weight: bold;
         text-align: center;
-        color: var(--vines-surface);
+        color: var(--vines-on-accent);
     }
   `,
 ];

@@ -1,5 +1,6 @@
 import {html, css} from 'lit';
-import {palette} from "../theme";
+import {livePalette} from "../theme";
+import {onVinesThemeChange} from "../host-theme";
 import {property, customElement} from 'lit/decorators.js';
 import {localized} from '@lit/localize';
 import cytoscape, {ElementDefinition} from 'cytoscape';
@@ -93,7 +94,21 @@ export class GraphViewer extends DnaElement<unknown, ThreadsDvm> {
 
   /** */
   //override firstUpdated() {
+  /** cytoscape holds concrete colors, so the graph is drawn again when the theme changes */
+  private _stopThemeWatch?: () => void;
+
+  override connectedCallback() {
+    super.connectedCallback();
+    this._stopThemeWatch = onVinesThemeChange(() => this.requestUpdate());
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stopThemeWatch?.();
+  }
+
   override updated() {
+    const palette = livePalette();
     const container = this.shadowRoot!.getElementById('cy');
     console.debug("<vines-graph>.updated()", !!container);
     /** default tree */

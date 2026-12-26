@@ -234,7 +234,7 @@ export class NetworkHealthPanel extends LitElement {
               /*overflow: clip;*/
           }
             .orange {
-                color: var(--vines-surface);
+                color: var(--vines-on-accent);
                 font-weight: bold;
                 padding: 0.4rem 0.6rem;
                 border-radius: 0.3rem;
@@ -242,7 +242,7 @@ export class NetworkHealthPanel extends LitElement {
             }
           
           .blue {
-              color: var(--vines-surface);
+              color: var(--vines-on-accent);
               font-weight: bold;
               padding: 0.4rem 0.6rem;
               border-radius: 0.3rem;

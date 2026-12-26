@@ -105,7 +105,7 @@ export class CopyWalButton extends LitElement {
 
         .add-to-pocket:active {
           background: var(--vines-accent);
-          color: var(--vines-surface);
+          color: var(--vines-on-accent);
         }
 
         .add-to-pocket img {

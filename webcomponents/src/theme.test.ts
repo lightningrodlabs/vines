@@ -1,6 +1,10 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {palette, vinesTokens, frameworkTokenMap, themeStyles, installDocumentTheme} from "./theme.ts";
+import {THEME_COLOR_ROLES} from "@theweave/api/dist/theme.js";
+import {
+  palette, paletteTokens, pixelToCss, vinesTokens, hostThemeTokens, frameworkTokenMap, themeStyles,
+  installDocumentTheme,
+} from "./theme.ts";
 
 const SPEC_TOKENS = [
   "--vines-page-bg", "--vines-surface", "--vines-surface-2", "--vines-surface-tint",
@@ -11,6 +15,29 @@ const SPEC_TOKENS = [
   "--vines-radius-s", "--vines-radius-m", "--vines-radius-l", "--vines-radius-pill",
   "--vines-shadow-card", "--vines-shadow-row", "--vines-shadow-pop", "--vines-border",
   "--vines-font", "--vines-font-mono", "--vines-text-s", "--vines-text-m", "--vines-text-l",
+  "--vines-on-accent", "--vines-button-bg", "--vines-button-bg-hover", "--vines-overlay",
+];
+
+/** token, the host role it follows, and the Vines color used without a host theme */
+const ROLE_TOKENS: [string, string, string][] = [
+  ["--vines-surface", "surface", "#ffffff"],
+  ["--vines-surface-2", "surface-sunken", "#f4f4f4"],
+  ["--vines-surface-tint", "accent-subtle", "#e0eed5"],
+  ["--vines-sidebar-row-selected", "surface-raised", "#ffffff"],
+  ["--vines-sidebar-row-hover", "surface-hover", "rgba(255,255,255,0.6)"],
+  ["--vines-row-hover", "surface-hover", "rgba(21,26,17,0.04)"],
+  ["--vines-button-bg", "button-bg", "#ffffff"],
+  ["--vines-button-bg-hover", "button-bg-hover", "#f4f4f4"],
+  ["--vines-ink", "text", "#151a11"],
+  ["--vines-ink-muted", "text-muted", "#757575"],
+  ["--vines-ink-hint", "text-subtle", "#324d47"],
+  ["--vines-link", "accent", "#4c6a39"],
+  ["--vines-on-accent", "text-on-accent", "#ffffff"],
+  ["--vines-accent", "accent", "#4c6a39"],
+  ["--vines-positive", "success", "#85b46e"],
+  ["--vines-negative", "danger", "#c10a0a"],
+  ["--vines-warning", "warning", "#a8a187"],
+  ["--vines-border", "border", "#e8e8e8"],
 ];
 
 test("palette carries the spec's hex values", () => {
@@ -31,10 +58,58 @@ test("vinesTokens declares every spec token", () => {
 
 test("vinesTokens uses the spec values", () => {
   const text = vinesTokens.cssText.replace(/\s+/g, " ");
-  assert.ok(text.includes("--vines-page-bg: linear-gradient(180deg, #e0eed5 0%, #f5f5f3 55%)"));
+  assert.ok(text.includes("--vines-page-bg: var(--weave-color-app-bg, linear-gradient(180deg, #e0eed5 0%, #f5f5f3 55%))"));
   assert.ok(text.includes("--vines-radius-l: 12px"));
-  assert.ok(text.includes("--vines-shadow-card: 0 1px 3px rgba(21,26,17,0.06)"));
+  assert.ok(text.includes("--vines-shadow-card: 0 1px 3px var(--weave-color-shadow, rgba(21,26,17,0.06))"));
   assert.ok(text.includes("--vines-font: 'Inter Variable'"));
+});
+
+test("each color token follows a host role and falls back to the Vines color", () => {
+  const text = vinesTokens.cssText.replace(/\s+/g, " ");
+  for (const [token, role, fallback] of ROLE_TOKENS) {
+    assert.ok(text.includes(`${token}: var(--weave-color-${role}, ${fallback});`), `${token} does not follow ${role}`);
+  }
+});
+
+test("vinesTokens reads only roles of the host's vocabulary", () => {
+  const roles = [...vinesTokens.cssText.matchAll(/--weave-color-([a-z-]+)/g)].map((m) => m[1]);
+  assert.ok(roles.length > 0);
+  for (const role of roles) {
+    assert.ok((THEME_COLOR_ROLES as readonly string[]).includes(role!), `unknown role ${role}`);
+  }
+});
+
+test("every read of a host role has a fallback", () => {
+  for (const sheet of [vinesTokens, frameworkTokenMap, themeStyles]) {
+    assert.doesNotMatch(sheet.cssText, /var\(--weave-color-[a-z-]+\)/);
+  }
+});
+
+test("hostThemeTokens applies only under a host theme", () => {
+  const text = hostThemeTokens.cssText.replace(/\s+/g, " ");
+  for (const rule of text.split("}").filter((r) => r.trim())) {
+    assert.match(rule, /html:root\[data-weave-theme\]/);
+  }
+  assert.ok(text.includes("--vines-themed-accent-soft:"));
+  assert.ok(vinesTokens.cssText.includes("--vines-accent-soft: var(--vines-themed-accent-soft, #85b46e)"));
+  assert.match(text, /\[data-weave-color-scheme='dark'\] \{ color-scheme: dark/);
+});
+
+test("frameworkTokenMap mixes toward tokens, never toward a fixed white or black", () => {
+  assert.doesNotMatch(frameworkTokenMap.cssText, /\b(white|black)\b/);
+});
+
+test("paletteTokens name declared tokens", () => {
+  for (const [key, token] of Object.entries(paletteTokens)) {
+    assert.ok(key in palette, `unknown palette key ${key}`);
+    assert.ok(vinesTokens.cssText.includes(`${token}:`), `undeclared ${token}`);
+  }
+});
+
+test("pixelToCss gives hex for opaque pixels and rgba otherwise", () => {
+  assert.equal(pixelToCss([21, 26, 17, 255]), "#151a11");
+  assert.equal(pixelToCss([0, 0, 0, 0]), "rgba(0,0,0,0)");
+  assert.equal(pixelToCss([255, 255, 255, 128]), "rgba(255,255,255,0.502)");
 });
 
 test("frameworkTokenMap derives third-party tokens from vines tokens", () => {
@@ -115,4 +190,5 @@ test("installDocumentTheme appends one style tag and is idempotent", () => {
   assert.equal(appended[0].id, "vines-theme");
   assert.ok(appended[0].textContent.includes("--vines-ink:"));
   assert.ok(appended[0].textContent.includes("--sapFontFamily:"));
+  assert.ok(appended[0].textContent.includes("html:root[data-weave-theme]"));
 });

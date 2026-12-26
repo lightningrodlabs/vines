@@ -935,7 +935,7 @@ export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
           background: var(--vines-border);
         }
 
-        /* The app has only a light theme: keep the picker light and on the app palette */
+        /* Keep the picker on the app tokens, so that it follows the theme and not the OS scheme */
         emoji-picker {
           display: block;
           --background: var(--vines-surface);

@@ -285,7 +285,7 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
                     hr = html`
                         <div style="display: flex; flex-direction: row; align-items: center; margin-right: 5px;">
                             <div style="border-top: 2px dotted var(--vines-accent-soft); flex-grow: 1; height: 0px"></div>
-                            <div style="width: fit-content; background: var(--vines-accent-soft); color: var(--vines-surface); font-size:small; border-radius: var(--vines-radius-pill); padding: 2px 10px 2px 10px; margin-left: 3px; font-weight:bold;">
+                            <div style="width: fit-content; background: var(--vines-accent-soft); color: var(--vines-on-accent); font-size:small; border-radius: var(--vines-radius-pill); padding: 2px 10px 2px 10px; margin-left: 3px; font-weight:bold;">
                                 ${newStr}
                             </div>
                         </div>
@@ -306,7 +306,7 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
                                     ${day}
                                 </div>
                                 <hr class="timeHr" style="border-bottom: 2px dotted var(--vines-accent-soft);"/>
-                                <div style="width: fit-content; background: var(--vines-accent-soft); color: var(--vines-surface); font-size:small; border-radius: var(--vines-radius-pill); padding: 2px 10px 2px 10px; margin-left: 3px; font-weight:bold;">
+                                <div style="width: fit-content; background: var(--vines-accent-soft); color: var(--vines-on-accent); font-size:small; border-radius: var(--vines-radius-pill); padding: 2px 10px 2px 10px; margin-left: 3px; font-weight:bold;">
                                     ${newStr}
                                 </div>
                             </div>

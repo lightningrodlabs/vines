@@ -1,12 +1,16 @@
 import {html, unsafeStatic} from "lit/static-html.js";
-import {palette} from "./theme";
+import {palette as defaultPalette, type PaletteKey} from "./theme";
 
 /** css-doodle reads its text content and then replaces it, which removes the
  *  marker nodes of any Lit part inside it, so a re-render of the host throws.
  *  Colors are therefore baked into the template as static text, not as parts. */
 const c = (color: string) => unsafeStatic(color);
 
-export const doodle_weave = html`
+/** The colors a doodle is drawn in. Pass `livePalette()` to follow the host's theme:
+ *  a different color makes a different template, so Lit builds the doodle anew. */
+export type DoodleColors = Record<PaletteKey, string>;
+
+export const doodle_weave = (palette: DoodleColors = defaultPalette) => html`
   <css-doodle>
       @grid: 1 / 100%;
       @content: @svg(
@@ -36,7 +40,7 @@ export const doodle_weave = html`
 `;
 
 
-export const doodle_threads = html`
+export const doodle_threads = (palette: DoodleColors = defaultPalette) => html`
   <css-doodle>
       @grid: 1 / 100%;
       @content: @svg(
@@ -57,7 +61,7 @@ export const doodle_threads = html`
 `;
 
 
-export const doodle_comment_manual = html`
+export const doodle_comment_manual = (palette: DoodleColors = defaultPalette) => html`
     <css-doodle grid="32x1">
         :doodle {
           gap: 1px;
@@ -68,7 +72,7 @@ export const doodle_comment_manual = html`
     </css-doodle>
 `;
 
-export const doodle_leafs = html`
+export const doodle_leafs = (palette: DoodleColors = defaultPalette) => html`
     <css-doodle>
     @grid: 1 / 100%;
     background-color: ${c(palette.ink)};

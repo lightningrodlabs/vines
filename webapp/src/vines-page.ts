@@ -18,7 +18,12 @@ import QRCode from 'qrcode'
 import "@fontsource-variable/inter";
 import {setDefaultFontLoading} from "@ui5/webcomponents-base/dist/config/Fonts.js";
 import {setTheme} from "@ui5/webcomponents-base/dist/config/Theme.js";
-import {installDocumentTheme} from "@vines/elements";
+import {followHostTheme, installDocumentTheme, onVinesThemeChange} from "@vines/elements";
+/** Registers the loaders of the other UI5 themes; each theme is fetched only when set.
+ *  Not `Assets.js`, which also registers every UI5 language and CLDR set. */
+import "@ui5/webcomponents-theming/dist/generated/json-imports/Themes.js";
+import "@ui5/webcomponents/dist/generated/json-imports/Themes.js";
+import "@ui5/webcomponents-fiori/dist/generated/json-imports/Themes.js";
 
 
 /** @ui5/webcomponents-fiori */
@@ -295,6 +300,9 @@ setBasePath('/shoelace-assets');
 setDefaultFontLoading(false);
 setTheme("sap_horizon");
 installDocumentTheme();
+/** The UI5 parameters that the theme does not map come from Horizon's own light or dark set */
+onVinesThemeChange(({scheme}) => setTheme(scheme == "dark"? "sap_horizon_dark" : "sap_horizon"));
+followHostTheme();
 
 // HACK: For some reason hc-sandbox gives the dna name as the cell name instead of the role name...
 const FILES_CELL_NAME = HAPP_BUILD_MODE == HappBuildModeType.Debug? 'dFiles' : 'rFiles';
@@ -3644,7 +3652,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
         ui5-button.top-btn.active {
           background: var(--vines-accent);
-          color: var(--vines-surface);
+          color: var(--vines-on-accent);
         }
 
         #myNickname {
@@ -3898,7 +3906,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
         .numberBadge {
           background: var(--vines-accent-soft);
-          color: var(--vines-surface);
+          color: var(--vines-on-accent);
           border-radius: var(--vines-radius-pill);
           padding: 1px 9px;
           font-size: 10px;

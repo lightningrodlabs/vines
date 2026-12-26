@@ -205,7 +205,7 @@ export class PeerList extends ZomeElement<ProfilesAltPerspective, ProfilesAltZvm
             //     statusContent.push(html`<div>${status.errors}</div>`);
             // }
             if (status.isDirect) {
-                statusContent.push(html`<div style="max-height:15px; align-content:center; background-color: var(--vines-positive); border-radius: var(--vines-radius-pill); color: var(--vines-surface); padding:5px; font-size:small">${msg('Connected')}</div>`);
+                statusContent.push(html`<div style="max-height:15px; align-content:center; background-color: var(--vines-positive); border-radius: var(--vines-radius-pill); color: var(--vines-on-accent); padding:5px; font-size:small">${msg('Connected')}</div>`);
             }
         }
         const elem = html`

@@ -12,7 +12,11 @@ import {css, CSSResult} from "lit";
  * See docs/superpowers/specs/2026-10-29-soft-paper-ui-design.md.
  */
 
-/** Raw hex values, for code that cannot read CSS variables (cytoscape, css-doodle, toasts). */
+/**
+ * The Vines colors as raw hex values. These are the defaults only: code that
+ * needs a concrete color at run time (cytoscape, css-doodle) calls
+ * `livePalette()`, which follows the host's theme.
+ */
 export const palette = {
   pageBgTop: "#e0eed5",
   pageBgBottom: "#f5f5f3",
@@ -35,42 +39,118 @@ export const palette = {
 
 export type PaletteKey = keyof typeof palette;
 
+/** The token that carries each palette color. The page gradient stops have none. */
+export const paletteTokens: Partial<Record<PaletteKey, string>> = {
+  surface: "--vines-surface",
+  surface2: "--vines-surface-2",
+  surfaceTint: "--vines-surface-tint",
+  sidebarRowSelected: "--vines-sidebar-row-selected",
+  ink: "--vines-ink",
+  inkMuted: "--vines-ink-muted",
+  inkHint: "--vines-ink-hint",
+  link: "--vines-link",
+  accent: "--vines-accent",
+  accentSoft: "--vines-accent-soft",
+  accentAlt: "--vines-accent-alt",
+  positive: "--vines-positive",
+  negative: "--vines-negative",
+  warning: "--vines-warning",
+  border: "--vines-border",
+};
 
-/** Every `--vines-*` token, on both the component host and the document root. */
+/** One canvas pixel as a CSS color that every consumer parses: `#rrggbb` or `rgba()`. */
+export function pixelToCss(pixel: ArrayLike<number>): string {
+  const [r, g, b, a] = [pixel[0]!, pixel[1]!, pixel[2]!, pixel[3]!];
+  if (a === 255) {
+    return "#" + [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("");
+  }
+  return `rgba(${r},${g},${b},${Math.round((a / 255) * 1000) / 1000})`;
+}
+
+/**
+ * The palette as it is drawn right now: each color is its `--vines-*` token
+ * resolved on the document root, so it follows the host's theme. A theme may
+ * give a color in any CSS form (`oklch()`, `color-mix()`, ...), so each one is
+ * painted on a canvas and read back as sRGB. A color that cannot be resolved
+ * keeps its default.
+ */
+export function livePalette(doc: Document = document): Record<PaletteKey, string> {
+  const result: Record<PaletteKey, string> = {...palette};
+  const ctx = doc.createElement("canvas").getContext("2d", {willReadFrequently: true});
+  if (!ctx || !doc.defaultView) {
+    return result;
+  }
+  const probe = doc.createElement("span");
+  probe.style.display = "none";
+  doc.documentElement.appendChild(probe);
+  try {
+    for (const [key, token] of Object.entries(paletteTokens) as [PaletteKey, string][]) {
+      /* an undeclared token would compute to the inherited text color */
+      if (!doc.defaultView.getComputedStyle(probe).getPropertyValue(token).trim()) continue;
+      probe.style.color = `var(${token})`;
+      const color = doc.defaultView.getComputedStyle(probe).color;
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      result[key] = pixelToCss(ctx.getImageData(0, 0, 1, 1).data);
+    }
+  } finally {
+    probe.remove();
+  }
+  return result;
+}
+
+
+/**
+ * Every `--vines-*` token, on both the component host and the document root.
+ *
+ * A color token reads the host's theme first: Moss (or any Weave host) sets
+ * `--weave-color-<role>` on the document root, and custom properties inherit
+ * into every shadow root. The fallback is the Vines color, used when the host
+ * offers no theme, when its theme lacks that role, and outside a Weave host.
+ *
+ * Tokens with no matching role (`--vines-accent-soft`) read a `--vines-themed-*`
+ * property that `hostThemeTokens` derives from the theme at document level.
+ */
 export const vinesTokens: CSSResult = css`
   :host, :root {
     /* Surfaces */
-    --vines-page-bg: linear-gradient(180deg, #e0eed5 0%, #f5f5f3 55%);
-    --vines-surface: #ffffff;
-    --vines-surface-2: #f4f4f4;
-    --vines-surface-tint: #e0eed5;
-    --vines-sidebar-row-selected: #ffffff;
-    --vines-sidebar-row-hover: rgba(255,255,255,0.6);
-    --vines-row-hover: rgba(21,26,17,0.04);
+    --vines-page-bg: var(--weave-color-app-bg, linear-gradient(180deg, #e0eed5 0%, #f5f5f3 55%));
+    --vines-surface: var(--weave-color-surface, #ffffff);
+    --vines-surface-2: var(--weave-color-surface-sunken, #f4f4f4);
+    --vines-surface-tint: var(--weave-color-accent-subtle, #e0eed5);
+    --vines-sidebar-row-selected: var(--weave-color-surface-raised, #ffffff);
+    --vines-sidebar-row-hover: var(--weave-color-surface-hover, rgba(255,255,255,0.6));
+    --vines-row-hover: var(--weave-color-surface-hover, rgba(21,26,17,0.04));
+    --vines-button-bg: var(--weave-color-button-bg, #ffffff);
+    --vines-button-bg-hover: var(--weave-color-button-bg-hover, #f4f4f4);
+    --vines-overlay: var(--weave-color-overlay, rgba(113,113,122,0.33));
 
     /* Ink */
-    --vines-ink: #151a11;
-    --vines-ink-muted: #757575;
-    --vines-ink-hint: #324d47;
-    --vines-link: #4c6a39;
+    --vines-ink: var(--weave-color-text, #151a11);
+    --vines-ink-muted: var(--weave-color-text-muted, #757575);
+    --vines-ink-hint: var(--weave-color-text-subtle, #324d47);
+    --vines-link: var(--weave-color-accent, #4c6a39);
+    /* text and icons drawn on an accent, positive, negative or warning fill */
+    --vines-on-accent: var(--weave-color-text-on-accent, #ffffff);
 
     /* Accents */
-    --vines-accent: #4c6a39;
-    --vines-accent-soft: #85b46e;
+    --vines-accent: var(--weave-color-accent, #4c6a39);
+    --vines-accent-soft: var(--vines-themed-accent-soft, #85b46e);
     --vines-accent-alt: #7461eb;
-    --vines-positive: #85b46e;
-    --vines-negative: #c10a0a;
-    --vines-warning: #a8a187;
+    --vines-positive: var(--weave-color-success, #85b46e);
+    --vines-negative: var(--weave-color-danger, #c10a0a);
+    --vines-warning: var(--weave-color-warning, #a8a187);
 
     /* Shape and depth */
     --vines-radius-s: 8px;
     --vines-radius-m: 10px;
     --vines-radius-l: 12px;
     --vines-radius-pill: 999px;
-    --vines-shadow-card: 0 1px 3px rgba(21,26,17,0.06);
-    --vines-shadow-row: 0 1px 2px rgba(21,26,17,0.08);
-    --vines-shadow-pop: 0 2px 8px rgba(0,0,0,0.12);
-    --vines-border: #e8e8e8;
+    --vines-shadow-card: 0 1px 3px var(--weave-color-shadow, rgba(21,26,17,0.06));
+    --vines-shadow-row: 0 1px 2px var(--weave-color-shadow, rgba(21,26,17,0.08));
+    --vines-shadow-pop: 0 2px 8px var(--weave-color-shadow, rgba(0,0,0,0.12));
+    --vines-border: var(--weave-color-border, #e8e8e8);
 
     /* Type */
     --vines-font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -78,6 +158,22 @@ export const vinesTokens: CSSResult = css`
     --vines-text-s: 12px;
     --vines-text-m: 14px;
     --vines-text-l: 16px;
+  }
+`;
+
+
+/**
+ * Document-level rules that apply only while the host offers a theme
+ * (`data-weave-theme` on the root, set by `followHostTheme`).
+ * The `--vines-themed-*` properties inherit into every shadow root.
+ */
+export const hostThemeTokens: CSSResult = css`
+  html:root[data-weave-theme] {
+    --vines-themed-accent-soft: color-mix(in srgb, var(--weave-color-accent) 65%, var(--weave-color-surface));
+  }
+  /* native controls, scrollbars and form fields follow a dark theme */
+  html:root[data-weave-theme][data-weave-color-scheme='dark'] {
+    color-scheme: dark;
   }
 `;
 
@@ -119,15 +215,15 @@ export const frameworkTokenMap: CSSResult = css`
     --sapList_BorderColor: var(--vines-border);
     --sapList_Hover_Background: var(--vines-row-hover);
     --sapList_SelectionBackgroundColor: var(--vines-surface-tint);
-    --sapButton_Background: var(--vines-surface);
+    --sapButton_Background: var(--vines-button-bg);
     --sapButton_BorderColor: var(--vines-border);
     --sapButton_TextColor: var(--vines-ink);
-    --sapButton_Hover_Background: var(--vines-surface-2);
+    --sapButton_Hover_Background: var(--vines-button-bg-hover);
     --sapButton_Lite_TextColor: var(--vines-ink);
     --sapButton_Lite_Hover_Background: var(--vines-row-hover);
     --sapButton_Emphasized_Background: var(--vines-accent);
     --sapButton_Emphasized_BorderColor: var(--vines-accent);
-    --sapButton_Emphasized_TextColor: var(--vines-surface);
+    --sapButton_Emphasized_TextColor: var(--vines-on-accent);
     --sapButton_BorderCornerRadius: var(--vines-radius-s);
     --sapElement_BorderCornerRadius: var(--vines-radius-l);
     --sapField_BorderCornerRadius: var(--vines-radius-m);
@@ -143,13 +239,13 @@ export const frameworkTokenMap: CSSResult = css`
     --sapCriticalColor: var(--vines-warning);
     --sapInformativeColor: var(--vines-accent);
     --sapContent_BadgeBackground: var(--vines-accent-soft);
-    --sapContent_BadgeTextColor: var(--vines-surface);
+    --sapContent_BadgeTextColor: var(--vines-on-accent);
     --sapScrollBar_FaceColor: var(--vines-border);
     --sapScrollBar_TrackColor: transparent;
     /* hover / active / selected states that Horizon paints blue */
     --sapButton_Lite_Hover_TextColor: var(--vines-ink);
-    --sapButton_Emphasized_Hover_Background: color-mix(in srgb, var(--vines-accent) 85%, black);
-    --sapButton_Emphasized_Hover_BorderColor: color-mix(in srgb, var(--vines-accent) 85%, black);
+    --sapButton_Emphasized_Hover_Background: color-mix(in srgb, var(--vines-accent) 85%, var(--vines-ink));
+    --sapButton_Emphasized_Hover_BorderColor: color-mix(in srgb, var(--vines-accent) 85%, var(--vines-ink));
     --sapButton_IconColor: var(--vines-ink);
     --sapButton_Active_BorderColor: var(--vines-accent);
     --sapButton_Active_TextColor: var(--vines-accent);
@@ -181,16 +277,16 @@ export const frameworkTokenMap: CSSResult = css`
     /* ---- Shoelace ---- */
     --sl-font-sans: var(--vines-font);
     --sl-font-mono: var(--vines-font-mono);
-    --sl-color-primary-50: color-mix(in srgb, var(--vines-accent) 8%, white);
-    --sl-color-primary-100: color-mix(in srgb, var(--vines-accent) 16%, white);
-    --sl-color-primary-200: color-mix(in srgb, var(--vines-accent) 32%, white);
-    --sl-color-primary-300: color-mix(in srgb, var(--vines-accent) 48%, white);
-    --sl-color-primary-400: color-mix(in srgb, var(--vines-accent) 72%, white);
+    --sl-color-primary-50: color-mix(in srgb, var(--vines-accent) 8%, var(--vines-surface));
+    --sl-color-primary-100: color-mix(in srgb, var(--vines-accent) 16%, var(--vines-surface));
+    --sl-color-primary-200: color-mix(in srgb, var(--vines-accent) 32%, var(--vines-surface));
+    --sl-color-primary-300: color-mix(in srgb, var(--vines-accent) 48%, var(--vines-surface));
+    --sl-color-primary-400: color-mix(in srgb, var(--vines-accent) 72%, var(--vines-surface));
     --sl-color-primary-500: var(--vines-accent);
-    --sl-color-primary-600: color-mix(in srgb, var(--vines-accent) 88%, black);
-    --sl-color-primary-700: color-mix(in srgb, var(--vines-accent) 76%, black);
-    --sl-color-primary-800: color-mix(in srgb, var(--vines-accent) 64%, black);
-    --sl-color-primary-900: color-mix(in srgb, var(--vines-accent) 52%, black);
+    --sl-color-primary-600: color-mix(in srgb, var(--vines-accent) 88%, var(--vines-ink));
+    --sl-color-primary-700: color-mix(in srgb, var(--vines-accent) 76%, var(--vines-ink));
+    --sl-color-primary-800: color-mix(in srgb, var(--vines-accent) 64%, var(--vines-ink));
+    --sl-color-primary-900: color-mix(in srgb, var(--vines-accent) 52%, var(--vines-ink));
     --sl-color-neutral-0: var(--vines-surface);
     --sl-color-neutral-50: var(--vines-surface-2);
     --sl-color-neutral-100: var(--vines-surface-2);
@@ -215,6 +311,7 @@ export const frameworkTokenMap: CSSResult = css`
     --sl-shadow-small: var(--vines-shadow-row);
     --sl-shadow-medium: var(--vines-shadow-card);
     --sl-shadow-large: var(--vines-shadow-pop);
+    --sl-overlay-background-color: var(--vines-overlay);
 
     /* ---- Vaadin Lumo (the files table) ---- */
     --lumo-font-family: var(--vines-font);
@@ -329,7 +426,7 @@ export function installDocumentTheme(doc: Document = document): void {
   if (doc.head.querySelector(`#${DOCUMENT_STYLE_ID}`)) {
     return;
   }
-  const text = vinesTokens.cssText + "\n" + frameworkTokenMap.cssText + "\n" + themeStyles.cssText;
+  const text = [vinesTokens, hostThemeTokens, frameworkTokenMap, themeStyles].map((sheet) => sheet.cssText).join("\n");
   const style = doc.createElement("style");
   style.id = DOCUMENT_STYLE_ID;
   style.textContent = text;
