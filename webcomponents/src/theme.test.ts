@@ -21,6 +21,7 @@ const SPEC_TOKENS = [
 /** token, the host role it follows, and the Vines color used without a host theme */
 const ROLE_TOKENS: [string, string, string][] = [
   ["--vines-surface", "surface", "#ffffff"],
+  ["--vines-surface-raised", "surface-raised", "#ffffff"],
   ["--vines-surface-2", "surface-sunken", "#f4f4f4"],
   ["--vines-surface-tint", "accent-subtle", "#e0eed5"],
   ["--vines-sidebar-row-hover", "surface-hover", "rgba(255,255,255,0.6)"],
@@ -95,6 +96,17 @@ test("hostThemeTokens applies only under a host theme", () => {
   assert.ok(text.includes("--vines-themed-page-bg: linear-gradient("));
   assert.ok(vinesTokens.cssText.includes("--vines-accent-soft: var(--vines-themed-accent-soft, #85b46e)"));
   assert.match(text, /\[data-weave-color-scheme='dark'\] \{ color-scheme: dark;[^}]*--vines-themed-page-bg: linear-gradient\(/);
+});
+
+test("frameworkTokenMap covers the plain UI5 surfaces and text, so no white box shows in a dark theme", () => {
+  const text = frameworkTokenMap.cssText.replace(/\s+/g, " ");
+  for (const p of ["--sapPageFooter_Background", "--sapPageHeader_Background", "--sapTile_Background",
+                   "--sapGroup_TitleBackground", "--sapList_GroupHeaderBackground", "--sapField_Focus_Background"]) {
+    assert.ok(text.includes(`${p}: var(--vines-surface);`), `missing ${p}`);
+  }
+  for (const p of ["--sapField_TextColor", "--sapList_TextColor", "--sapGroup_TitleTextColor", "--sapContent_IconColor"]) {
+    assert.ok(text.includes(`${p}: var(--vines-ink);`), `missing ${p}`);
+  }
 });
 
 /* The `button-bg` role is the primary button and pairs with `text-on-accent`. The Moss default

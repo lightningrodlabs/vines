@@ -831,6 +831,7 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         }
 
         #inputBar {
+          background: var(--vines-surface-raised);
           width: auto;
           height: auto;
           box-shadow: none;

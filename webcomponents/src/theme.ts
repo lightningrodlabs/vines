@@ -118,6 +118,7 @@ export const vinesTokens: CSSResult = css`
     /* Surfaces */
     --vines-page-bg: var(--vines-themed-page-bg, linear-gradient(180deg, #e0eed5 0%, #f5f5f3 55%));
     --vines-surface: var(--weave-color-surface, #ffffff);
+    --vines-surface-raised: var(--weave-color-surface-raised, #ffffff);
     --vines-surface-2: var(--weave-color-surface-sunken, #f4f4f4);
     --vines-surface-tint: var(--weave-color-accent-subtle, #e0eed5);
     --vines-sidebar-row-selected: var(--vines-themed-row-selected, var(--weave-color-surface-raised, #ffffff));
@@ -284,6 +285,40 @@ export const frameworkTokenMap: CSSResult = css`
     --sapList_SelectionBorderColor: var(--vines-accent);
     --sapList_Active_Background: var(--vines-surface-tint);
     --sapLink_Hover_Color: var(--vines-accent);
+    /* plain surfaces, lines and text, which Horizon writes as literals of its own light or dark set */
+    --sapPageHeader_Background: var(--vines-surface);
+    --sapPageFooter_Background: var(--vines-surface);
+    --sapTile_Background: var(--vines-surface);
+    --sapGroup_TitleBackground: var(--vines-surface);
+    --sapList_FooterBackground: var(--vines-surface);
+    --sapList_GroupHeaderBackground: var(--vines-surface);
+    --sapField_Focus_Background: var(--vines-surface);
+    --sapButton_Lite_Active_Background: var(--vines-surface);
+    --sapField_ReadOnly_Background: var(--vines-surface-2);
+    --sapList_Hover_SelectionBackground: var(--vines-surface-tint);
+    --sapPageFooter_BorderColor: var(--vines-border);
+    --sapGroup_TitleBorderColor: var(--vines-border);
+    --sapList_GroupHeaderBorderColor: var(--vines-border);
+    --sapObjectHeader_BorderColor: var(--vines-border);
+    --sapButton_TokenBorderColor: var(--vines-border);
+    --sapButton_Lite_Hover_BorderColor: var(--vines-border);
+    --sapField_ReadOnly_BorderColor: var(--vines-border);
+    --sapButton_Lite_Active_BorderColor: var(--vines-accent);
+    --sapField_TextColor: var(--vines-ink);
+    --sapList_TextColor: var(--vines-ink);
+    --sapList_Active_TextColor: var(--vines-ink);
+    --sapList_TableGroupHeaderTextColor: var(--vines-ink);
+    --sapGroup_TitleTextColor: var(--vines-ink);
+    --sapTile_TitleTextColor: var(--vines-ink);
+    --sapContent_IconColor: var(--vines-ink);
+    --sapLink_SubtleColor: var(--vines-ink);
+    --sapNeutralTextColor: var(--vines-ink);
+    --sapButton_Handle_TextColor: var(--vines-ink);
+    --sapContent_NonInteractiveIconColor: var(--vines-ink-muted);
+    --sapTile_IconColor: var(--vines-ink-muted);
+    --sapTile_TextColor: var(--vines-ink-muted);
+    --sapContent_Selected_ForegroundColor: var(--vines-accent);
+    --sapContent_TextShadow: none;
     /* fields: no Horizon underline or inset outline */
     --sapField_BackgroundStyle: none;
     --sapField_Hover_BackgroundStyle: none;

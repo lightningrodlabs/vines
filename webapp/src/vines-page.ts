@@ -17,7 +17,9 @@ import QRCode from 'qrcode'
 /** Theme: bundled Inter + the soft paper tokens, applied at document level */
 import "@fontsource-variable/inter";
 import {setDefaultFontLoading} from "@ui5/webcomponents-base/dist/config/Fonts.js";
-import {setTheme} from "@ui5/webcomponents-base/dist/config/Theme.js";
+import {getTheme, setTheme} from "@ui5/webcomponents-base/dist/config/Theme.js";
+import {attachBoot} from "@ui5/webcomponents-base/dist/Boot.js";
+import applyTheme from "@ui5/webcomponents-base/dist/theming/applyTheme.js";
 import {followHostTheme, installDocumentTheme, onVinesThemeChange} from "@vines/elements";
 /** Registers the loaders of the other UI5 themes; each theme is fetched only when set.
  *  Not `Assets.js`, which also registers every UI5 language and CLDR set. */
@@ -303,6 +305,9 @@ installDocumentTheme();
 /** The UI5 parameters that the theme does not map come from Horizon's own light or dark set */
 onVinesThemeChange(({scheme}) => setTheme(scheme == "dark"? "sap_horizon_dark" : "sap_horizon"));
 followHostTheme();
+/** UI5 reads its theme once while it starts. A setTheme() after that read and before the end of
+ *  the start is stored but not applied, so apply the current one when the start is done. */
+attachBoot(() => applyTheme(getTheme()));
 
 // HACK: For some reason hc-sandbox gives the dna name as the cell name instead of the role name...
 const FILES_CELL_NAME = HAPP_BUILD_MODE == HappBuildModeType.Debug? 'dFiles' : 'rFiles';
