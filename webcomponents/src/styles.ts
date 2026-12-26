@@ -140,8 +140,11 @@ export const sharedStyles = [
     }
     .lister-panel-title {
         flex-grow: 1;
-        height: 18px;
-        margin-right: 10px;
+        height: 22px;
+        line-height: 22px;
+        margin-right: 2px;
+        min-width: 0;
+        white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
     }

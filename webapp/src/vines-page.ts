@@ -2570,7 +2570,9 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                  style="width:${this._leftWidth}px; min-width:${this._leftWidth}px; max-width:${this._leftWidth}px;">
                 ${leftSide}
                 <div style="flex-grow: 1"></div>
-                <div id="profile-row">
+                <!-- Not in the unified view: the profile and all of the settings are those of one group.
+                     Hidden, not left out: the page looks up the popovers in it. -->
+                <div id="profile-row" style=${this.multi? "display:none" : nothing}>
                     <div style="display: flex; flex-direction:row; align-items: center; flex-grow:1; min-width: 0; margin-left:2px">
                         ${avatar}
                         <div id="myNickname">${myNickname}</div>
