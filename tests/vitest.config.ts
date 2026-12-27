@@ -1,6 +1,16 @@
 import { defineConfig } from 'vitest/config';
+import { fileURLToPath } from 'node:url';
+
+const src = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
+  resolve: {
+    // The tests run the UI's own source, not a built `dist` of these packages.
+    alias: {
+      '@vines/elements': src('../webcomponents/src/index.ts'),
+      '@vines/app': src('../webapp/src/index.ts'),
+    },
+  },
   test: {
     pool: 'forks',
     // One file at a time (tryorama conductors share ports), each in a fresh process: the
