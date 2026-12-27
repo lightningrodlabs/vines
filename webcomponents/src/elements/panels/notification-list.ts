@@ -9,7 +9,7 @@ import {ThreadsPerspective} from "../../viewModels/threads.perspective";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
 import {truncate} from "../../utils";
 import {composeNotificationTitle, renderAvatar} from "../../render";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {consume} from "@lit/context";
 import {filesContext, weClientContext} from "../../contexts";
 import {FilesDvm} from "@ddd-qc/files";
@@ -23,6 +23,7 @@ import {timeAgo} from "../../features/timezone/utils";
 /**
  * @element
  */
+@localized()
 @customElement("notification-list")
 export class NotificationList extends DnaElement<unknown, ThreadsDvm> {
 

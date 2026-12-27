@@ -14,7 +14,7 @@ import TextArea from "@ui5/webcomponents/dist/TextArea.js";
 import List from "@ui5/webcomponents/dist/List.js";
 import {Profile as ProfileMat} from "@ddd-qc/profiles-dvm/dist/bindings/profiles.types";
 import {renderAvatar} from "../render";
-import {msg, str} from "@lit/localize";
+import {localized, msg, str} from "@lit/localize";
 import {ActionId, AgentId, DnaElement} from "@ddd-qc/lit-happ";
 import {MicEvent, VinesInputEvent} from "../events";
 import {filesContext, weClientContext} from "../contexts";
@@ -40,6 +40,7 @@ import {ADD_ASSET_ICON, EMBED_ASSET_ICON} from "../icons";
 /**
  * @element
  */
+@localized()
 @customElement("vines-input-bar")
 export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 

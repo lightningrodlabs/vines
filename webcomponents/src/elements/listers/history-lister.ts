@@ -5,7 +5,7 @@ import {customElement, property} from "lit/decorators.js";
 import {ActionId, ZomeElement} from "@ddd-qc/lit-happ";
 import {ThreadsZvm} from "../../viewModels/threads.zvm";
 import {ThreadsPerspective} from "../../viewModels/threads.perspective";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {CommentRequest, EditTopicRequest, HideEvent, SpecialSubjectType, threadJumpEvent} from "../../events";
 import {onlineLoadedContext} from "../../contexts";
 import {sharedStyles} from "../../styles";
@@ -15,6 +15,7 @@ import {ICollapsable} from "./topics-lister";
 /**
  *
  */
+@localized()
 @customElement("history-lister")
 export class HistoryLister extends ZomeElement<ThreadsPerspective, ThreadsZvm> implements ICollapsable {
 

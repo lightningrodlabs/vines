@@ -9,7 +9,7 @@ import {FilesDvm, FileType, kind2mime, kind2Type, prettyFileSize} from "@ddd-qc/
 import {type2ui5Icon} from "../../utils";
 import {DeliveryPerspective, NoticeState, ParcelManifest} from "@ddd-qc/delivery";
 import {isParcelReady, lookupParcel, ParcelLookup, retryDmDelivery} from "../../viewModels/dm-files";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {toasty} from "../../toast";
 import {sharedStyles} from "../../styles";
 import {EntryBeadMat} from "../../viewModels/threads.materialize";
@@ -24,6 +24,7 @@ let instanceCount = 0;
 /**
  * @element
  */
+@localized()
 @customElement("chat-file")
 export class ChatFile extends DnaElement<unknown, ThreadsDvm> {
 

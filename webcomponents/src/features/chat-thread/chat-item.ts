@@ -1,6 +1,6 @@
 import {css, html, PropertyValues, TemplateResult} from "lit";
 import {customElement, property, state} from "lit/decorators.js";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {consume} from "@lit/context";
 import {ActionId, AgentId, delay, DnaElement, HAPP_BUILD_MODE, HappBuildModeType, ValidatedBy} from "@ddd-qc/lit-happ";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
@@ -34,6 +34,7 @@ import {resolveTimeZone} from "../timezone/utils";
 /**
  * @element
  */
+@localized()
 @customElement("chat-item")
 export class ChatItem extends DnaElement<unknown, ThreadsDvm> {
 

@@ -1,7 +1,7 @@
 import {css, html, LitElement} from "lit";
 import {/*property,*/ customElement} from "lit/decorators.js";
 import {sharedStyles} from "../../styles";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 
 //import Dialog from "@ui5/webcomponents/dist/Dialog";
 import "@shoelace-style/shoelace/dist/components/dialog/dialog.js";
@@ -12,6 +12,7 @@ import {SlDialog} from "@shoelace-style/shoelace";
 /**
  * @element
  */
+@localized()
 @customElement("view-embed-dialog")
 export class ViewEmbedDialog extends LitElement {
 

@@ -5,12 +5,13 @@ import {ActionId} from "@ddd-qc/lit-happ";
 import {codeStyles} from "../../markdown/code-css";
 import {sharedStyles} from "../../styles";
 import {beadJumpEvent, favoritesEvent} from "../../events";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 
 
 /**
  * @element
  */
+@localized()
 @customElement("favorites-item")
 export class FavoritesItem extends LitElement {
 

@@ -6,7 +6,7 @@ import "@ui5/webcomponents-icons/dist/slim-arrow-right.js";
 import "@ui5/webcomponents-icons/dist/slim-arrow-down.js";
 import {ActionId, AgentId, DnaElement, EntryId} from "@ddd-qc/lit-happ";
 import {ThreadsPerspective} from "../../viewModels/threads.perspective";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {HideEvent, threadJumpEvent} from "../../events";
 import {ThreadsDnaPerspective, ThreadsDvm} from "../../viewModels/threads.dvm";
 import {Profile as ProfileMat} from "@ddd-qc/profiles-dvm/dist/bindings/profiles.types";
@@ -17,6 +17,7 @@ import {sharedStyles} from "../../styles";
 /**
  *
  */
+@localized()
 @customElement("dm-lister")
 export class DmLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 

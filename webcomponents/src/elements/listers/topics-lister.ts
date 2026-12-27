@@ -5,7 +5,7 @@ import "@ui5/webcomponents-icons/dist/slim-arrow-right.js";
 import "@ui5/webcomponents-icons/dist/slim-arrow-down.js";
 import {ActionId, ActionIdMap, AgentId, DnaElement} from "@ddd-qc/lit-happ";
 import {ThreadsPerspective} from "../../viewModels/threads.perspective";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {CommentRequest, EditTopicRequest, HideEvent, SpecialSubjectType, threadJumpEvent} from "../../events";
 import {sharedStyles} from "../../styles";
 import {latestThreadName, MAIN_TOPIC_ID, tooltipOnlyWhenClipped, reorderAnimated} from "../../utils";
@@ -39,6 +39,7 @@ export interface ICollapsable {
 /**
  *
  */
+@localized()
 @customElement("topics-lister")
 export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> implements ICollapsable {
 

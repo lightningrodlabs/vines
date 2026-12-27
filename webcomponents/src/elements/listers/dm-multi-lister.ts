@@ -5,7 +5,7 @@ import "@ui5/webcomponents-icons/dist/slim-arrow-right.js";
 import "@ui5/webcomponents-icons/dist/slim-arrow-down.js";
 import {AgentId, AgentIdMap, EntryId} from "@ddd-qc/lit-happ";
 //import {ThreadsPerspective} from "../../viewModels/threads.perspective";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {multiJumpEvent, HideEvent} from "../../events";
 import {renderProfileAvatar} from "../../render";
 import {sharedStyles} from "../../styles";
@@ -17,6 +17,7 @@ import {GroupsElement} from "../groups-element";
 /**
  *
  */
+@localized()
 @customElement("dm-multi-lister")
 export class DmMultiLister extends GroupsElement {
 

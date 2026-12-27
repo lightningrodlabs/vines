@@ -1,6 +1,6 @@
 import {css, html} from "lit";
 import {customElement, state} from "lit/decorators.js";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import Dialog from "@ui5/webcomponents/dist/Dialog";
 import {sharedStyles} from "../../styles";
 import {ActionId, AgentId, DnaElement} from "@ddd-qc/lit-happ";
@@ -13,6 +13,7 @@ import {SpecialSubjectType} from "../../events";
 /**
  * @element
  */
+@localized()
 @customElement("export-summary-dialog")
 export class ExportSummaryDialog extends DnaElement<unknown, ThreadsDvm> {
 

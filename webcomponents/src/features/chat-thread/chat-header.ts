@@ -11,7 +11,7 @@ import {commentThreadKindName, isDiscussionSubject, latestSubjectName} from "../
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
 import {renderAvatar, renderModerators, renderProfileAvatar} from "../../render";
 import {beadJumpEvent, CommentRequest, ShowRulesEvent, SpecialSubjectType, threadJumpEvent} from "../../events";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {sharedStyles} from "../../styles";
 import {toasty} from "../../toast";
 import {PropertyValues} from "lit/development";
@@ -24,6 +24,7 @@ import {AppletInfo, WAL} from "@theweave/api";
 /**
  * @element
  */
+@localized()
 @customElement("chat-header")
 export class ChatHeader extends DnaElement<unknown, ThreadsDvm> {
 

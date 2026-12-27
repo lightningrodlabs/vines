@@ -13,11 +13,12 @@ import {sharedStyles} from "../../styles";
 
 import "@theweave/elements/dist/elements/wal-embed.js";
 import {AnyBeadMat} from "../../viewModels/threads.materialize";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 
 /**
  * @element
  */
+@localized()
 @customElement("chat-wal")
 export class ChatWal extends ZomeElement<ThreadsPerspective, ThreadsZvm> {
 

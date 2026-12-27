@@ -5,7 +5,7 @@ import {customElement, property, state} from "lit/decorators.js";
 import {ActionId, DnaElement} from "@ddd-qc/lit-happ";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
 import {ThreadsPerspective} from "../../viewModels/threads.perspective";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {onlineLoadedContext} from "../../contexts";
 import {sharedStyles} from "../../styles";
 import {ScrollKeeper} from "./scroll-keeper";
@@ -15,6 +15,7 @@ import {formatTime, resolveTimeZone} from "../timezone/utils";
 /**
  * @element
  */
+@localized()
 @customElement("chat-thread-view")
 export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
 

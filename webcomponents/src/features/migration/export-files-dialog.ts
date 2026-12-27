@@ -2,7 +2,7 @@ import {customElement, property, state} from "lit/decorators.js";
 import {FileTableItem, prettyFileSize} from "@ddd-qc/files";
 import {css, html, LitElement} from "lit";
 import {sharedStyles} from "../../styles";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import Dialog from "@ui5/webcomponents/dist/Dialog";
 import JSZip from "jszip";
 
@@ -34,6 +34,7 @@ export async function downloadFilesAsZip(files: File[], zipName = "download.zip"
 /**
  * @element
  */
+@localized()
 @customElement("export-files-dialog")
 export class ExportFilesDialog extends LitElement {
 

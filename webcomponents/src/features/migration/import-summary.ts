@@ -2,7 +2,7 @@ import { LitElement, html, css } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import {ChannelInfo, ImportData} from "./import-utils";
 import {sharedStyles} from "../../styles";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {ThreadsSnapshot} from "../../viewModels/threads.perspective";
 import {ThreadsZvm} from "../../viewModels/threads.zvm";
 import Input from "@ui5/webcomponents/dist/Input";
@@ -15,6 +15,7 @@ export type ImportConfirmed = {
 
 
 /** */
+@localized()
 @customElement("import-summary")
 export class ImportSummary extends LitElement {
 

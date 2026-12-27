@@ -1,11 +1,12 @@
 import {customElement, state} from "lit/decorators.js";
 import {css, html, LitElement} from "lit";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {sharedStyles} from "../../styles";
 
 /**
  * @element
  */
+@localized()
 @customElement("import-panel")
 export class ImportPanel extends LitElement {
 

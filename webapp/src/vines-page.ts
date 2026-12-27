@@ -281,7 +281,7 @@ import {FileButton} from "@ddd-qc/files/dist/elements/file-button";
 import {FilesDvm, FilesDvmPerspective, FileView, isFileValid, splitFile, SplitObject} from "@ddd-qc/files";
 //import {StoreDialog} from "@ddd-qc/files/dist/elements/store-dialog";
 import {HAPP_BUILD_MODE} from "@ddd-qc/lit-happ/dist/globals";
-import {msg, str} from "@lit/localize";
+import {localized, msg, str} from "@lit/localize";
 import {getLocale, setLocale} from "./localization";
 import {mdiInformationOutline} from "@mdi/js";
 import {AgentPubKeyB64, HoloHashB64, HoloHashType, Timestamp} from "@holochain/client";
@@ -322,6 +322,7 @@ console.log("<vines-page> FILES_CELL_NAME", FILES_CELL_NAME);
 /**
  * @element
  */
+@localized()
 @customElement("vines-page")
 export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 

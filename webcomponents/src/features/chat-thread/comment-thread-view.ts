@@ -1,5 +1,5 @@
 import {css, html, PropertyValues} from "lit";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {customElement, property, state} from "lit/decorators.js";
 import "@ui5/webcomponents-icons/dist/close-command-field.js";
 import {ActionId, DnaElement, DnaId, intoDhtId} from "@ddd-qc/lit-happ";
@@ -44,6 +44,7 @@ import {toasty} from "../../toast";
 /**
  * @element
  */
+@localized()
 @customElement("comment-thread-view")
 export class CommentThreadView extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 

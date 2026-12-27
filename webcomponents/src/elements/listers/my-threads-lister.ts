@@ -1,6 +1,6 @@
 import {css, html} from "lit";
 import {customElement, property, state} from "lit/decorators.js";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {
   ActionId,
   ActionIdMap, AnyId,
@@ -25,6 +25,7 @@ import {ICollapsable} from "./topics-lister";
 /**
  *
  */
+@localized()
 @customElement("my-threads-lister")
 export class MyThreadsLister extends ZomeElement<ThreadsPerspective, ThreadsZvm> implements ICollapsable {
 

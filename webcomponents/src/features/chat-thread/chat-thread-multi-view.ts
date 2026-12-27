@@ -8,7 +8,7 @@ import {groupIconStyle, groupLook, personThreads, renderGroupIcon} from "../../g
 import {distinctNames} from "../../person";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
 //import {ThreadsPerspective} from "../viewModels/threads.perspective";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 //import {ts2day} from "../../render";
 import {weClientContext} from "../../contexts";
 import {Thread} from "../../viewModels/thread";
@@ -21,6 +21,7 @@ import {ScrollKeeper} from "./scroll-keeper";
 /**
  * @element
  */
+@localized()
 @customElement("chat-thread-multi-view")
 export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
   /** */
