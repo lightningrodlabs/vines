@@ -270,37 +270,9 @@
   <source>Show side panel</source>
   <target>Zijpaneel tonen</target>
 </trans-unit>
-<trans-unit id="s374bd2c937d5928a">
-  <source>View comments</source>
-  <target>Opmerkingen bekijken</target>
-</trans-unit>
-<trans-unit id="sf9839d90ddaae710">
-  <source>Create comment thread</source>
-  <target>Opmerkingenreeks aanmaken</target>
-</trans-unit>
 <trans-unit id="s37114ce595691035">
   <source>Channels</source>
   <target>Kanalen</target>
-</trans-unit>
-<trans-unit id="sc26501e3ade7da3c">
-  <source>Tools</source>
-  <target>Hulpmiddelen</target>
-</trans-unit>
-<trans-unit id="s09164307b5acf2f3">
-  <source>My</source>
-  <target>Mijn</target>
-</trans-unit>
-<trans-unit id="s34aef425e5372571">
-  <source>Create New Category</source>
-  <target>Nieuwe categorie aanmaken</target>
-</trans-unit>
-<trans-unit id="sf1f5ac34e94bd146">
-  <source>Expand All</source>
-  <target>Alles uitvouwen</target>
-</trans-unit>
-<trans-unit id="s62006d0c66337241">
-  <source>Collapse All</source>
-  <target>Alles invouwen</target>
 </trans-unit>
 <trans-unit id="s0da17e4cd77bb878">
   <source>Sort by creation time</source>
@@ -309,14 +281,6 @@
 <trans-unit id="sd332c0ffa9a5a912">
   <source>Sort alphabetically</source>
   <target>Alfabetisch sorteren</target>
-</trans-unit>
-<trans-unit id="s716a6024e3fe999c">
-  <source>Show</source>
-  <target>Tonen</target>
-</trans-unit>
-<trans-unit id="se247034dec014703">
-  <source>hidden Categories &amp; Channels</source>
-  <target>verborgen categorieën &amp; kanalen</target>
 </trans-unit>
 <trans-unit id="sfeddbc6c931b7ad7">
   <source>Mark all as read</source>
@@ -330,25 +294,9 @@
   <source>DMs</source>
   <target>DMs</target>
 </trans-unit>
-<trans-unit id="s59bf2810d8b2ec28">
-  <source>DMs Cross View</source>
-  <target>DMs kruisoverzicht</target>
-</trans-unit>
 <trans-unit id="sbdeedc1c60306b35">
   <source>Messages</source>
   <target>Berichten</target>
-</trans-unit>
-<trans-unit id="s884f957390b84459">
-  <source>Message a peer</source>
-  <target>Bericht sturen naar een peer</target>
-</trans-unit>
-<trans-unit id="sbf876639a6e9cbd7">
-  <source>View Files</source>
-  <target>Bestanden bekijken</target>
-</trans-unit>
-<trans-unit id="s95a45a35aa072a65">
-  <source>View Favorites</source>
-  <target>Favorieten bekijken</target>
 </trans-unit>
 <trans-unit id="sf131ec2d0805ebf9">
   <source>Network Health</source>
@@ -494,10 +442,6 @@
   <source>Confirm New Channel</source>
   <target>Nieuw kanaal bevestigen</target>
 </trans-unit>
-<trans-unit id="s3d89dbf13c615157">
-  <source>Rules will not be modifiable once the channel is created</source>
-  <target>Regels zijn niet meer aanpasbaar zodra het kanaal is aangemaakt</target>
-</trans-unit>
 <trans-unit id="sb85774dc5d18ff0f">
   <source>Confirm</source>
   <target>Bevestigen</target>
@@ -510,17 +454,9 @@
   <source>Error: File already shared to group or stored locally</source>
   <target>Fout: Bestand al gedeeld met groep of lokaal opgeslagen</target>
 </trans-unit>
-<trans-unit id="s4bb34a44e1191df5">
-  <source>Exported data to json in Downloads folder</source>
-  <target>Gegevens geëxporteerd als JSON naar Downloads-map</target>
-</trans-unit>
 <trans-unit id="s8933f1bb82275307">
   <source>All marked 'read' and cleared Inbox</source>
   <target>Alles gemarkeerd als 'gelezen' en Postvak IN geleegd</target>
-</trans-unit>
-<trans-unit id="sa2d505555b6701a8">
-  <source>Copied WAL to clipboard</source>
-  <target>WAL gekopieerd naar klembord</target>
 </trans-unit>
 <trans-unit id="saae1c70e168b45b4">
   <source>Admin</source>
@@ -548,27 +484,295 @@
 </trans-unit>
 <trans-unit id="s293aa6a6446fb153">
   <source>Export</source>
+  <target>Exporteren</target>
 </trans-unit>
 <trans-unit id="s614236d7043661fd">
   <source>synchronize</source>
+  <target>synchroniseren</target>
 </trans-unit>
 <trans-unit id="sc8c380a490ecd3ea">
   <source>Importing data...</source>
-</trans-unit>
-<trans-unit id="s9b9e7ae0c8a49dc7">
-  <source>online peers</source>
+  <target>Gegevens worden geïmporteerd...</target>
 </trans-unit>
 <trans-unit id="s3914cb410fca44d4">
   <source>Import</source>
+  <target>Importeren</target>
 </trans-unit>
 <trans-unit id="sf448fe2f05602ff5">
   <source>Stop pinging</source>
+  <target>Stoppen met pingen</target>
 </trans-unit>
 <trans-unit id="s31903fe19abaf698">
   <source>Ping peers</source>
+  <target>Peers pingen</target>
 </trans-unit>
 <trans-unit id="s331e9dc756b627a4">
   <source>Import Data</source>
+  <target>Gegevens importeren</target>
+</trans-unit>
+<trans-unit id="s9be4ecd68f28a34b">
+  <source>Peers online: </source>
+  <target>Peers online: </target>
+</trans-unit>
+<trans-unit id="saee16a417c4c06f9">
+  <source>Only you create categories and channels and move channels between them</source>
+  <target>Alleen jij kunt categorieën en kanalen aanmaken en kanalen verplaatsen</target>
+</trans-unit>
+<trans-unit id="s06db052ab09cbad2">
+  <source>Stewarded</source>
+  <target>Beheerd</target>
+</trans-unit>
+<trans-unit id="s3a54011ee9391e51">
+  <source>Discussion</source>
+  <target>Discussie</target>
+</trans-unit>
+<trans-unit id="sdc12d4d35420eeb7">
+  <source>Comments</source>
+  <target>Reacties</target>
+</trans-unit>
+<trans-unit id="s09bc1da898cb5071">
+  <source>discussion</source>
+  <target>discussie</target>
+</trans-unit>
+<trans-unit id="s2ce5b7abe8cec6d7">
+  <source>comments</source>
+  <target>reacties</target>
+</trans-unit>
+<trans-unit id="s5d935d7d63aefe46">
+  <source>File is too big: <x id="0" equiv-text="${prettyFileSize(file.size)}"/>. Maximum file size: <x id="1" equiv-text="${prettyFileSize(dnaProperties.maxParcelSize)}"/></source>
+  <target>Bestand is te groot: <x id="0" equiv-text="${prettyFileSize(file.size)}"/>. Maximale bestandsgrootte: <x id="1" equiv-text="${prettyFileSize(dnaProperties.maxParcelSize)}"/></target>
+</trans-unit>
+<trans-unit id="sf42d735a3a754942">
+  <source>File is empty.</source>
+  <target>Bestand is leeg.</target>
+</trans-unit>
+<trans-unit id="s53a7569305c71d71">
+  <source>File name is too short: <x id="0" equiv-text="${file.name.length}"/>. Minimum file name length: <x id="1" equiv-text="${dnaProperties.minParcelNameLength}"/></source>
+  <target>Bestandsnaam is te kort: <x id="0" equiv-text="${file.name.length}"/>. Minimale lengte: <x id="1" equiv-text="${dnaProperties.minParcelNameLength}"/></target>
+</trans-unit>
+<trans-unit id="s2bd9e8cacb76bcdf">
+  <source>File name is too long: <x id="0" equiv-text="${file.name.length}"/>. Maximum file name length: <x id="1" equiv-text="${dnaProperties.maxParcelNameLength}"/></source>
+  <target>Bestandsnaam is te lang: <x id="0" equiv-text="${file.name.length}"/>. Maximale lengte: <x id="1" equiv-text="${dnaProperties.maxParcelNameLength}"/></target>
+</trans-unit>
+<trans-unit id="s12a8d7439ca5da39">
+  <source>No data to display.</source>
+  <target>Geen gegevens om te tonen.</target>
+</trans-unit>
+<trans-unit id="sbd88714c242e4a7f">
+  <source>Authors</source>
+  <target>Auteurs</target>
+</trans-unit>
+<trans-unit id="s9ff2ac475c7b07db">
+  <source>Reactions</source>
+  <target>Emoji-reacties</target>
+</trans-unit>
+<trans-unit id="s92a1cb8166046eac">
+  <source>Discord channel</source>
+  <target>Discord-kanaal</target>
+</trans-unit>
+<trans-unit id="s5742a0b0d9d4efe3">
+  <source>DM channel with</source>
+  <target>DM-kanaal met</target>
+</trans-unit>
+<trans-unit id="sf2aeea4e183f759d">
+  <source>Deselect All</source>
+  <target>Alles deselecteren</target>
+</trans-unit>
+<trans-unit id="sbaace8219b5f4612">
+  <source>Select All</source>
+  <target>Alles selecteren</target>
+</trans-unit>
+<trans-unit id="sc64f7f67ac6b0f80">
+  <source>Direct Messages</source>
+  <target>Directe berichten</target>
+</trans-unit>
+<trans-unit id="sc2473aae093ce256">
+  <source>Dry-run</source>
+  <target>Proefrun</target>
+</trans-unit>
+<trans-unit id="s6075c44e6a87dc82">
+  <source>Error parsing Files Manifest. File might not be valid JSON</source>
+  <target>Fout bij het lezen van het bestandsmanifest. Het bestand is mogelijk geen geldige JSON</target>
+</trans-unit>
+<trans-unit id="s4daeec3081f2d4fc">
+  <source>Error parsing file. File might not be valid JSON</source>
+  <target>Fout bij het lezen van het bestand. Het is mogelijk geen geldige JSON</target>
+</trans-unit>
+<trans-unit id="sbe45d4481471054a">
+  <source>Publish DM failed: </source>
+  <target>Direct bericht versturen mislukt: </target>
+</trans-unit>
+<trans-unit id="sfa926520abf6fea6">
+  <source>Publish Message failed: </source>
+  <target>Bericht versturen mislukt: </target>
+</trans-unit>
+<trans-unit id="s9cfc4a149a48bc28">
+  <source>This file was sent privately in a direct message. Sharing it with the group keeps a second copy of it on your chain.</source>
+  <target>Dit bestand is privé verstuurd in een direct bericht. Als je het met de groep deelt, blijft er een tweede kopie op je chain staan.</target>
+</trans-unit>
+<trans-unit id="s0560995480121943">
+  <source>Minimum <x id="0" equiv-text="${minLimit}"/> characters</source>
+  <target>Minimaal <x id="0" equiv-text="${minLimit}"/> tekens</target>
+</trans-unit>
+<trans-unit id="sd77c5f8da91d0729">
+  <source>Maximum <x id="0" equiv-text="${this._dvm.dnaProperties.maxTopicNameLength}"/> characters</source>
+  <target>Maximaal <x id="0" equiv-text="${this._dvm.dnaProperties.maxTopicNameLength}"/> tekens</target>
+</trans-unit>
+<trans-unit id="s91f278bde12f82a8">
+  <source>This file is already shared with the group. Sending it privately keeps a second copy of it on your chain.</source>
+  <target>Dit bestand is al met de groep gedeeld. Als je het privé verstuurt, blijft er een tweede kopie op je chain staan.</target>
+</trans-unit>
+<trans-unit id="s9ac5f38e0cb3c857">
+  <source>Keep a second copy?</source>
+  <target>Een tweede kopie bewaren?</target>
+</trans-unit>
+<trans-unit id="sc8e2213e8f584626">
+  <source>Error: File "<x id="0" equiv-text="${file.name}"/>" already shared to group or stored locally</source>
+  <target>Fout: Bestand "<x id="0" equiv-text="${file.name}"/>" is al gedeeld met de groep of lokaal opgeslagen</target>
+</trans-unit>
+<trans-unit id="sda93db7bc78be685">
+  <source>Failed to start the conversation</source>
+  <target>Gesprek starten mislukt</target>
+</trans-unit>
+<trans-unit id="s8f60267deb54bfbe">
+  <source>Delete Channel "<x id="0" equiv-text="${primaryTitle}"/>" ?</source>
+  <target>Kanaal "<x id="0" equiv-text="${primaryTitle}"/>" verwijderen?</target>
+</trans-unit>
+<trans-unit id="s56b4af05859a7b99">
+  <source>Channel deleted</source>
+  <target>Kanaal verwijderd</target>
+</trans-unit>
+<trans-unit id="s938cd9336bfbea36">
+  <source>Pick a person or a channel on the left</source>
+  <target>Kies links een persoon of kanaal</target>
+</trans-unit>
+<trans-unit id="s84d79a52f0708913">
+  <source>Pick a channel on the left, or create one with +</source>
+  <target>Kies links een kanaal of maak er een aan met +</target>
+</trans-unit>
+<trans-unit id="s8dedb012f51fc6cd">
+  <source>New in channel discussion</source>
+  <target>Nieuw in kanaaldiscussie</target>
+</trans-unit>
+<trans-unit id="s9a3eebb3abf8ff5c">
+  <source>Channel discussion</source>
+  <target>Kanaaldiscussie</target>
+</trans-unit>
+<trans-unit id="sc404476bc0bccce1">
+  <source>Delete Channel (cannot be undone)</source>
+  <target>Kanaal verwijderen (kan niet ongedaan worden gemaakt)</target>
+</trans-unit>
+<trans-unit id="s803ce7e1a2294d50">
+  <source>Files</source>
+  <target>Bestanden</target>
+</trans-unit>
+<trans-unit id="s80d87125b7f6db76">
+  <source>View options</source>
+  <target>Weergaveopties</target>
+</trans-unit>
+<trans-unit id="scb235edc0adcf247">
+  <source>New Category</source>
+  <target>Nieuwe categorie</target>
+</trans-unit>
+<trans-unit id="s5143d700afb0b4f8">
+  <source>My activity</source>
+  <target>Mijn activiteit</target>
+</trans-unit>
+<trans-unit id="sb63f9f26ea7137f3">
+  <source>Threads by tool</source>
+  <target>Threads per tool</target>
+</trans-unit>
+<trans-unit id="s0498cc358421b4a6">
+  <source>Expand all</source>
+  <target>Alles uitklappen</target>
+</trans-unit>
+<trans-unit id="s78098d0d03ec7ea1">
+  <source>Collapse all</source>
+  <target>Alles inklappen</target>
+</trans-unit>
+<trans-unit id="scd96e629b4a42e42">
+  <source>Custom order</source>
+  <target>Aangepaste volgorde</target>
+</trans-unit>
+<trans-unit id="sd33e450823b7660c">
+  <source>Show hidden items</source>
+  <target>Verborgen items tonen</target>
+</trans-unit>
+<trans-unit id="s31ca2a52467bfad2">
+  <source>Unified view</source>
+  <target>Totaaloverzicht</target>
+</trans-unit>
+<trans-unit id="s9a75a5ee9607a6a7">
+  <source>Online peers</source>
+  <target>Peers online</target>
+</trans-unit>
+<trans-unit id="sb05621744e68eb19">
+  <source>Network health</source>
+  <target>Netwerkstatus</target>
+</trans-unit>
+<trans-unit id="s70b7f4e7924c4fd7">
+  <source>Android App</source>
+  <target>Android-app</target>
+</trans-unit>
+<trans-unit id="s93d85c9969bc1e8e">
+  <source>Get started</source>
+  <target>Aan de slag</target>
+</trans-unit>
+<trans-unit id="sf6c4f32fd4106777">
+  <source>Exported File Manifests into Downloads folder</source>
+  <target>Bestandsmanifesten geëxporteerd naar de map Downloads</target>
+</trans-unit>
+<trans-unit id="s3b39aa9a3dc08a80">
+  <source>Exported Files into Downloads folder</source>
+  <target>Bestanden geëxporteerd naar de map Downloads</target>
+</trans-unit>
+<trans-unit id="s1dc36b4064b4eab4">
+  <source>Exported data in Downloads folder</source>
+  <target>Gegevens geëxporteerd naar de map Downloads</target>
+</trans-unit>
+<trans-unit id="s21b06c38fc4164db">
+  <source>Advanced</source>
+  <target>Geavanceerd</target>
+</trans-unit>
+<trans-unit id="s9391532eb01fe2cd">
+  <source>Rules cannot be changed once the channel has been created</source>
+  <target>Regels kunnen niet meer worden gewijzigd nadat het kanaal is aangemaakt</target>
+</trans-unit>
+<trans-unit id="s94acdb7927bbab9c">
+  <source>Copied Asset to clipboard</source>
+  <target>Asset naar klembord gekopieerd</target>
+</trans-unit>
+<trans-unit id="s867f195951711683">
+  <source>File is too large. Max size is 500MB.</source>
+  <target>Bestand is te groot. Maximaal 500 MB.</target>
+</trans-unit>
+<trans-unit id="sa6e59653860ab7eb">
+  <source>Invalid Zip File</source>
+  <target>Ongeldig zipbestand</target>
+</trans-unit>
+<trans-unit id="sf4185fcbb57540b1">
+  <source>Files found in the zip: <x id="0" equiv-text="${files.length}"/></source>
+  <target>Bestanden gevonden in de zip: <x id="0" equiv-text="${files.length}"/></target>
+</trans-unit>
+<trans-unit id="s8a7dceabc5ad1cfe">
+  <source>Finished importing and uploading all files</source>
+  <target>Alle bestanden zijn geïmporteerd en geüpload</target>
+</trans-unit>
+<trans-unit id="sd54fce8458776b2e">
+  <source>Search for</source>
+  <target>Zoeken naar</target>
+</trans-unit>
+<trans-unit id="sa5013e9ad5caeda4">
+  <source>channel</source>
+  <target>kanaal</target>
+</trans-unit>
+<trans-unit id="s5bd49c0b7a0b61e0">
+  <source>person</source>
+  <target>persoon</target>
+</trans-unit>
+<trans-unit id="s855b516730a34339">
+  <source>date</source>
+  <target>datum</target>
 </trans-unit>
 </body>
 </file>

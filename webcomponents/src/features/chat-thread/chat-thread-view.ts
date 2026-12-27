@@ -5,7 +5,7 @@ import {customElement, property, state} from "lit/decorators.js";
 import {ActionId, DnaElement} from "@ddd-qc/lit-happ";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
 import {ThreadsPerspective} from "../../viewModels/threads.perspective";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {onlineLoadedContext} from "../../contexts";
 import {sharedStyles} from "../../styles";
 import {ScrollKeeper} from "./scroll-keeper";
@@ -15,6 +15,7 @@ import {formatTime, resolveTimeZone} from "../timezone/utils";
 /**
  * @element
  */
+@localized()
 @customElement("chat-thread-view")
 export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
 
@@ -195,6 +196,11 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
          *  they arrive, which is how the DM view has always ordered this. */
         this._loading = false;
         await dvm.threadsZvm.commitThreadProbeLog(threadAh);
+      })
+      .catch((e) => {
+        /** Refused as a repeat when the user opens some channels quickly */
+        this._loading = false;
+        console.warn("<chat-thread-view>.loadlatestMessages() failed", e);
       });
     this._loading = true;
   }
@@ -249,6 +255,7 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
     /** Should grab all probed messages and request probes if the end has been reached */
 
     const all = thread.getAll();
+    const isDm = !!this._dvm.threadsZvm.isThreadDm(this.threadHash);
     //console.log("<chat-thread-view>.render() all", all.length);
     //all.sort((blm) => blm.creationTime)
 
@@ -285,7 +292,7 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
                     hr = html`
                         <div style="display: flex; flex-direction: row; align-items: center; margin-right: 5px;">
                             <div style="border-top: 2px dotted var(--vines-accent-soft); flex-grow: 1; height: 0px"></div>
-                            <div style="width: fit-content; background: var(--vines-accent-soft); color: var(--vines-surface); font-size:small; border-radius: var(--vines-radius-pill); padding: 2px 10px 2px 10px; margin-left: 3px; font-weight:bold;">
+                            <div style="width: fit-content; background: var(--vines-accent-soft); color: var(--vines-on-accent); font-size:small; border-radius: var(--vines-radius-pill); padding: 2px 10px 2px 10px; margin-left: 3px; font-weight:bold;">
                                 ${newStr}
                             </div>
                         </div>
@@ -306,7 +313,7 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
                                     ${day}
                                 </div>
                                 <hr class="timeHr" style="border-bottom: 2px dotted var(--vines-accent-soft);"/>
-                                <div style="width: fit-content; background: var(--vines-accent-soft); color: var(--vines-surface); font-size:small; border-radius: var(--vines-radius-pill); padding: 2px 10px 2px 10px; margin-left: 3px; font-weight:bold;">
+                                <div style="width: fit-content; background: var(--vines-accent-soft); color: var(--vines-on-accent); font-size:small; border-radius: var(--vines-radius-pill); padding: 2px 10px 2px 10px; margin-left: 3px; font-weight:bold;">
                                     ${newStr}
                                 </div>
                             </div>
@@ -326,7 +333,7 @@ export class ChatThreadView extends DnaElement<unknown, ThreadsDvm> {
                 }
 
                 const chatItem = html`
-                    <chat-item id=${blm.beadAh.b64} .hash=${blm.beadAh} .prevBeadAh=${prevBeadAh} .canEdit=${false}
+                    <chat-item id=${blm.beadAh.b64} .hash=${blm.beadAh} .prevBeadAh=${prevBeadAh} .canEdit=${false} .ownRight=${isDm}
                                tabindex="-1"
                                style="${this.beadAh && blm.beadAh.equals(this.beadAh)? "background: var(--vines-surface-tint)" : ""}">
                     </chat-item>`;

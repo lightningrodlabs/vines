@@ -6,7 +6,7 @@ import "@ui5/webcomponents-icons/dist/slim-arrow-right.js";
 import "@ui5/webcomponents-icons/dist/slim-arrow-down.js";
 import {ActionId, AgentId, DnaElement, EntryId} from "@ddd-qc/lit-happ";
 import {ThreadsPerspective} from "../../viewModels/threads.perspective";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {HideEvent, threadJumpEvent} from "../../events";
 import {ThreadsDnaPerspective, ThreadsDvm} from "../../viewModels/threads.dvm";
 import {Profile as ProfileMat} from "@ddd-qc/profiles-dvm/dist/bindings/profiles.types";
@@ -17,6 +17,7 @@ import {sharedStyles} from "../../styles";
 /**
  *
  */
+@localized()
 @customElement("dm-lister")
 export class DmLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
@@ -142,7 +143,7 @@ export class DmLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
       let badge = html`<div style="min-width: 26px"></div>`;
       let notifCount = this._dvm.threadsZvm.perspective.getAllNotificationsForPp(ppAh).length;
       if (threadIsNew) {
-        badge = html`<ui5-tag hide-state-icon class="notifBadge">New</ui5-tag>`;
+        badge = html`<ui5-tag hide-state-icon class="notifBadge">${msg("New")}</ui5-tag>`;
       } else {
         if (notifCount > 0) {
           badge = html`<ui5-tag hide-state-icon class="notifBadge">${notifCount}</ui5-tag>`;

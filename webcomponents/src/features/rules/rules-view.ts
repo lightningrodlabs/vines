@@ -1,7 +1,7 @@
 import {html, css} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {sharedStyles} from "../../styles";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {ZomeElement} from "@ddd-qc/lit-happ";
 import {formatFileSize} from "../../utils";
 import {ProfilesAltPerspective, ProfilesAltZvm} from "@ddd-qc/profiles-dvm";
@@ -12,6 +12,7 @@ import {handledMimeTypes} from "./rules-edit";
 import {formatDuration} from "../timezone/utils";
 
 
+@localized()
 @customElement('rules-view')
 export class RulesView extends ZomeElement<ProfilesAltPerspective, ProfilesAltZvm> {
 

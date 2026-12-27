@@ -1,6 +1,6 @@
 import {css, html} from "lit";
 import {customElement, property, /*state*/} from "lit/decorators.js";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 
 import {DnaElement} from "@ddd-qc/lit-happ";
 import {WeServicesEx} from "@ddd-qc/we-utils";
@@ -26,6 +26,7 @@ import {toasty} from "../../toast";
 /**
  * @element
  */
+@localized()
 @customElement("favorites-view")
 export class FavoritesView extends DnaElement<unknown, ThreadsDvm> {
 

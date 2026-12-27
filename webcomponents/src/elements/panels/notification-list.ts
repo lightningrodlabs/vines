@@ -9,7 +9,7 @@ import {ThreadsPerspective} from "../../viewModels/threads.perspective";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
 import {truncate} from "../../utils";
 import {composeNotificationTitle, renderAvatar} from "../../render";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {consume} from "@lit/context";
 import {filesContext, weClientContext} from "../../contexts";
 import {FilesDvm} from "@ddd-qc/files";
@@ -17,12 +17,13 @@ import {notification2JumpEvent} from "../../events";
 import {WeServicesEx} from "@ddd-qc/we-utils";
 import {composeFeedNotificationTitle} from "../../utils_feed";
 import {NotifiableEvent} from "../../viewModels/threads.materialize";
-import {timeSince} from "../../features/timezone/utils";
+import {timeAgo} from "../../features/timezone/utils";
 
 
 /**
  * @element
  */
+@localized()
 @customElement("notification-list")
 export class NotificationList extends DnaElement<unknown, ThreadsDvm> {
 
@@ -82,7 +83,7 @@ export class NotificationList extends DnaElement<unknown, ThreadsDvm> {
         /** Timestamp */
         const date = new Date(notif.timestamp / 1000); // Holochain timestamp is in micro-seconds, Date wants milliseconds
         //const date_str = date.toLocaleString('en-US', {hour12: false});
-        const date_str = timeSince(date) + " " + msg("ago");
+        const date_str = timeAgo(date);
         const title = truncate(notifTitle, 120, true);
         /** */
         return html`
@@ -95,7 +96,7 @@ export class NotificationList extends DnaElement<unknown, ThreadsDvm> {
               <span slot="footnotes">${agentName}</span>
               <span slot="footnotes">${date_str}</span>
               <ui5-menu slot="menu" @item-click=${(_e: any) => this.dispatchEvent(notification2JumpEvent(notif))}>
-                <ui5-menu-item text="Jump"></ui5-menu-item>
+                <ui5-menu-item text=${msg("Go to message")}></ui5-menu-item>
               </ui5-menu>
               ${notifBody}
           </ui5-li-notification>

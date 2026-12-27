@@ -8,13 +8,14 @@ import {sharedStyles} from "../../styles";
 import {md} from "../../markdown/md";
 import {codeStyles} from "../../markdown/code-css";
 import {TextBeadMat} from "../../viewModels/threads.materialize";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {threadJumpEvent} from "../../events";
 
 
 /**
  * @element
  */
+@localized()
 @customElement("chat-text")
 export class ChatText extends ZomeElement<ThreadsPerspective, ThreadsZvm> {
 

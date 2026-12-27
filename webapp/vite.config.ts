@@ -27,7 +27,6 @@ export default defineConfig({
     viteStaticCopy({
           targets: [
               { src: "./icon.png", dest: "./" },
-              { src: "./add-to-pocket.svg", dest: "./" },
               { src: "./vines-mark.png", dest: "./" },
               { src: '../node_modules/@shoelace-style/shoelace/dist/assets', dest: "shoelace-assets" },
               /** Read by the emoji picker: EMOJI_DATA_SOURCE in webcomponents/src/emoji-reactions.ts */

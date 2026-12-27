@@ -3,12 +3,13 @@ import {property, customElement} from "lit/decorators.js";
 import {sharedStyles} from "../../styles";
 
 import Dialog from "@ui5/webcomponents/dist/Dialog";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 
 
 /**
  * @element
  */
+@localized()
 @customElement("confirm-dialog")
 export class ConfirmDialog extends LitElement {
 

@@ -1,7 +1,7 @@
 import {html, css} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {consume} from "@lit/context";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {AgentId, ZomeElement} from "@ddd-qc/lit-happ";
 import {ProfilesAltPerspective, ProfilesAltZvm} from "@ddd-qc/profiles-dvm";
 import {FilesDvm} from "@ddd-qc/files";
@@ -36,6 +36,7 @@ export const handledMimeTypes: Object = {
 
 
 /** */
+@localized()
 @customElement('rules-edit')
 export class RulesEdit extends ZomeElement<ProfilesAltPerspective, ProfilesAltZvm> {
 
@@ -486,7 +487,7 @@ export class RulesEdit extends ZomeElement<ProfilesAltPerspective, ProfilesAltZv
                     </div>
 
                     <div class="field-row">
-                        <ui5-label style="font-size: large">File Messages</ui5-label>
+                        <ui5-label style="font-size: large">${msg("File Messages")}</ui5-label>
                         <ui5-switch ?checked=${this.limitations.canFile}
                                     @change=${this.handleAutoCanFileChange}></ui5-switch>
                             <!--<ui5-checkbox ?checked=${!!this.limitations.canFile}

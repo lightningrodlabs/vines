@@ -268,7 +268,7 @@ export class QRScanner extends LitElement {
 
             .start-btn {
                 background-color: var(--vines-accent);
-                color: var(--vines-surface);
+                color: var(--vines-on-accent);
             }
 
             .start-btn:hover {
@@ -282,7 +282,7 @@ export class QRScanner extends LitElement {
 
             .stop-btn {
                 background-color: var(--vines-negative);
-                color: var(--vines-surface);
+                color: var(--vines-on-accent);
             }
 
             .stop-btn:hover {

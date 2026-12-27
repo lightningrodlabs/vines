@@ -3,7 +3,7 @@ import {state, customElement} from "lit/decorators.js";
 import {sharedStyles} from "../../styles";
 
 import Input from "@ui5/webcomponents/dist/Input";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {consume} from "@lit/context";
 import {weClientContext} from "../../contexts";
 import {intoHrl, WeServicesEx} from "@ddd-qc/we-utils";
@@ -19,6 +19,7 @@ import {RulesEdit} from "../../features/rules/rules-edit";
 /**
  * @element
  */
+@localized()
 @customElement("creatable-thread-panel")
 export class CreateThreadPanel extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 

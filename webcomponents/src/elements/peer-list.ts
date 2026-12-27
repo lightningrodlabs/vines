@@ -1,6 +1,6 @@
 import {html, css, TemplateResult} from "lit";
-import {customElement, property} from "lit/decorators.js";
-import {localized, msg} from '@lit/localize';
+import {customElement, property, state} from "lit/decorators.js";
+import {localized, msg, str} from '@lit/localize';
 
 import {AgentId, NetworkInfoResponse, ZomeElement} from "@ddd-qc/lit-happ";
 
@@ -53,6 +53,26 @@ export class PeerList extends ZomeElement<ProfilesAltPerspective, ProfilesAltZvm
   @property() statsSource?: NetworkStatsSource;
 
   @property({type: Boolean}) self: boolean = false;
+
+  /** The list is for choosing a person: a click anywhere on a row chooses, so rows have no Hide button */
+  @property({type: Boolean}) pick: boolean = false;
+
+  @state() private _showHidden: boolean = false;
+
+  /** Hiding a person applies to one group */
+  private hideKey(agentId: AgentId): string {
+    return `hide-${this.cell.address.dnaId.b64}-${agentId.b64}`;
+  }
+
+  private setHidden(e: Event, agentId: AgentId, hidden: boolean) {
+    e.preventDefault(); e.stopPropagation();
+    if (hidden) {
+      localStorage.setItem(this.hideKey(agentId), "true");
+    } else {
+      localStorage.removeItem(this.hideKey(agentId));
+    }
+    this.requestUpdate();
+  }
 
 
     /** After first render only */
@@ -186,50 +206,36 @@ export class PeerList extends ZomeElement<ProfilesAltPerspective, ProfilesAltZvm
     /** render each peer */
     const onlinePeerElems: TemplateResult<1>[] = [];
     const offlinePeerElems: TemplateResult<1>[] = [];
+    let hiddenCount = 0;
 
     peers.map(([agentId, status, profile, _ts]) => {
-        let statusContent = [html``];
         /** Check if profile is hidden */
-        const item = localStorage.getItem("hide-" + agentId.b64);
-        const isHidden = item !== null ? JSON.parse(item) : false;
+        const isHidden = localStorage.getItem(this.hideKey(agentId)) !== null;
         if (isHidden) {
-          return;
+          hiddenCount += 1;
+          if (!this._showHidden) {
+            return;
+          }
         }
-        /** */
-        /** Shown whenever there are stats, not only while vines' own loop runs. */
-        if (status) {
-            const date = new Date(status.connectedSince * 1000); // Timestamp is in seconds, Date wants milliseconds
-            statusContent.push(html`<div style="align-content:center;">(${msg('since')} ${timeSince(date)})</div>`);
-            // if (!status.hasMeta || status.errors > 0) {
-            //     // statusContent.push(html`<ui5-icon name="warning" show-tool-tip accessible-name=${status.errors}></ui5-icon>`);
-            //     statusContent.push(html`<div>${status.errors}</div>`);
-            // }
-            if (status.isDirect) {
-                statusContent.push(html`<div style="max-height:15px; align-content:center; background-color: var(--vines-positive); border-radius: var(--vines-radius-pill); color: var(--vines-surface); padding:5px; font-size:small">${msg('Connected')}</div>`);
-            }
-        }
+        /** How long the connection is open: a detail, so only on hover */
+        const connectedFor = status? msg(str`Connected for ${timeSince(new Date(status.connectedSince * 1000))}`) : ""; // in seconds
         const elem = html`
-          <li class="folk" 
-              style="display:flex; align-items:center; flex-direction:row"
-              @click=${(_e: any) => this.dispatchEvent(new CustomEvent<AgentId>('avatar-clicked', {
-                  detail: agentId,
-                  bubbles: true,
-                  composed: true
-            }))}>
-            ${renderProfileAvatar(this, null, profile, "S")}
-            <div style="width:100%; display:flex; flex-direction:row; gap:5px;">
-              <div style="align-content:center; margin-left:10px; margin-right:7px; font-size:16px; font-weight:bold; -webkit-text-stroke: 0.1px var(--vines-ink);">${profile.nickname}</div>
-              <div style="flex-grow: 1"></div>
-              <ui5-button icon="hide" tooltip=${msg("Hide")} design="Transparent"
-                          style="border:none;"
-                          @click="${(e: any) => {
-                                console.log("Hiding agent", agentId.b64);
-                                e.preventDefault(); e.stopPropagation();
-                                localStorage.setItem("hide-" + agentId.b64, JSON.stringify(true));
-                                this.requestUpdate();
-                          }}"></ui5-button>
-              ${statusContent}
+          <li class="folk">
+            <div class="person" title=${connectedFor}
+                 @click=${(_e: any) => this.dispatchEvent(new CustomEvent<AgentId>('avatar-clicked', {
+                     detail: agentId,
+                     bubbles: true,
+                     composed: true
+                 }))}>
+              ${renderProfileAvatar(this, null, profile, "S")}
+              <div class="name">${profile.nickname}</div>
             </div>
+            ${isHidden? html`
+              <ui5-button icon="show" tooltip=${msg("Show")}
+                          @click=${(e: Event) => this.setHidden(e, agentId, false)}></ui5-button>
+            ` : this.pick? html`` : html`
+              <ui5-button icon="hide" tooltip=${msg("Hide")}
+                          @click=${(e: Event) => this.setHidden(e, agentId, true)}></ui5-button>`}
           </li>
         `;
         if (status) {
@@ -239,29 +245,28 @@ export class PeerList extends ZomeElement<ProfilesAltPerspective, ProfilesAltZvm
         }
       })
 
-      /** render all */
-      if (!this.networkCaller.isLooping()) {
-          return html`
-              <div class="folks">
-                  ${onlinePeerElems}
-                  ${offlinePeerElems}
-                  ${peerCount <= profilesCount
-                          ? html``
-                          : html`<div style="text-align:center">${peerCount - profilesCount} ${msg('unregistered peer(s)')}</div>` }
-              </div>              
-          `;
-      }
+      const hiddenToggle = hiddenCount == 0? html`` : html`
+          <ui5-button id="hidden-toggle" design="Transparent"
+                      @click=${(e: Event) => {e.stopPropagation(); this._showHidden = !this._showHidden;}}>
+              ${this._showHidden? msg("Hide hidden people") : msg("Show hidden people")} (${hiddenCount})
+          </ui5-button>`;
+
+      /** render all. Without stats or pings, who is online is not known, so there are no headings. */
+      const isStatusKnown = this.networkCaller.isLooping() || !!latestStats;
+      const heading = (title: string, elems: unknown[]) => isStatusKnown && elems.length > 0
+        ? html`<div class="category-title">${title}</div>` : html``;
       return html`
         <div class="folks">
-          <div class="category-title">${msg('Online')}</div>
+          ${heading(msg('Online'), onlinePeerElems)}
           ${onlinePeerElems}
-          <div class="category-title" style="margin-top:20px;">${msg('Offline')}</div>
+          ${heading(msg('Offline'), offlinePeerElems)}
           ${offlinePeerElems}
+          ${hiddenToggle}
           ${peerCount <= profilesCount
                   ? html``
                   : html`<div style="text-align:center">${peerCount - profilesCount} ${msg('unregistered peer(s)')}</div>`  }
-      </div>
-    `
+        </div>
+    `;
   }
 
 
@@ -280,15 +285,33 @@ export class PeerList extends ZomeElement<ProfilesAltPerspective, ProfilesAltZvm
         }
           
         .folk {
+          display: flex;
+          align-items: center;
+          gap: 8px;
           list-style: none;
           margin: 2px;
-          /*text-align: center;*/
-          font-size: 70%;
+        }
+
+        .person {
+          display: flex;
+          align-items: center;
+          flex-grow: 1;
+          min-width: 0;
+          border-radius: var(--vines-radius-m);
           cursor: pointer;
         }
 
-        .folk:hover {
+        .person:hover {
           background: var(--vines-row-hover);
+        }
+
+        .name {
+          margin: 0 10px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-size: 16px;
+          font-weight: bold;
         }
 
         .folk > img {
@@ -309,14 +332,6 @@ export class PeerList extends ZomeElement<ProfilesAltPerspective, ProfilesAltZvm
         sl-tooltip {
           display: inline;
         }
-
-          li div ui5-button {
-              visibility: hidden;
-          }
-
-          li:hover div ui5-button {
-              visibility: visible;
-          }          
       `
     ];
   }

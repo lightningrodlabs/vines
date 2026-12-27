@@ -1,7 +1,7 @@
 import {css, html, LitElement, PropertyValues, render, TemplateResult} from "lit";
 import {customElement, property, state} from "lit/decorators.js";
 import {consume} from "@lit/context";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 
 import {ActionId, AnyId, EntryId, EntryIdMap, intoDhtId, intoLinkableId, ZomeElement} from "@ddd-qc/lit-happ";
 import {intoHrl, WeServicesEx} from "@ddd-qc/we-utils";
@@ -25,6 +25,7 @@ import Panel from "@ui5/webcomponents/dist/Panel";
 /**
  *
  */
+@localized()
 @customElement("tool-lister")
 export class ToolLister extends ZomeElement<ThreadsPerspective, ThreadsZvm> implements ICollapsable {
 

@@ -14,7 +14,7 @@ import TextArea from "@ui5/webcomponents/dist/TextArea.js";
 import List from "@ui5/webcomponents/dist/List.js";
 import {Profile as ProfileMat} from "@ddd-qc/profiles-dvm/dist/bindings/profiles.types";
 import {renderAvatar} from "../render";
-import {msg, str} from "@lit/localize";
+import {localized, msg, str} from "@lit/localize";
 import {ActionId, AgentId, DnaElement} from "@ddd-qc/lit-happ";
 import {MicEvent, VinesInputEvent} from "../events";
 import {filesContext, weClientContext} from "../contexts";
@@ -34,11 +34,13 @@ import {ThreadsDnaPerspective, ThreadsDvm} from "../viewModels/threads.dvm";
 import {FilesDvm, prettyFileSize} from "@ddd-qc/files";
 import {AudioPanel} from "../features/chat-thread/audio-panel";
 import {isTypingElsewhere} from "./focus";
+import {ADD_ASSET_ICON, EMBED_ASSET_ICON} from "../icons";
 
 
 /**
  * @element
  */
+@localized()
 @customElement("vines-input-bar")
 export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
@@ -180,6 +182,11 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
       const elem = this.shadowRoot!.getElementById('inputBar') as HTMLElement;
       elem.style.background = this.background;
       elem.style.borderRadius = "20px";
+    }
+    /** willUpdate() does this for a later thread. At the first one there is no input element yet. */
+    const draft = this.threadHash && this.perspective.threadInputs.get(this.threadHash);
+    if (draft && this.inputElem && !this.inputElem.value) {
+      this.inputElem.value = draft;
     }
   }
 
@@ -632,9 +639,15 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     let inputPlaceholder = msg('<Text message forbidden>');
     if (this._limitations.canText) {
       const maxTextLength = this._limitations.canText!.maxTextLength;
-      inputPlaceholder = maxTextLength > 0 && maxTextLength != DEFAULT_MAX_TEXT_LENGTH
-        ? `${msg("Message")} ${this.topic}, @ ${msg("to mention")} (${msg('limit:')} ${maxTextLength} ${msg('characters')})`
-        : `${msg("Message")} ${this.topic}, @ ${msg("to mention")}`;
+      /** Mentions are of no use in a DM: there is only one other person */
+      const isDm = !!this.agentHash || (!!this.threadHash && !!this._dvm.threadsZvm.isThreadDm(this.threadHash));
+      inputPlaceholder = `${msg("Message")} ${this.topic}`;
+      if (!isDm) {
+        inputPlaceholder += `, @ ${msg("to mention")}`;
+      }
+      if (maxTextLength > 0 && maxTextLength != DEFAULT_MAX_TEXT_LENGTH) {
+        inputPlaceholder += ` (${msg('limit:')} ${maxTextLength} ${msg('characters')})`;
+      }
     }
 
     const canSend = (this.inputElem && this.inputElem.value.length > 0) || this._file || this._wal;
@@ -698,9 +711,10 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
             ${this.weServices? html`
                 <ui5-menu-separator></ui5-menu-separator>
                 <ui5-menu-item id="linkWalItem" ?disabled=${!this._limitations.canText} text=${msg("Insert an Asset Link")}
-                               icon="chain-link"></ui5-menu-item>
+                               icon=${ADD_ASSET_ICON}></ui5-menu-item>
                 <ui5-menu-separator></ui5-menu-separator>
-                <ui5-menu-item id="embedWalItem" ?disabled=${!this._limitations.canWal} text=${msg("Embed an Asset")}></ui5-menu-item>
+                <ui5-menu-item id="embedWalItem" ?disabled=${!this._limitations.canWal} text=${msg("Embed an Asset")}
+                               icon=${EMBED_ASSET_ICON}></ui5-menu-item>
             ` : html``}
         </ui5-menu>
         <!-- CreateThreadDialog -->
@@ -831,6 +845,7 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         }
 
         #inputBar {
+          background: var(--vines-surface-raised);
           width: auto;
           height: auto;
           box-shadow: none;
@@ -868,6 +883,13 @@ export class InputBar extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
         ui5-textarea::part(textarea) {
           text-wrap: auto;
+        }
+
+        /* a long name or language must not wrap the hint: the box is one line high and would scroll */
+        ui5-textarea::part(textarea)::placeholder {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
       `,
 

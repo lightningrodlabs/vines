@@ -1,6 +1,6 @@
 import {css, html} from "lit";
 import {customElement, property, state} from "lit/decorators.js";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {
   ActionId,
   ActionIdMap, AnyId,
@@ -25,6 +25,7 @@ import {ICollapsable} from "./topics-lister";
 /**
  *
  */
+@localized()
 @customElement("my-threads-lister")
 export class MyThreadsLister extends ZomeElement<ThreadsPerspective, ThreadsZvm> implements ICollapsable {
 
@@ -206,7 +207,7 @@ export class MyThreadsLister extends ZomeElement<ThreadsPerspective, ThreadsZvm>
     /** 'new', 'notif' and 'unread' badge to display */
     let subjectBadge = html``;
     if (subjectIsNew) {
-      subjectBadge = html`<ui5-tag hide-state-icon class="notifBadge subjectBadge">New</ui5-tag>`;
+      subjectBadge = html`<ui5-tag hide-state-icon class="notifBadge subjectBadge">${msg("New")}</ui5-tag>`;
     } else {
       let notifCount = 0; // FIXME: Get real notif count
       if (notifCount > 0) {

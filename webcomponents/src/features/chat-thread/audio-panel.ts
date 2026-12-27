@@ -2,7 +2,7 @@ import {css, html, LitElement} from "lit";
 import {customElement} from "lit/decorators.js";
 import {sharedStyles} from "../../styles";
 import {AudioRecorder, MIC_MIME_TYPE} from "./audio-recorder";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {formatFileSize} from "../../utils";
 import {MicEvent} from "../../events";
 
@@ -10,6 +10,7 @@ import {MicEvent} from "../../events";
 /**
  * @element
  */
+@localized()
 @customElement("audio-panel")
 export class AudioPanel extends LitElement {
 

@@ -1,5 +1,5 @@
 import {css, html, PropertyValues} from "lit";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {customElement, property, state} from "lit/decorators.js";
 import "@ui5/webcomponents-icons/dist/close-command-field.js";
 import {ActionId, DnaElement, DnaId, intoDhtId} from "@ddd-qc/lit-happ";
@@ -20,6 +20,8 @@ import "./chat-item";
 import {consume} from "@lit/context";
 import {filesContext, weClientContext} from "../../contexts";
 import {doodle_weave} from "../../doodles";
+import {livePalette} from "../../theme";
+import {onVinesThemeChange} from "../../host-theme";
 import {beadJumpEvent, SpecialSubjectType, threadJumpEvent, VinesInputEvent} from "../../events";
 
 import {sharedStyles} from "../../styles";
@@ -42,6 +44,7 @@ import {toasty} from "../../toast";
 /**
  * @element
  */
+@localized()
 @customElement("comment-thread-view")
 export class CommentThreadView extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
@@ -329,9 +332,23 @@ export class CommentThreadView extends DnaElement<ThreadsDnaPerspective, Threads
 
 
   /** */
+  /** The background doodle bakes its colors in, so it is drawn again when the theme changes */
+  private _palette = livePalette();
+  private _stopThemeWatch?: () => void;
+
+  override connectedCallback() {
+    super.connectedCallback();
+    this._palette = livePalette();
+    this._stopThemeWatch = onVinesThemeChange(() => {
+      this._palette = livePalette();
+      this.requestUpdate();
+    });
+  }
+
   override disconnectedCallback() {
     super.disconnectedCallback();
     this._keeper.detach();
+    this._stopThemeWatch?.();
   }
 
 
@@ -340,7 +357,7 @@ export class CommentThreadView extends DnaElement<ThreadsDnaPerspective, Threads
     //console.log("<comment-thread-view>.render()", this.threadHash, this.showInput, this.subjectName);
     const doodle_bg = html`
         <div style="flex-grow:1; position: absolute; top:0; left:0; z-index:-1;width:100%; height:100%;">
-            ${doodle_weave}
+            ${doodle_weave(this._palette)}
         </div>
     `;
     /** No threadHash */

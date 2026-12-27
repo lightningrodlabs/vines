@@ -1,3 +1,4 @@
+import {localized, msg} from "@lit/localize";
 import {css, html, LitElement} from "lit";
 import {customElement, property} from "lit/decorators.js";
 
@@ -22,6 +23,7 @@ function intoLine(numbers: number[]): string {
 /**
  * @element
  */
+@localized()
 @customElement("network-health-panel")
 export class NetworkHealthPanel extends LitElement {
 
@@ -159,7 +161,7 @@ export class NetworkHealthPanel extends LitElement {
             <div style="padding-top:5px;">
               <span>${connectedPeerCount} / ${allPeerCount}</span>
               <br/>
-              <span>Peers</span>
+              <span>${msg("Peers")}</span>
             </div>
           </div>
           <div class="item">
@@ -174,16 +176,16 @@ export class NetworkHealthPanel extends LitElement {
               </div>
           </div>
             <div style="flex-grow: 1"></div>
-           <div class="item">gossip rounds: ${highestRoundCount}</div>
+           <div class="item">${msg("Gossip rounds")}: ${highestRoundCount}</div>
           <!-- <ui5-switch id="enableSwitch" ?checked=${this.networkCaller.isLooping()} @change=${this.onSwitchNetworkInfo}></ui5-switch> -->
         </div>
         
         <div class="line-stats">
             <div class="double-title">
-                <div class="double-main-title">Cumulative Bytes Transmitted</div>
+                <div class="double-main-title">${msg("Total data transferred")}</div>
                 <div style="display: flex; flex-direction: row; gap:5px;">
-                    <div class="orange">Send: ${totalSendBytes} KB</div>
-                    <div class="blue">Recv: ${totalRcvBytes} KB</div>
+                    <div class="orange">${msg("Sent")}: ${totalSendBytes} KB</div>
+                    <div class="blue">${msg("Received")}: ${totalRcvBytes} KB</div>
                 </div>
             </div>
             <div class="double-line">
@@ -194,10 +196,10 @@ export class NetworkHealthPanel extends LitElement {
 
         <div class="line-stats">
             <div class="double-title">
-                <div class="double-main-title">Cumulative Messages Transmitted</div>
+                <div class="double-main-title">${msg("Total messages transferred")}</div>
                 <div style="display: flex; flex-direction: row; gap:5px;">
-                    <div class="orange">Send: ${totalSendMsg}</div>
-                    <div class="blue">Recv: ${totalRcvMsg}</div>
+                    <div class="orange">${msg("Sent")}: ${totalSendMsg}</div>
+                    <div class="blue">${msg("Received")}: ${totalRcvMsg}</div>
                 </div>
             </div>
             <div class="double-line">
@@ -210,7 +212,7 @@ export class NetworkHealthPanel extends LitElement {
             <div class="title">
                 <div class="line-title">
                     <div>${pendingRequestsCount}</div>
-                    <div>Pending requests</div>
+                    <div>${msg("Pending requests")}</div>
                 </div>
                 <ui5-icon name="product" style="height: 1.5rem; width: 1.5rem;"></ui5-icon>
             </div>
@@ -234,7 +236,7 @@ export class NetworkHealthPanel extends LitElement {
               /*overflow: clip;*/
           }
             .orange {
-                color: var(--vines-surface);
+                color: var(--vines-on-accent);
                 font-weight: bold;
                 padding: 0.4rem 0.6rem;
                 border-radius: 0.3rem;
@@ -242,7 +244,7 @@ export class NetworkHealthPanel extends LitElement {
             }
           
           .blue {
-              color: var(--vines-surface);
+              color: var(--vines-on-accent);
               font-weight: bold;
               padding: 0.4rem 0.6rem;
               border-radius: 0.3rem;

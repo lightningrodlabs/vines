@@ -1,3 +1,4 @@
+import {GetStrategy} from "@holochain-open-dev/core-types";
 import {NetworkInfoResponse} from "@ddd-qc/lit-happ";
 import {TransportStats} from "@holochain/client";
 import {html, css, TemplateResult} from "lit";
@@ -86,6 +87,10 @@ export class VinesApp extends HappMultiElement {
   @state() private _loadedLocal = false;
   @state() private _loadedNetwork = false;
   private _onlineLoadedProvider?: any;
+
+  /** Unified view: the group of the selected conversation */
+  @state() private _currentGroup = 0;
+  private _filesProvider?: ContextProvider<typeof filesContext>;
 
   @state() private _hasHolochainFailed: boolean | undefined = undefined;
 
@@ -261,6 +266,7 @@ export class VinesApp extends HappMultiElement {
     super.connectedCallback();
     // @ts-ignore
     this.addEventListener('jump', this.onJump);
+    this.addEventListener('sync', this.onSync);
     // @ts-ignore
     this.addEventListener('copy', this.onCopy);
   }
@@ -269,8 +275,11 @@ export class VinesApp extends HappMultiElement {
     super.disconnectedCallback();
     // @ts-ignore
     this.removeEventListener('jump', this.onJump);
+    this.removeEventListener('sync', this.onSync);
     // @ts-ignore
     this.removeEventListener('copy', this.onCopy);
+    window.removeEventListener('resize', this.onShown);
+    clearInterval(this._arrivalsInterval);
   }
 
 
@@ -324,8 +333,7 @@ export class VinesApp extends HappMultiElement {
     /** Provide Files DVM context  */
     console.log(`\t\tProviding context "${filesContext}" | in host `, this);
     // @ts-ignore
-    /*let _filesProvider =*/
-    new ContextProvider(this, filesContext, this.filesDvm(0));
+    this._filesProvider = new ContextProvider(this, filesContext, this.filesDvm(this._currentGroup));
     const allFilesDvm = this.hvms.map(([_proxy, hvm]) => hvm.getDvm(FilesDvm.DEFAULT_BASE_ROLE_NAME)! as FilesDvm)
     // @ts-ignore
     /*let _filesProvider =*/
@@ -375,8 +383,47 @@ export class VinesApp extends HappMultiElement {
       //const maybeProfile = await this.threadsDvm(i).profilesZvm.findProfile(this.filesDvm(i).cell.address.agentId);
       //console.debug("<vines-app> perspectiveInitializedFromLocal() maybeProfile", i, maybeProfile, this.threadsDvm(i).cell.address.agentId);
     }
+    /** The unified view finds what is new itself: the groups' own views may not have been open.
+     *  It does not mark any of it as seen: that is for the group's own view. */
+    if (!this.isMainView) {
+      await Promise.all(this.hvms.map((_hvm, i) => this.threadsDvm(i).threadsZvm.probeAllLatest(false)
+        .catch((e: any) => console.warn("<vines-app> probeAllLatest() failed for group", i, e))));
+    }
+    this._arrivalsInterval = window.setInterval(this.probeArrivals, 30 * 1000);
+    window.addEventListener('resize', this.onShown);
     /** Done */
     this._loadedLocal = true;
+  }
+
+
+  private _arrivalsInterval?: number;
+  private _isProbingArrivals = false;
+  private _wasHidden = false;
+
+  /** Moss hides a view by giving its window no size */
+  private onShown = () => {
+    const isHidden = window.innerWidth == 0;
+    if (this._wasHidden && !isHidden) {
+      this.probeArrivals();
+    }
+    this._wasHidden = isHidden;
+  }
+
+  /** Look for messages that came in without a signal. The unified view does not while nobody can see it.
+   *  A group's own view does, since it tells Moss what is new. */
+  private probeArrivals = async () => {
+    if (this._isProbingArrivals || (!this.isMainView && window.innerWidth == 0)) {
+      return;
+    }
+    this._isProbingArrivals = true;
+    for (let i = 0; i < this.hvms.length; i += 1) {
+      try {
+        await this.threadsDvm(i).threadsZvm.probeArrivals();
+      } catch (e: any) {
+        console.warn("<vines-app> probeArrivals() failed for group", i, e);
+      }
+    }
+    this._isProbingArrivals = false;
   }
 
 
@@ -395,6 +442,27 @@ export class VinesApp extends HappMultiElement {
     console.log("onDumpNetworkLogs()")
     //await this.networkInfoAll();
     this.networkCaller?.dumpNetworkMetricsLogs();
+  }
+
+
+  /** */
+  private onSync() {
+    for (let i = 0; i < this.hvms.length; i += 1) {
+      this.filesDvm(i).probeAll(GetStrategy.Network);
+      this.threadsDvm(i).probeAll(GetStrategy.Network);
+    }
+  }
+
+
+  /** Unified view: everything below reads and writes in the current group */
+  private onSelectGroup(e: CustomEvent<DnaId>) {
+    const idx = this.cells.findIndex((cell) => cell.address.dnaId.equals(e.detail));
+    if (idx == -1) {
+      console.warn("<vines-app>.onSelectGroup() unknown group", e.detail.b64);
+      return;
+    }
+    this._currentGroup = idx;
+    this._filesProvider?.setValue(this.filesDvm(idx));
   }
 
 
@@ -679,13 +747,15 @@ export class VinesApp extends HappMultiElement {
     if (this.isMainView) {
       return html`
           <cell-context .cell=${this.threadsDvm(0).cell}>
-              ${guardedView}
+              <cell-multi-context .cells=${this.cells}>
+                  ${guardedView}
+              </cell-multi-context>
           </cell-context>
       `;
     }
     /** Render all Multi View */
     return html`
-        <cell-context .cell=${this.threadsDvm(0).cell}>
+        <cell-context .cell=${this.threadsDvm(this._currentGroup).cell} @select-group=${this.onSelectGroup}>
             <cell-multi-context .cells=${this.cells}>
                 <vines-page multi="true" ?stewarded=${false} ?steward=${true}></vines-page>
             </cell-multi-context>

@@ -1,6 +1,6 @@
 import {css, html, LitElement, PropertyValues} from "lit";
 import {customElement, property} from "lit/decorators.js";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {toasty} from "../../toast";
 import {sharedStyles} from "../../styles";
 import {type2ui5Icon} from "../../utils";
@@ -79,6 +79,7 @@ function getMimeTypeFromUrl(url: string): string {
 /**
  * @element
  */
+@localized()
 @customElement("chat-attachment")
 export class ChatAttachment extends LitElement {
 

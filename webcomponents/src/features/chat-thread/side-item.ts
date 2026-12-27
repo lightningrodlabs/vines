@@ -1,6 +1,6 @@
 import {css, html, TemplateResult} from "lit";
 import {customElement, property} from "lit/decorators.js";
-import {msg} from "@lit/localize";
+import {localized, msg} from "@lit/localize";
 import {consume} from "@lit/context";
 import {unsafeHTML} from 'lit/directives/unsafe-html.js';
 
@@ -29,6 +29,7 @@ import {resolveTimeZone} from "../timezone/utils";
 /**
  * @element
  */
+@localized()
 @customElement("side-item")
 export class SideItem extends DnaElement<unknown, ThreadsDvm> {
 

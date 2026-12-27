@@ -738,7 +738,7 @@ export class VinesAdmin extends LitElement {
               /* Colors */
 
               /* shoelace dialog overlay background */
-              --sl-overlay-background-color: color-mix(in srgb, var(--vines-ink-hint) 50%, transparent);
+              --sl-overlay-background-color: var(--weave-color-overlay, color-mix(in srgb, var(--vines-ink-hint) 50%, transparent));
 
               /* tooltip border radius */
               --sl-tooltip-border-radius: 8px;
@@ -831,7 +831,7 @@ export class VinesAdmin extends LitElement {
               font-size: 18px;
               font-weight: 500;
               line-height: 20px;
-              color: var(--vines-surface);
+              color: var(--vines-on-accent);
               cursor: pointer;
               text-align: center;
               --sl-color-neutral-0: var(--vines-ink);
@@ -892,7 +892,7 @@ export class VinesAdmin extends LitElement {
 
           .disable-btn:hover {
               background: color-mix(in srgb, var(--vines-negative) 50%, transparent);
-              color: var(--vines-surface);
+              color: var(--vines-on-accent);
           }
 
           .disable-btn:disabled {
@@ -1169,7 +1169,7 @@ export class VinesAdmin extends LitElement {
               cursor: pointer;
               height: 48px;
               width: 48px;
-              color: var(--vines-surface);
+              color: var(--vines-on-accent);
               border-radius: 12px;
           }
 
@@ -1199,7 +1199,7 @@ export class VinesAdmin extends LitElement {
           }
 
           .install-button:hover {
-              color: var(--vines-surface);
+              color: var(--vines-on-accent);
               background-color: var(--vines-ink);
           }
 
@@ -1224,7 +1224,7 @@ export class VinesAdmin extends LitElement {
           }
 
           .moss-mini-button-secondary:hover {
-              color: var(--vines-surface);
+              color: var(--vines-on-accent);
               background-color: var(--vines-ink);
           }
 
@@ -1235,7 +1235,7 @@ export class VinesAdmin extends LitElement {
 
           .moss-mini-button-primary {
               border-color: var(--vines-ink);
-              color: var(--vines-surface);
+              color: var(--vines-on-accent);
               background-color: var(--vines-ink);
           }
 

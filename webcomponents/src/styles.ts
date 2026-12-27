@@ -140,8 +140,11 @@ export const sharedStyles = [
     }
     .lister-panel-title {
         flex-grow: 1;
-        height: 18px;
-        margin-right: 10px;
+        height: 22px;
+        line-height: 22px;
+        margin-right: 2px;
+        min-width: 0;
+        white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
     }
@@ -154,7 +157,7 @@ export const sharedStyles = [
 
     ui5-tag::part(root) {
         background: var(--vines-border);
-        color: var(--vines-ink-muted);
+        color: var(--vines-ink);
         border: none;
         border-radius: var(--vines-radius-pill);
         font-family: var(--vines-font);
@@ -166,11 +169,11 @@ export const sharedStyles = [
 
     .unreadBadge::part(root) {
         background: var(--vines-accent-soft);
-        color: var(--vines-surface);
+        color: var(--vines-on-accent);
     }
 
     .notifBadge::part(root) {
-        color: var(--vines-surface);
+        color: var(--vines-on-accent);
         background: var(--vines-positive);
     }
 
@@ -179,8 +182,8 @@ export const sharedStyles = [
     }
 
     .tempBadge::part(root) {
-        color: var(--vines-surface);
-        background: var(--vines-warning);
+        color: var(--vines-on-accent);
+        background: color-mix(in srgb, var(--vines-warning) 75%, var(--vines-ink));
     }
 
     /* outlined tag variants */
@@ -203,7 +206,7 @@ export const sharedStyles = [
     }
 
     .tag-warning::part(root) {
-        color: var(--vines-warning);
+        color: color-mix(in srgb, var(--vines-warning) 60%, var(--vines-ink));
         background: var(--vines-surface-tint);
     }
 
@@ -266,7 +269,7 @@ export const sharedStyles = [
         font-size: 10px;
         font-weight: bold;
         text-align: center;
-        color: var(--vines-surface);
+        color: var(--vines-on-accent);
     }
   `,
 ];

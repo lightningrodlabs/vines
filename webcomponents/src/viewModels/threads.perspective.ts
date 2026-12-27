@@ -687,7 +687,7 @@ export class ThreadsPerspective {
     if (Object.keys(parameters).length == 1) {
       return [];
     }
-    if (parameters.beforeTs && parameters.afterTs && parameters.afterTs < parameters.beforeTs) {
+    if (parameters.beforeTs && parameters.afterTs && parameters.afterTs > parameters.beforeTs) {
       throw new Error(`Invalid search parameters. Search time interval: [${parameters.afterTs}; ${parameters.beforeTs}]'.`);
     }
 
@@ -935,6 +935,21 @@ export class ThreadsPerspectiveMutable extends ThreadsPerspective {
       this.unreads.set(ah, map)
     }
   }
+
+  /** Returns true if it was not known, and is newer than the last look at its thread */
+  storeUnread(ppAh: ActionId, beadAh: ActionId, creationTime: Timestamp): boolean {
+    const thread = this.threads.get(ppAh);
+    if (!thread || creationTime <= thread.latestProbeLogTime) {
+      return false;
+    }
+    const [subjectId, beads] = this.unreads.get(ppAh) ?? [intoAnyId(thread.pp.subject.address), []];
+    if (beads.some(([ah, _ts]) => ah.equals(beadAh))) {
+      return false;
+    }
+    this.unreads.set(ppAh, [subjectId, [...beads, [beadAh, creationTime]]]);
+    return true;
+  }
+
 
   /** */
   storeSubjectsWithType(typePathEh: EntryId, subjectB64s: [DnaId, AnyId][]) {
@@ -1331,11 +1346,22 @@ export class ThreadsPerspectiveMutable extends ThreadsPerspective {
         ThreadsPerspective._warnedUnknownProbeLog.add(ppAh.b64);
         console.warn("Getting ThreadLastProbeLog for unknown thread", ppAh);
       }
-      this._tempThreadLogs.set(ppAh, log);
+      /** A thread has one log per look, and they come in any order: keep the newest */
+      if (log.ts > (this._tempThreadLogs.get(ppAh)?.ts ?? 0)) {
+        this._tempThreadLogs.set(ppAh, log);
+      }
       return;
     }
     thread.setLatestProbeLogTime(log.ts);
-    this.unreads.delete(ppAh);
+    this.newThreads.delete(ppAh);
+    /** A message can arrive between the look and its log */
+    const unread = this.unreads.get(ppAh);
+    const later = unread?.[1].filter(([_ah, ts]) => ts > log.ts) ?? [];
+    if (unread && later.length > 0) {
+      this.unreads.set(ppAh, [unread[0], later]);
+    } else {
+      this.unreads.delete(ppAh);
+    }
   }
 
 
