@@ -19,8 +19,9 @@ export const filesThemeStyles: Record<string, CSSResult> = {
  */
 export function themeFilesElements(registry: CustomElementRegistry = customElements): void {
   for (const [name, styles] of Object.entries(filesThemeStyles)) {
-    registry.whenDefined(name).then((ctor) => {
-      (ctor as unknown as {elementStyles?: unknown[]}).elementStyles?.push(styles);
+    /** By name: happy-dom, which the tests use, resolves `whenDefined()` without the class. */
+    registry.whenDefined(name).then(() => {
+      (registry.get(name) as unknown as {elementStyles?: unknown[]} | undefined)?.elementStyles?.push(styles);
     });
   }
 }
