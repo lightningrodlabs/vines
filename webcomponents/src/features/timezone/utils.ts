@@ -1,3 +1,5 @@
+import {msg} from "@lit/localize";
+
 /** The time zone this device is set to, or UTC if the runtime can't say. */
 export function deviceTimeZone(): string {
   try {
@@ -82,30 +84,29 @@ export function formatDuration(us: number): string {
 
 
 /** */
-export function timeSince(date: Date): string {
-  var seconds = Math.floor((new Date().valueOf() - date.valueOf()) / 1000);
-  var interval = seconds / 31536000;
+/** The code of the language that Vines shows, for dates and numbers */
+export function shownLanguage(): string {
+  return msg("en", {id: "language-code", desc: "The code of this language, such as fr. Used to write dates and numbers."});
+}
 
-  if (interval > 1) {
-    return Math.floor(interval) + " years";
-  }
-  interval = seconds / 2592000;
-  if (interval > 1) {
-    return Math.floor(interval) + " months";
-  }
-  interval = seconds / 86400;
-  if (interval > 1) {
-    return Math.floor(interval) + " days";
-  }
-  interval = seconds / 3600;
-  if (interval > 1) {
-    return Math.floor(interval) + " hours";
-  }
-  interval = seconds / 60;
-  if (interval > 1) {
-    return Math.floor(interval) + " minutes";
-  }
-  return Math.floor(seconds) + " seconds";
+const UNITS: [Intl.RelativeTimeFormatUnitSingular, number][] = [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]];
+
+function elapsed(date: Date): [number, Intl.RelativeTimeFormatUnitSingular] {
+  const seconds = Math.max(0, Math.floor((Date.now() - date.valueOf()) / 1000));
+  const [unit, size] = UNITS.find(([_unit, size]) => seconds >= size) ?? UNITS[UNITS.length - 1]!;
+  return [Math.floor(seconds / size), unit];
+}
+
+/** For example "10 minutes" */
+export function timeSince(date: Date): string {
+  const [count, unit] = elapsed(date);
+  return new Intl.NumberFormat(shownLanguage(), {style: "unit", unit, unitDisplay: "long"}).format(count);
+}
+
+/** For example "10 minutes ago" */
+export function timeAgo(date: Date): string {
+  const [count, unit] = elapsed(date);
+  return new Intl.RelativeTimeFormat(shownLanguage()).format(-count, unit);
 }
 
 

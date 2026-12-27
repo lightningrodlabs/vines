@@ -486,7 +486,7 @@ export class RulesEdit extends ZomeElement<ProfilesAltPerspective, ProfilesAltZv
                     </div>
 
                     <div class="field-row">
-                        <ui5-label style="font-size: large">File Messages</ui5-label>
+                        <ui5-label style="font-size: large">${msg("File Messages")}</ui5-label>
                         <ui5-switch ?checked=${this.limitations.canFile}
                                     @change=${this.handleAutoCanFileChange}></ui5-switch>
                             <!--<ui5-checkbox ?checked=${!!this.limitations.canFile}

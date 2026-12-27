@@ -1,4 +1,4 @@
-import {msg} from "@lit/localize";
+import {msg, str} from "@lit/localize";
 import {toasty} from "../../toast";
 import {MAIN_SEMANTIC_TOPIC} from "../../utils";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
@@ -10,7 +10,6 @@ import {SpecialSubjectType} from "../../events";
 import {ActionHashB64} from "@holochain/client";
 import {ProfilesAltSnapshot, ProfilesZvm} from "@ddd-qc/profiles-dvm";
 import JSZip from "jszip";
-import {prettyFileSize} from "@ddd-qc/files";
 import {DeliverySnapshot} from "@ddd-qc/delivery";
 import {kind2mime} from "@ddd-qc/files/dist/fileTypeUtils";
 
@@ -105,12 +104,12 @@ export function loadImportZipFile(callback: (data: ImportFilesData) => void) {
       return;
     }
     if (file.size > 500 * 1024 * 1024) {
-      toasty(`File is too large (${prettyFileSize(file.size)}). Max size is 500MB.`);
+      toasty(msg("File is too large. Max size is 500MB."));
       input.value = '';
       return;
     }
     if (file.size <= 0) {
-      toasty(`File is empty.`);
+      toasty(msg("File is empty."));
       input.value = '';
       return;
     }
@@ -131,10 +130,10 @@ export function loadImportZipFile(callback: (data: ImportFilesData) => void) {
       })
     );
     if (!manifest) {
-      toasty("Invalid Zip File");
+      toasty(msg("Invalid Zip File"));
       return;
     }
-    toasty(`Found ${files.length} Files to import in zip`);
+    toasty(msg(str`Files found in the zip: ${files.length}`));
     /** Read the file */
     const json: any = await (manifest as File).text();
     let external: any;
@@ -178,12 +177,12 @@ export function loadImportFile(dvm: ThreadsDvm, callback: (data: ImportData) => 
       return;
     }
     if (file.size > 500 * 1024 * 1024) {
-      toasty(`File is too large. Max size is 500MB.`);
+      toasty(msg("File is too large. Max size is 500MB."));
       input.value = '';
       return;
     }
     if (file.size <= 0) {
-      toasty(`File is empty.`);
+      toasty(msg("File is empty."));
       input.value = '';
       return;
     }

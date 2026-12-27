@@ -8,7 +8,7 @@ import {ThreadsPerspective} from "../../viewModels/threads.perspective";
 import {msg} from "@lit/localize";
 import {CommentRequest, EditTopicRequest, HideEvent, SpecialSubjectType, threadJumpEvent} from "../../events";
 import {sharedStyles} from "../../styles";
-import {latestThreadName, tooltipOnlyWhenClipped, reorderAnimated} from "../../utils";
+import {latestThreadName, MAIN_TOPIC_ID, tooltipOnlyWhenClipped, reorderAnimated} from "../../utils";
 import {canRename} from "../../stewardship";
 import {toasty} from "../../toast";
 import {renderAvatar, renderAvatarGroup} from "../../render";
@@ -198,7 +198,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
         .filter(([topicAh, _]) => this.showArchivedTopics || !this.threadsPerspective.hiddens[topicAh.b64]);
       const moveItems = this.canEditStructure
         ? destinations.map(([topicAh, [title, _author]]) =>
-            html`<ui5-menu-item id=${"move-" + topicAh.b64} text=${title}></ui5-menu-item>`)
+            html`<ui5-menu-item id=${"move-" + topicAh.b64} text=${this.shownTitle(topicAh, title)}></ui5-menu-item>`)
         : [];
       return html`
         ${editItem}
@@ -280,6 +280,12 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
 
 
   //private dragSrcIndex: number | null = null;
+
+  /** The built-in category has an English name in every group */
+  private shownTitle(topicAh: ActionId, title: string): string {
+    return topicAh.equals(MAIN_TOPIC_ID)? msg("Channels") : title;
+  }
+
 
   /** */
   override render() {
@@ -372,7 +378,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
             }
             if (threadIsNew) {
               if (isPersistent) {
-                badge = html`<ui5-tag hide-state-icon class="notifBadge" title="new channel!">${notifCount}</ui5-tag>`;
+                badge = html`<ui5-tag hide-state-icon class="notifBadge" title=${msg("New channel")}>${notifCount}</ui5-tag>`;
               } else {
                 badge = html`<ui5-tag hide-state-icon class="tempBadge">${msg("temp")}</ui5-tag>`;
               }
@@ -544,7 +550,7 @@ export class TopicsLister extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> 
                     this.requestUpdate();
                  }}>
                 <ui5-icon class="lister-chevron" name=${collapsed? "slim-arrow-right" : "slim-arrow-down"}></ui5-icon>
-                <div style="flex-grow:1; height:18px; margin-right:10px; font-weight:${topicHasUnreads? "bold" : ""}; text-overflow:ellipsis; overflow:hidden;">${title}</div>
+                <div style="flex-grow:1; height:18px; margin-right:10px; font-weight:${topicHasUnreads? "bold" : ""}; text-overflow:ellipsis; overflow:hidden;">${this.shownTitle(topicAh, title)}</div>
                 <!-- ${topicBadge} -->
                 ${topicCommentButton}
                 ${topicMenuBtn}

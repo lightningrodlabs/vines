@@ -206,7 +206,7 @@ export class MyThreadsLister extends ZomeElement<ThreadsPerspective, ThreadsZvm>
     /** 'new', 'notif' and 'unread' badge to display */
     let subjectBadge = html``;
     if (subjectIsNew) {
-      subjectBadge = html`<ui5-tag hide-state-icon class="notifBadge subjectBadge">New</ui5-tag>`;
+      subjectBadge = html`<ui5-tag hide-state-icon class="notifBadge subjectBadge">${msg("New")}</ui5-tag>`;
     } else {
       let notifCount = 0; // FIXME: Get real notif count
       if (notifCount > 0) {

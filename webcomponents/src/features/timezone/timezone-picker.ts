@@ -90,14 +90,14 @@ export class TimezonePicker extends LitElement {
                     @change=${this._handleChange}
                     ?required=${this.required}
             >
-                <optgroup label="Popular Timezones">
+                <optgroup label=${msg("Popular Timezones")}>
                     ${this.popularTimezones.map(tz => html`
                         <option .value=${tz} ?selected=${tz === this.value}>
                             ${formatTimezone(tz, true)}
                         </option>
                     `)}
                 </optgroup>
-                <optgroup label="All Timezones">
+                <optgroup label=${msg("All Timezones")}>
                     ${this._timezones.map(tz => html`
                         <option
                                 .value=${tz}

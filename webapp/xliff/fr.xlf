@@ -98,17 +98,9 @@
   <source>from</source>
   <target>de</target>
 </trans-unit>
-<trans-unit id="s4bb34a44e1191df5">
-  <source>Exported data to json in Downloads folder</source>
-  <target>Données exportées au format JSON dans le dossier Téléchargements</target>
-</trans-unit>
 <trans-unit id="s977abeeea3e2041a">
   <source>No channel selected</source>
   <target>Aucun canal sélectionné</target>
-</trans-unit>
-<trans-unit id="s09164307b5acf2f3">
-  <source>My</source>
-  <target>Mes</target>
 </trans-unit>
 <trans-unit id="se051571991d5184b">
   <source>DMs</source>
@@ -154,25 +146,9 @@
   <source>Upload File</source>
   <target>Téléverser un fichier</target>
 </trans-unit>
-<trans-unit id="s59bf2810d8b2ec28">
-  <source>DMs Cross View</source>
-  <target>Vue croisée des DMs</target>
-</trans-unit>
 <trans-unit id="s78a89f89fef5b384">
   <source>Close side panel</source>
   <target>Fermer le panneau latéral</target>
-</trans-unit>
-<trans-unit id="sc26501e3ade7da3c">
-  <source>Tools</source>
-  <target>Outils</target>
-</trans-unit>
-<trans-unit id="sf1f5ac34e94bd146">
-  <source>Expand All</source>
-  <target>Tout étendre</target>
-</trans-unit>
-<trans-unit id="s62006d0c66337241">
-  <source>Collapse All</source>
-  <target>Tout réduire</target>
 </trans-unit>
 <trans-unit id="s0da17e4cd77bb878">
   <source>Sort by creation time</source>
@@ -185,18 +161,6 @@
 <trans-unit id="sbdeedc1c60306b35">
   <source>Messages</source>
   <target>Messages</target>
-</trans-unit>
-<trans-unit id="s884f957390b84459">
-  <source>Message a peer</source>
-  <target>Écrire à un pair</target>
-</trans-unit>
-<trans-unit id="sbf876639a6e9cbd7">
-  <source>View Files</source>
-  <target>Voir les fichiers</target>
-</trans-unit>
-<trans-unit id="s95a45a35aa072a65">
-  <source>View Favorites</source>
-  <target>Voir les favoris</target>
 </trans-unit>
 <trans-unit id="s5e8250fb85d64c23">
   <source>Close</source>
@@ -221,10 +185,6 @@
 <trans-unit id="s1495feaa681f374b">
   <source>Minimum 1 character</source>
   <target>1 caractère minimum</target>
-</trans-unit>
-<trans-unit id="sa2d505555b6701a8">
-  <source>Copied WAL to clipboard</source>
-  <target>WAL copié dans le presse-papier</target>
 </trans-unit>
 <trans-unit id="s9df212d89cab196d">
   <source>Hide</source>
@@ -266,10 +226,6 @@
   <source>About</source>
   <target>À propos</target>
 </trans-unit>
-<trans-unit id="s716a6024e3fe999c">
-  <source>Show</source>
-  <target>Montrer</target>
-</trans-unit>
 <trans-unit id="s2ceb11be2290bb1b">
   <source>Cancel</source>
   <target>Annuler</target>
@@ -290,25 +246,9 @@
   <source>Uploading...</source>
   <target>Téléversement en cours...</target>
 </trans-unit>
-<trans-unit id="s374bd2c937d5928a">
-  <source>View comments</source>
-  <target>Voir les commentaires</target>
-</trans-unit>
-<trans-unit id="sf9839d90ddaae710">
-  <source>Create comment thread</source>
-  <target>Créer un fil de commentaires</target>
-</trans-unit>
 <trans-unit id="s37114ce595691035">
   <source>Channels</source>
   <target>Canaux</target>
-</trans-unit>
-<trans-unit id="s34aef425e5372571">
-  <source>Create New Category</source>
-  <target>Créer une nouvelle catégorie</target>
-</trans-unit>
-<trans-unit id="se247034dec014703">
-  <source>hidden Categories &amp; Channels</source>
-  <target>Catégories et canaux cachés</target>
 </trans-unit>
 <trans-unit id="s5dd970759b6e22d3">
   <source>Edit Title</source>
@@ -333,10 +273,6 @@
 <trans-unit id="s03cfd8e5fea14de2">
   <source>Confirm New Channel</source>
   <target>Confirmer le nouveau canal</target>
-</trans-unit>
-<trans-unit id="s3d89dbf13c615157">
-  <source>Rules will not be modifiable once the channel is created</source>
-  <target>Les règles ne pourront plus être modifiées une fois que le canal est créé</target>
 </trans-unit>
 <trans-unit id="sb85774dc5d18ff0f">
   <source>Confirm</source>
@@ -556,21 +492,287 @@
 </trans-unit>
 <trans-unit id="sc8c380a490ecd3ea">
   <source>Importing data...</source>
-</trans-unit>
-<trans-unit id="s9b9e7ae0c8a49dc7">
-  <source>online peers</source>
+  <target>Importation des données...</target>
 </trans-unit>
 <trans-unit id="s3914cb410fca44d4">
   <source>Import</source>
+  <target>Importer</target>
 </trans-unit>
 <trans-unit id="sf448fe2f05602ff5">
   <source>Stop pinging</source>
+  <target>Arrêter les pings</target>
 </trans-unit>
 <trans-unit id="s31903fe19abaf698">
   <source>Ping peers</source>
+  <target>Envoyer un ping aux pairs</target>
 </trans-unit>
 <trans-unit id="s331e9dc756b627a4">
   <source>Import Data</source>
+  <target>Importer des données</target>
+</trans-unit>
+<trans-unit id="s9be4ecd68f28a34b">
+  <source>Peers online: </source>
+  <target>Pairs en ligne : </target>
+</trans-unit>
+<trans-unit id="saee16a417c4c06f9">
+  <source>Only you create categories and channels and move channels between them</source>
+  <target>Vous seul pouvez créer des catégories et des canaux, et déplacer les canaux entre elles</target>
+</trans-unit>
+<trans-unit id="s06db052ab09cbad2">
+  <source>Stewarded</source>
+  <target>Administré</target>
+</trans-unit>
+<trans-unit id="s3a54011ee9391e51">
+  <source>Discussion</source>
+  <target>Discussion</target>
+</trans-unit>
+<trans-unit id="sdc12d4d35420eeb7">
+  <source>Comments</source>
+  <target>Commentaires</target>
+</trans-unit>
+<trans-unit id="s09bc1da898cb5071">
+  <source>discussion</source>
+  <target>discussion</target>
+</trans-unit>
+<trans-unit id="s2ce5b7abe8cec6d7">
+  <source>comments</source>
+  <target>commentaires</target>
+</trans-unit>
+<trans-unit id="s5d935d7d63aefe46">
+  <source>File is too big: <x id="0" equiv-text="${prettyFileSize(file.size)}"/>. Maximum file size: <x id="1" equiv-text="${prettyFileSize(dnaProperties.maxParcelSize)}"/></source>
+  <target>Le fichier est trop volumineux : <x id="0" equiv-text="${prettyFileSize(file.size)}"/>. Taille maximale : <x id="1" equiv-text="${prettyFileSize(dnaProperties.maxParcelSize)}"/></target>
+</trans-unit>
+<trans-unit id="sf42d735a3a754942">
+  <source>File is empty.</source>
+  <target>Le fichier est vide.</target>
+</trans-unit>
+<trans-unit id="s53a7569305c71d71">
+  <source>File name is too short: <x id="0" equiv-text="${file.name.length}"/>. Minimum file name length: <x id="1" equiv-text="${dnaProperties.minParcelNameLength}"/></source>
+  <target>Le nom du fichier est trop court : <x id="0" equiv-text="${file.name.length}"/>. Longueur minimale : <x id="1" equiv-text="${dnaProperties.minParcelNameLength}"/></target>
+</trans-unit>
+<trans-unit id="s2bd9e8cacb76bcdf">
+  <source>File name is too long: <x id="0" equiv-text="${file.name.length}"/>. Maximum file name length: <x id="1" equiv-text="${dnaProperties.maxParcelNameLength}"/></source>
+  <target>Le nom du fichier est trop long : <x id="0" equiv-text="${file.name.length}"/>. Longueur maximale : <x id="1" equiv-text="${dnaProperties.maxParcelNameLength}"/></target>
+</trans-unit>
+<trans-unit id="s12a8d7439ca5da39">
+  <source>No data to display.</source>
+  <target>Aucune donnée à afficher.</target>
+</trans-unit>
+<trans-unit id="sbd88714c242e4a7f">
+  <source>Authors</source>
+  <target>Auteurs</target>
+</trans-unit>
+<trans-unit id="s9ff2ac475c7b07db">
+  <source>Reactions</source>
+  <target>Réactions</target>
+</trans-unit>
+<trans-unit id="s92a1cb8166046eac">
+  <source>Discord channel</source>
+  <target>Canal Discord</target>
+</trans-unit>
+<trans-unit id="s5742a0b0d9d4efe3">
+  <source>DM channel with</source>
+  <target>Canal privé avec</target>
+</trans-unit>
+<trans-unit id="sf2aeea4e183f759d">
+  <source>Deselect All</source>
+  <target>Tout désélectionner</target>
+</trans-unit>
+<trans-unit id="sbaace8219b5f4612">
+  <source>Select All</source>
+  <target>Tout sélectionner</target>
+</trans-unit>
+<trans-unit id="sc64f7f67ac6b0f80">
+  <source>Direct Messages</source>
+  <target>Messages directs</target>
+</trans-unit>
+<trans-unit id="sc2473aae093ce256">
+  <source>Dry-run</source>
+  <target>Simulation</target>
+</trans-unit>
+<trans-unit id="s6075c44e6a87dc82">
+  <source>Error parsing Files Manifest. File might not be valid JSON</source>
+  <target>Erreur de lecture du manifeste de fichiers. Le fichier n'est peut-être pas un JSON valide</target>
+</trans-unit>
+<trans-unit id="s4daeec3081f2d4fc">
+  <source>Error parsing file. File might not be valid JSON</source>
+  <target>Erreur de lecture du fichier. Ce n'est peut-être pas un JSON valide</target>
+</trans-unit>
+<trans-unit id="sbe45d4481471054a">
+  <source>Publish DM failed: </source>
+  <target>Échec de l'envoi du message direct : </target>
+</trans-unit>
+<trans-unit id="sfa926520abf6fea6">
+  <source>Publish Message failed: </source>
+  <target>Échec de l'envoi du message : </target>
+</trans-unit>
+<trans-unit id="s9cfc4a149a48bc28">
+  <source>This file was sent privately in a direct message. Sharing it with the group keeps a second copy of it on your chain.</source>
+  <target>Ce fichier a été envoyé en privé dans un message direct. Le partager avec le groupe en garde une deuxième copie sur votre chaîne.</target>
+</trans-unit>
+<trans-unit id="s0560995480121943">
+  <source>Minimum <x id="0" equiv-text="${minLimit}"/> characters</source>
+  <target><x id="0" equiv-text="${minLimit}"/> caractères minimum</target>
+</trans-unit>
+<trans-unit id="sd77c5f8da91d0729">
+  <source>Maximum <x id="0" equiv-text="${this._dvm.dnaProperties.maxTopicNameLength}"/> characters</source>
+  <target><x id="0" equiv-text="${this._dvm.dnaProperties.maxTopicNameLength}"/> caractères maximum</target>
+</trans-unit>
+<trans-unit id="s91f278bde12f82a8">
+  <source>This file is already shared with the group. Sending it privately keeps a second copy of it on your chain.</source>
+  <target>Ce fichier est déjà partagé avec le groupe. L'envoyer en privé en garde une deuxième copie sur votre chaîne.</target>
+</trans-unit>
+<trans-unit id="s9ac5f38e0cb3c857">
+  <source>Keep a second copy?</source>
+  <target>Garder une deuxième copie ?</target>
+</trans-unit>
+<trans-unit id="sc8e2213e8f584626">
+  <source>Error: File "<x id="0" equiv-text="${file.name}"/>" already shared to group or stored locally</source>
+  <target>Erreur : Le fichier "<x id="0" equiv-text="${file.name}"/>" est déjà partagé avec le groupe ou stocké localement</target>
+</trans-unit>
+<trans-unit id="sda93db7bc78be685">
+  <source>Failed to start the conversation</source>
+  <target>Impossible de commencer la conversation</target>
+</trans-unit>
+<trans-unit id="s8f60267deb54bfbe">
+  <source>Delete Channel "<x id="0" equiv-text="${primaryTitle}"/>" ?</source>
+  <target>Supprimer le canal "<x id="0" equiv-text="${primaryTitle}"/>" ?</target>
+</trans-unit>
+<trans-unit id="s56b4af05859a7b99">
+  <source>Channel deleted</source>
+  <target>Canal supprimé</target>
+</trans-unit>
+<trans-unit id="s938cd9336bfbea36">
+  <source>Pick a person or a channel on the left</source>
+  <target>Choisissez une personne ou un canal à gauche</target>
+</trans-unit>
+<trans-unit id="s84d79a52f0708913">
+  <source>Pick a channel on the left, or create one with +</source>
+  <target>Choisissez un canal à gauche, ou créez-en un avec +</target>
+</trans-unit>
+<trans-unit id="s8dedb012f51fc6cd">
+  <source>New in channel discussion</source>
+  <target>Nouveau dans la discussion du canal</target>
+</trans-unit>
+<trans-unit id="s9a3eebb3abf8ff5c">
+  <source>Channel discussion</source>
+  <target>Discussion du canal</target>
+</trans-unit>
+<trans-unit id="sc404476bc0bccce1">
+  <source>Delete Channel (cannot be undone)</source>
+  <target>Supprimer le canal (irréversible)</target>
+</trans-unit>
+<trans-unit id="s803ce7e1a2294d50">
+  <source>Files</source>
+  <target>Fichiers</target>
+</trans-unit>
+<trans-unit id="s80d87125b7f6db76">
+  <source>View options</source>
+  <target>Options d'affichage</target>
+</trans-unit>
+<trans-unit id="scb235edc0adcf247">
+  <source>New Category</source>
+  <target>Nouvelle catégorie</target>
+</trans-unit>
+<trans-unit id="s5143d700afb0b4f8">
+  <source>My activity</source>
+  <target>Mon activité</target>
+</trans-unit>
+<trans-unit id="sb63f9f26ea7137f3">
+  <source>Threads by tool</source>
+  <target>Fils par outil</target>
+</trans-unit>
+<trans-unit id="s0498cc358421b4a6">
+  <source>Expand all</source>
+  <target>Tout déplier</target>
+</trans-unit>
+<trans-unit id="s78098d0d03ec7ea1">
+  <source>Collapse all</source>
+  <target>Tout replier</target>
+</trans-unit>
+<trans-unit id="scd96e629b4a42e42">
+  <source>Custom order</source>
+  <target>Ordre personnalisé</target>
+</trans-unit>
+<trans-unit id="sd33e450823b7660c">
+  <source>Show hidden items</source>
+  <target>Afficher les éléments cachés</target>
+</trans-unit>
+<trans-unit id="s31ca2a52467bfad2">
+  <source>Unified view</source>
+  <target>Vue unifiée</target>
+</trans-unit>
+<trans-unit id="s9a75a5ee9607a6a7">
+  <source>Online peers</source>
+  <target>Pairs en ligne</target>
+</trans-unit>
+<trans-unit id="sb05621744e68eb19">
+  <source>Network health</source>
+  <target>État du réseau</target>
+</trans-unit>
+<trans-unit id="s70b7f4e7924c4fd7">
+  <source>Android App</source>
+  <target>Application Android</target>
+</trans-unit>
+<trans-unit id="s93d85c9969bc1e8e">
+  <source>Get started</source>
+  <target>Commencer</target>
+</trans-unit>
+<trans-unit id="sf6c4f32fd4106777">
+  <source>Exported File Manifests into Downloads folder</source>
+  <target>Manifestes de fichiers exportés dans le dossier Téléchargements</target>
+</trans-unit>
+<trans-unit id="s3b39aa9a3dc08a80">
+  <source>Exported Files into Downloads folder</source>
+  <target>Fichiers exportés dans le dossier Téléchargements</target>
+</trans-unit>
+<trans-unit id="s1dc36b4064b4eab4">
+  <source>Exported data in Downloads folder</source>
+  <target>Données exportées dans le dossier Téléchargements</target>
+</trans-unit>
+<trans-unit id="s21b06c38fc4164db">
+  <source>Advanced</source>
+  <target>Avancé</target>
+</trans-unit>
+<trans-unit id="s9391532eb01fe2cd">
+  <source>Rules cannot be changed once the channel has been created</source>
+  <target>Les règles ne peuvent plus être modifiées une fois le canal créé</target>
+</trans-unit>
+<trans-unit id="s94acdb7927bbab9c">
+  <source>Copied Asset to clipboard</source>
+  <target>Asset copié dans le presse-papiers</target>
+</trans-unit>
+<trans-unit id="s867f195951711683">
+  <source>File is too large. Max size is 500MB.</source>
+  <target>Le fichier est trop volumineux. La taille maximale est de 500 Mo.</target>
+</trans-unit>
+<trans-unit id="sa6e59653860ab7eb">
+  <source>Invalid Zip File</source>
+  <target>Fichier ZIP non valide</target>
+</trans-unit>
+<trans-unit id="sf4185fcbb57540b1">
+  <source>Files found in the zip: <x id="0" equiv-text="${files.length}"/></source>
+  <target>Fichiers trouvés dans le ZIP : <x id="0" equiv-text="${files.length}"/></target>
+</trans-unit>
+<trans-unit id="s8a7dceabc5ad1cfe">
+  <source>Finished importing and uploading all files</source>
+  <target>Tous les fichiers ont été importés et téléversés</target>
+</trans-unit>
+<trans-unit id="sd54fce8458776b2e">
+  <source>Search for</source>
+  <target>Rechercher</target>
+</trans-unit>
+<trans-unit id="sa5013e9ad5caeda4">
+  <source>channel</source>
+  <target>canal</target>
+</trans-unit>
+<trans-unit id="s5bd49c0b7a0b61e0">
+  <source>person</source>
+  <target>personne</target>
+</trans-unit>
+<trans-unit id="s855b516730a34339">
+  <source>date</source>
+  <target>date</target>
 </trans-unit>
 </body>
 </file>

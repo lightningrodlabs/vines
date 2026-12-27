@@ -1,6 +1,6 @@
 import {html, css, TemplateResult} from "lit";
 import {customElement, property, state} from "lit/decorators.js";
-import {localized, msg} from '@lit/localize';
+import {localized, msg, str} from '@lit/localize';
 
 import {AgentId, NetworkInfoResponse, ZomeElement} from "@ddd-qc/lit-happ";
 
@@ -218,7 +218,7 @@ export class PeerList extends ZomeElement<ProfilesAltPerspective, ProfilesAltZvm
           }
         }
         /** How long the connection is open: a detail, so only on hover */
-        const connectedFor = status? `${msg("Connected for")} ${timeSince(new Date(status.connectedSince * 1000))}` : ""; // in seconds
+        const connectedFor = status? msg(str`Connected for ${timeSince(new Date(status.connectedSince * 1000))}`) : ""; // in seconds
         const elem = html`
           <li class="folk">
             <div class="person" title=${connectedFor}

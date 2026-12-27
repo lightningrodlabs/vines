@@ -270,37 +270,9 @@
   <source>Show side panel</source>
   <target>Yan paneli göster</target>
 </trans-unit>
-<trans-unit id="s374bd2c937d5928a">
-  <source>View comments</source>
-  <target>Yorumları görüntüle</target>
-</trans-unit>
-<trans-unit id="sf9839d90ddaae710">
-  <source>Create comment thread</source>
-  <target>Yorum dizisi oluştur</target>
-</trans-unit>
 <trans-unit id="s37114ce595691035">
   <source>Channels</source>
   <target>Kanallar</target>
-</trans-unit>
-<trans-unit id="sc26501e3ade7da3c">
-  <source>Tools</source>
-  <target>Araçlar</target>
-</trans-unit>
-<trans-unit id="s09164307b5acf2f3">
-  <source>My</source>
-  <target>Benim</target>
-</trans-unit>
-<trans-unit id="s34aef425e5372571">
-  <source>Create New Category</source>
-  <target>Yeni kategori oluştur</target>
-</trans-unit>
-<trans-unit id="sf1f5ac34e94bd146">
-  <source>Expand All</source>
-  <target>Tümünü genişlet</target>
-</trans-unit>
-<trans-unit id="s62006d0c66337241">
-  <source>Collapse All</source>
-  <target>Tümünü daralt</target>
 </trans-unit>
 <trans-unit id="s0da17e4cd77bb878">
   <source>Sort by creation time</source>
@@ -309,14 +281,6 @@
 <trans-unit id="sd332c0ffa9a5a912">
   <source>Sort alphabetically</source>
   <target>Alfabetik olarak sırala</target>
-</trans-unit>
-<trans-unit id="s716a6024e3fe999c">
-  <source>Show</source>
-  <target>Göster</target>
-</trans-unit>
-<trans-unit id="se247034dec014703">
-  <source>hidden Categories &amp; Channels</source>
-  <target>gizli Kategoriler &amp; Kanallar</target>
 </trans-unit>
 <trans-unit id="sfeddbc6c931b7ad7">
   <source>Mark all as read</source>
@@ -330,25 +294,9 @@
   <source>DMs</source>
   <target>DMs</target>
 </trans-unit>
-<trans-unit id="s59bf2810d8b2ec28">
-  <source>DMs Cross View</source>
-  <target>DMs çapraz görünüm</target>
-</trans-unit>
 <trans-unit id="sbdeedc1c60306b35">
   <source>Messages</source>
   <target>Mesajlar</target>
-</trans-unit>
-<trans-unit id="s884f957390b84459">
-  <source>Message a peer</source>
-  <target>Bir eşe mesaj gönder</target>
-</trans-unit>
-<trans-unit id="sbf876639a6e9cbd7">
-  <source>View Files</source>
-  <target>Dosyaları görüntüle</target>
-</trans-unit>
-<trans-unit id="s95a45a35aa072a65">
-  <source>View Favorites</source>
-  <target>Favorileri görüntüle</target>
 </trans-unit>
 <trans-unit id="sf131ec2d0805ebf9">
   <source>Network Health</source>
@@ -494,10 +442,6 @@
   <source>Confirm New Channel</source>
   <target>Yeni kanalı onayla</target>
 </trans-unit>
-<trans-unit id="s3d89dbf13c615157">
-  <source>Rules will not be modifiable once the channel is created</source>
-  <target>Kanal oluşturulduktan sonra kurallar değiştirilemez</target>
-</trans-unit>
 <trans-unit id="sb85774dc5d18ff0f">
   <source>Confirm</source>
   <target>Onayla</target>
@@ -510,17 +454,9 @@
   <source>Error: File already shared to group or stored locally</source>
   <target>Hata: Dosya zaten grupla paylaşılmış veya yerel olarak depolanmış</target>
 </trans-unit>
-<trans-unit id="s4bb34a44e1191df5">
-  <source>Exported data to json in Downloads folder</source>
-  <target>Veriler İndirilenler klasörüne JSON olarak dışa aktarıldı</target>
-</trans-unit>
 <trans-unit id="s8933f1bb82275307">
   <source>All marked 'read' and cleared Inbox</source>
   <target>Tümü 'okundu' olarak işaretlendi ve gelen kutusu temizlendi</target>
-</trans-unit>
-<trans-unit id="sa2d505555b6701a8">
-  <source>Copied WAL to clipboard</source>
-  <target>WAL panoya kopyalandı</target>
 </trans-unit>
 <trans-unit id="saae1c70e168b45b4">
   <source>Admin</source>
@@ -548,27 +484,295 @@
 </trans-unit>
 <trans-unit id="s293aa6a6446fb153">
   <source>Export</source>
+  <target>Dışa aktar</target>
 </trans-unit>
 <trans-unit id="s614236d7043661fd">
   <source>synchronize</source>
+  <target>eşitle</target>
 </trans-unit>
 <trans-unit id="sc8c380a490ecd3ea">
   <source>Importing data...</source>
-</trans-unit>
-<trans-unit id="s9b9e7ae0c8a49dc7">
-  <source>online peers</source>
+  <target>Veriler içe aktarılıyor...</target>
 </trans-unit>
 <trans-unit id="s3914cb410fca44d4">
   <source>Import</source>
+  <target>İçe aktar</target>
 </trans-unit>
 <trans-unit id="sf448fe2f05602ff5">
   <source>Stop pinging</source>
+  <target>Ping göndermeyi durdur</target>
 </trans-unit>
 <trans-unit id="s31903fe19abaf698">
   <source>Ping peers</source>
+  <target>Eşlere ping gönder</target>
 </trans-unit>
 <trans-unit id="s331e9dc756b627a4">
   <source>Import Data</source>
+  <target>Veri içe aktar</target>
+</trans-unit>
+<trans-unit id="s9be4ecd68f28a34b">
+  <source>Peers online: </source>
+  <target>Çevrimiçi eşler: </target>
+</trans-unit>
+<trans-unit id="saee16a417c4c06f9">
+  <source>Only you create categories and channels and move channels between them</source>
+  <target>Kategori ve kanalları yalnızca siz oluşturabilir ve kanalları taşıyabilirsiniz</target>
+</trans-unit>
+<trans-unit id="s06db052ab09cbad2">
+  <source>Stewarded</source>
+  <target>Yönetilen</target>
+</trans-unit>
+<trans-unit id="s3a54011ee9391e51">
+  <source>Discussion</source>
+  <target>Tartışma</target>
+</trans-unit>
+<trans-unit id="sdc12d4d35420eeb7">
+  <source>Comments</source>
+  <target>Yorumlar</target>
+</trans-unit>
+<trans-unit id="s09bc1da898cb5071">
+  <source>discussion</source>
+  <target>tartışma</target>
+</trans-unit>
+<trans-unit id="s2ce5b7abe8cec6d7">
+  <source>comments</source>
+  <target>yorumlar</target>
+</trans-unit>
+<trans-unit id="s5d935d7d63aefe46">
+  <source>File is too big: <x id="0" equiv-text="${prettyFileSize(file.size)}"/>. Maximum file size: <x id="1" equiv-text="${prettyFileSize(dnaProperties.maxParcelSize)}"/></source>
+  <target>Dosya çok büyük: <x id="0" equiv-text="${prettyFileSize(file.size)}"/>. En büyük dosya boyutu: <x id="1" equiv-text="${prettyFileSize(dnaProperties.maxParcelSize)}"/></target>
+</trans-unit>
+<trans-unit id="sf42d735a3a754942">
+  <source>File is empty.</source>
+  <target>Dosya boş.</target>
+</trans-unit>
+<trans-unit id="s53a7569305c71d71">
+  <source>File name is too short: <x id="0" equiv-text="${file.name.length}"/>. Minimum file name length: <x id="1" equiv-text="${dnaProperties.minParcelNameLength}"/></source>
+  <target>Dosya adı çok kısa: <x id="0" equiv-text="${file.name.length}"/>. En az uzunluk: <x id="1" equiv-text="${dnaProperties.minParcelNameLength}"/></target>
+</trans-unit>
+<trans-unit id="s2bd9e8cacb76bcdf">
+  <source>File name is too long: <x id="0" equiv-text="${file.name.length}"/>. Maximum file name length: <x id="1" equiv-text="${dnaProperties.maxParcelNameLength}"/></source>
+  <target>Dosya adı çok uzun: <x id="0" equiv-text="${file.name.length}"/>. En fazla uzunluk: <x id="1" equiv-text="${dnaProperties.maxParcelNameLength}"/></target>
+</trans-unit>
+<trans-unit id="s12a8d7439ca5da39">
+  <source>No data to display.</source>
+  <target>Gösterilecek veri yok.</target>
+</trans-unit>
+<trans-unit id="sbd88714c242e4a7f">
+  <source>Authors</source>
+  <target>Yazarlar</target>
+</trans-unit>
+<trans-unit id="s9ff2ac475c7b07db">
+  <source>Reactions</source>
+  <target>Tepkiler</target>
+</trans-unit>
+<trans-unit id="s92a1cb8166046eac">
+  <source>Discord channel</source>
+  <target>Discord kanalı</target>
+</trans-unit>
+<trans-unit id="s5742a0b0d9d4efe3">
+  <source>DM channel with</source>
+  <target>DM kanalı:</target>
+</trans-unit>
+<trans-unit id="sf2aeea4e183f759d">
+  <source>Deselect All</source>
+  <target>Tüm seçimi kaldır</target>
+</trans-unit>
+<trans-unit id="sbaace8219b5f4612">
+  <source>Select All</source>
+  <target>Tümünü seç</target>
+</trans-unit>
+<trans-unit id="sc64f7f67ac6b0f80">
+  <source>Direct Messages</source>
+  <target>Doğrudan mesajlar</target>
+</trans-unit>
+<trans-unit id="sc2473aae093ce256">
+  <source>Dry-run</source>
+  <target>Deneme çalıştırması</target>
+</trans-unit>
+<trans-unit id="s6075c44e6a87dc82">
+  <source>Error parsing Files Manifest. File might not be valid JSON</source>
+  <target>Dosya manifestosu okunamadı. Dosya geçerli bir JSON olmayabilir</target>
+</trans-unit>
+<trans-unit id="s4daeec3081f2d4fc">
+  <source>Error parsing file. File might not be valid JSON</source>
+  <target>Dosya okunamadı. Geçerli bir JSON olmayabilir</target>
+</trans-unit>
+<trans-unit id="sbe45d4481471054a">
+  <source>Publish DM failed: </source>
+  <target>Doğrudan mesaj gönderilemedi: </target>
+</trans-unit>
+<trans-unit id="sfa926520abf6fea6">
+  <source>Publish Message failed: </source>
+  <target>Mesaj gönderilemedi: </target>
+</trans-unit>
+<trans-unit id="s9cfc4a149a48bc28">
+  <source>This file was sent privately in a direct message. Sharing it with the group keeps a second copy of it on your chain.</source>
+  <target>Bu dosya doğrudan mesajla özel olarak gönderildi. Grupla paylaşırsanız zincirinizde ikinci bir kopyası tutulur.</target>
+</trans-unit>
+<trans-unit id="s0560995480121943">
+  <source>Minimum <x id="0" equiv-text="${minLimit}"/> characters</source>
+  <target>En az <x id="0" equiv-text="${minLimit}"/> karakter</target>
+</trans-unit>
+<trans-unit id="sd77c5f8da91d0729">
+  <source>Maximum <x id="0" equiv-text="${this._dvm.dnaProperties.maxTopicNameLength}"/> characters</source>
+  <target>En fazla <x id="0" equiv-text="${this._dvm.dnaProperties.maxTopicNameLength}"/> karakter</target>
+</trans-unit>
+<trans-unit id="s91f278bde12f82a8">
+  <source>This file is already shared with the group. Sending it privately keeps a second copy of it on your chain.</source>
+  <target>Bu dosya zaten grupla paylaşıldı. Özel olarak gönderirseniz zincirinizde ikinci bir kopyası tutulur.</target>
+</trans-unit>
+<trans-unit id="s9ac5f38e0cb3c857">
+  <source>Keep a second copy?</source>
+  <target>İkinci bir kopya tutulsun mu?</target>
+</trans-unit>
+<trans-unit id="sc8e2213e8f584626">
+  <source>Error: File "<x id="0" equiv-text="${file.name}"/>" already shared to group or stored locally</source>
+  <target>Hata: "<x id="0" equiv-text="${file.name}"/>" dosyası zaten grupla paylaşılmış veya yerel olarak depolanmış</target>
+</trans-unit>
+<trans-unit id="sda93db7bc78be685">
+  <source>Failed to start the conversation</source>
+  <target>Sohbet başlatılamadı</target>
+</trans-unit>
+<trans-unit id="s8f60267deb54bfbe">
+  <source>Delete Channel "<x id="0" equiv-text="${primaryTitle}"/>" ?</source>
+  <target>"<x id="0" equiv-text="${primaryTitle}"/>" kanalı silinsin mi?</target>
+</trans-unit>
+<trans-unit id="s56b4af05859a7b99">
+  <source>Channel deleted</source>
+  <target>Kanal silindi</target>
+</trans-unit>
+<trans-unit id="s938cd9336bfbea36">
+  <source>Pick a person or a channel on the left</source>
+  <target>Soldan bir kişi veya kanal seçin</target>
+</trans-unit>
+<trans-unit id="s84d79a52f0708913">
+  <source>Pick a channel on the left, or create one with +</source>
+  <target>Soldan bir kanal seçin veya + ile oluşturun</target>
+</trans-unit>
+<trans-unit id="s8dedb012f51fc6cd">
+  <source>New in channel discussion</source>
+  <target>Kanal tartışmasında yeni</target>
+</trans-unit>
+<trans-unit id="s9a3eebb3abf8ff5c">
+  <source>Channel discussion</source>
+  <target>Kanal tartışması</target>
+</trans-unit>
+<trans-unit id="sc404476bc0bccce1">
+  <source>Delete Channel (cannot be undone)</source>
+  <target>Kanalı sil (geri alınamaz)</target>
+</trans-unit>
+<trans-unit id="s803ce7e1a2294d50">
+  <source>Files</source>
+  <target>Dosyalar</target>
+</trans-unit>
+<trans-unit id="s80d87125b7f6db76">
+  <source>View options</source>
+  <target>Görünüm seçenekleri</target>
+</trans-unit>
+<trans-unit id="scb235edc0adcf247">
+  <source>New Category</source>
+  <target>Yeni kategori</target>
+</trans-unit>
+<trans-unit id="s5143d700afb0b4f8">
+  <source>My activity</source>
+  <target>Etkinliğim</target>
+</trans-unit>
+<trans-unit id="sb63f9f26ea7137f3">
+  <source>Threads by tool</source>
+  <target>Araca göre diziler</target>
+</trans-unit>
+<trans-unit id="s0498cc358421b4a6">
+  <source>Expand all</source>
+  <target>Tümünü genişlet</target>
+</trans-unit>
+<trans-unit id="s78098d0d03ec7ea1">
+  <source>Collapse all</source>
+  <target>Tümünü daralt</target>
+</trans-unit>
+<trans-unit id="scd96e629b4a42e42">
+  <source>Custom order</source>
+  <target>Özel sıralama</target>
+</trans-unit>
+<trans-unit id="sd33e450823b7660c">
+  <source>Show hidden items</source>
+  <target>Gizli öğeleri göster</target>
+</trans-unit>
+<trans-unit id="s31ca2a52467bfad2">
+  <source>Unified view</source>
+  <target>Birleşik görünüm</target>
+</trans-unit>
+<trans-unit id="s9a75a5ee9607a6a7">
+  <source>Online peers</source>
+  <target>Çevrimiçi eşler</target>
+</trans-unit>
+<trans-unit id="sb05621744e68eb19">
+  <source>Network health</source>
+  <target>Ağ durumu</target>
+</trans-unit>
+<trans-unit id="s70b7f4e7924c4fd7">
+  <source>Android App</source>
+  <target>Android uygulaması</target>
+</trans-unit>
+<trans-unit id="s93d85c9969bc1e8e">
+  <source>Get started</source>
+  <target>Başlayın</target>
+</trans-unit>
+<trans-unit id="sf6c4f32fd4106777">
+  <source>Exported File Manifests into Downloads folder</source>
+  <target>Dosya manifestoları İndirilenler klasörüne aktarıldı</target>
+</trans-unit>
+<trans-unit id="s3b39aa9a3dc08a80">
+  <source>Exported Files into Downloads folder</source>
+  <target>Dosyalar İndirilenler klasörüne aktarıldı</target>
+</trans-unit>
+<trans-unit id="s1dc36b4064b4eab4">
+  <source>Exported data in Downloads folder</source>
+  <target>Veriler İndirilenler klasörüne aktarıldı</target>
+</trans-unit>
+<trans-unit id="s21b06c38fc4164db">
+  <source>Advanced</source>
+  <target>Gelişmiş</target>
+</trans-unit>
+<trans-unit id="s9391532eb01fe2cd">
+  <source>Rules cannot be changed once the channel has been created</source>
+  <target>Kanal oluşturulduktan sonra kurallar değiştirilemez</target>
+</trans-unit>
+<trans-unit id="s94acdb7927bbab9c">
+  <source>Copied Asset to clipboard</source>
+  <target>Varlık panoya kopyalandı</target>
+</trans-unit>
+<trans-unit id="s867f195951711683">
+  <source>File is too large. Max size is 500MB.</source>
+  <target>Dosya çok büyük. En fazla 500 MB.</target>
+</trans-unit>
+<trans-unit id="sa6e59653860ab7eb">
+  <source>Invalid Zip File</source>
+  <target>Geçersiz ZIP dosyası</target>
+</trans-unit>
+<trans-unit id="sf4185fcbb57540b1">
+  <source>Files found in the zip: <x id="0" equiv-text="${files.length}"/></source>
+  <target>ZIP içinde bulunan dosyalar: <x id="0" equiv-text="${files.length}"/></target>
+</trans-unit>
+<trans-unit id="s8a7dceabc5ad1cfe">
+  <source>Finished importing and uploading all files</source>
+  <target>Tüm dosyalar içe aktarıldı ve yüklendi</target>
+</trans-unit>
+<trans-unit id="sd54fce8458776b2e">
+  <source>Search for</source>
+  <target>Ara</target>
+</trans-unit>
+<trans-unit id="sa5013e9ad5caeda4">
+  <source>channel</source>
+  <target>kanal</target>
+</trans-unit>
+<trans-unit id="s5bd49c0b7a0b61e0">
+  <source>person</source>
+  <target>kişi</target>
+</trans-unit>
+<trans-unit id="s855b516730a34339">
+  <source>date</source>
+  <target>tarih</target>
 </trans-unit>
 </body>
 </file>

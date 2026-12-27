@@ -118,6 +118,7 @@ import "@ui5/webcomponents-icons/dist/download.js"
 import "@ui5/webcomponents-icons/dist/edit.js"
 import "@ui5/webcomponents-icons/dist/electrocardiogram.js"
 import "@ui5/webcomponents-icons/dist/email.js"
+import "@ui5/webcomponents-icons/dist/email-read.js"
 import "@ui5/webcomponents-icons/dist/error.js"
 import "@ui5/webcomponents-icons/dist/expand-all.js"
 import "@ui5/webcomponents-icons/dist/feedback.js"
@@ -1291,7 +1292,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
 
   private async _publishFileRec(files: File[], index: number) {
     if (index < 0) {
-      toasty("Finished importing and uploading all files");
+      toasty(msg("Finished importing and uploading all files"));
       return;
     }
     const file = files[index]!;
@@ -3055,17 +3056,17 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                     </div>
                 </div>
 
-                <ui5-popover id="searchPopover" header-text="SEARCH FOR: " hide-arrow placement="Bottom"
+                <ui5-popover id="searchPopover" header-text=${msg("Search for")} hide-arrow placement="Bottom"
                              horizontal-align="Stretch">
                     <div class="popover-content">
                         <ui5-list selection-mode="None" separators="None">
                           <ui5-li-group class="search-group-header" header-text=${msg("Search Options")}>
-                            <ui5-li @click=${(_e: any) => this.addSearch("in:")}><b>in:</b> <i>thread</i></ui5-li>
-                            <ui5-li @click=${(_e: any) => this.addSearch("from:")}><b>from:</b> <i>user</i></ui5-li>
-                            <ui5-li @click=${(_e: any) => this.addSearch("mentions:")}><b>mentions:</b> <i>user</i>
+                            <ui5-li @click=${(_e: any) => this.addSearch("in:")}><b>in:</b> <i>${msg("channel")}</i></ui5-li>
+                            <ui5-li @click=${(_e: any) => this.addSearch("from:")}><b>from:</b> <i>${msg("person")}</i></ui5-li>
+                            <ui5-li @click=${(_e: any) => this.addSearch("mentions:")}><b>mentions:</b> <i>${msg("person")}</i>
                             </ui5-li>
-                            <ui5-li @click=${(_e: any) => this.addSearch("before:")}><b>before:</b> <i>date</i></ui5-li>
-                            <ui5-li @click=${(_e: any) => this.addSearch("after:")}><b>after:</b> <i>date</i></ui5-li>
+                            <ui5-li @click=${(_e: any) => this.addSearch("before:")}><b>before:</b> <i>${msg("date")}</i></ui5-li>
+                            <ui5-li @click=${(_e: any) => this.addSearch("after:")}><b>after:</b> <i>${msg("date")}</i></ui5-li>
                           </ui5-li-group>
                         </ui5-list>
                     </div>
