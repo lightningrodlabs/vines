@@ -2543,7 +2543,16 @@ export class ThreadsZvm extends ZomeViewModelWithSignals {
         if (NotifiableEvent.NewDmThread === event || NotifiableEvent.Fork === event) {
             console.log("Signaling new PP notification to peer", forAgent, pulse.target);
             const ppAh = new ActionId(pulse.target.b64);
-            const thread = this._perspective.threads.get(ppAh)!;
+            /** This link can arrive before the thread itself is stored */
+            this.ensurePp(ppAh, GetStrategy.Local);
+            for (let i = 0; i < 50 && !this._perspective.threads.has(ppAh); i++) {
+                await delay(100);
+            }
+            const thread = this._perspective.threads.get(ppAh);
+            if (!thread) {
+                console.warn("Could not signal the new thread to the peer: thread not found", ppAh.b64);
+                return;
+            }
             const ppData: NotificationTipPpData = {pp: thread.pp, creationTime: thread.creationTime};
             extra = ppData;
         } else {

@@ -3194,7 +3194,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
             <ui5-dialog id="pick-agent-dialog" style="width:600px;" header-text=${msg('Select a peer')}>
                 ${this.multi? html`
                 <new-dm-picker .dnaId=${this._dvm.cell.address.dnaId} @new-dm=${this.onNewDm}></new-dm-picker>` : html`
-                <peer-list id="message-peer-list"
+                <peer-list id="message-peer-list" pick
                         @avatar-clicked=${async (e: any) => {
                             console.log("@avatar-clicked", e.detail)
                             const dialog = this.shadowRoot!.getElementById("pick-agent-dialog") as Dialog;

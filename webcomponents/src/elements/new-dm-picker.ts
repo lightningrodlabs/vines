@@ -41,7 +41,7 @@ export class NewDmPicker extends GroupsElement {
             </div>` : html``}
         ${keyed(current.b64, html`
             <cell-context .cell=${dvm.cell}>
-                <peer-list @avatar-clicked=${(e: CustomEvent<AgentId>) => {
+                <peer-list pick @avatar-clicked=${(e: CustomEvent<AgentId>) => {
                     e.stopPropagation();
                     this.dispatchEvent(new CustomEvent<NewDmRequest>('new-dm', {
                         detail: {dnaId: current, agent: e.detail}, bubbles: true, composed: true
