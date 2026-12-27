@@ -4,7 +4,7 @@ import {repeat} from "lit/directives/repeat.js";
 import {property, state, customElement} from "lit/decorators.js";
 import {ActionId, ActionIdMap, AgentId, DnaId, DnaMultiElement, ViewModel} from "@ddd-qc/lit-happ";
 import {selectGroupThreadEvent} from "../../events";
-import {groupIconStyle, personThreads, renderGroupIcon} from "../../groups";
+import {groupIconStyle, groupLook, personThreads, renderGroupIcon} from "../../groups";
 import {distinctNames} from "../../person";
 import {ThreadsDvm} from "../../viewModels/threads.dvm";
 //import {ThreadsPerspective} from "../viewModels/threads.perspective";
@@ -14,7 +14,6 @@ import {weClientContext} from "../../contexts";
 import {Thread} from "../../viewModels/thread";
 import {sharedStyles} from "../../styles";
 import {WeServicesEx} from "@ddd-qc/we-utils";
-import {determinerGroupProfile} from "../../utils";
 import {ts2day} from "../timezone/utils";
 import {ScrollKeeper} from "./scroll-keeper";
 
@@ -265,8 +264,7 @@ export class ChatThreadMultiView extends DnaMultiElement<ThreadsDvm> {
     const groupNames: string[] = [];
     for (const [dnaId, ppAh] of this.dmThreads) {
       const dvm = this._dvms.get(dnaId)!;
-      const groupProfile = determinerGroupProfile(dvm.dnaProperties, [this.weServices, this.cells.findIndex((cell) => cell.address.dnaId.equals(dnaId))]);
-      groupNames.push(groupProfile.name);
+      groupNames.push(groupLook(dvm, this.cells, this.weServices).name);
       const thread = dvm.threadsZvm.perspective.threads.get(ppAh)!;
       console.log("<chat-thread-multi-view> adding ${dnaId}", thread.getAll().length, mergedThread.getAll().length);
       thread.getAll().forEach((blm) => {

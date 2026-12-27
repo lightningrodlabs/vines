@@ -6,6 +6,7 @@ import "@ui5/webcomponents/dist/Popover.js";
 import "@ui5/webcomponents/dist/Icon.js";
 import "@ui5/webcomponents-icons/dist/slim-arrow-down.js";
 import "@ui5/webcomponents-icons/dist/accept.js";
+import "@ui5/webcomponents-icons/dist/filter.js";
 import Popover from "@ui5/webcomponents/dist/Popover";
 import {groupIconStyle, groupLook, renderGroupIcon} from "../groups";
 import {sharedStyles} from "../styles";
@@ -69,7 +70,8 @@ export class GroupFilter extends GroupsElement {
                     this._menu.opener = e.currentTarget as HTMLElement;
                     this._menu.open = !this._menu.open;
                 }}>
-            <span>${count == groups.length? msg("All groups") : msg(str`${count} of ${groups.length} groups`)}</span>
+            <ui5-icon name="filter"></ui5-icon>
+            <span>${count == groups.length? msg("All groups") : msg(str`${count} of ${groups.length} shown`)}</span>
             <ui5-icon name="slim-arrow-down"></ui5-icon>
         </button>
         <ui5-popover id="menu" hide-arrow placement="Bottom" horizontal-align="End">

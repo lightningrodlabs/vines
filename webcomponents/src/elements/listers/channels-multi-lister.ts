@@ -140,7 +140,7 @@ export class ChannelsMultiLister extends GroupsElement {
             ${shown.map((s) => {
                 const group = groupLook(s.dvm, this.cells, this.weServices);
                 return html`
-                    <div class="group">${renderGroupIcon(group, 20)}<span class="name">${group.name}</span></div>
+                    <div class="group" title=${group.name}>${renderGroupIcon(group, 20)}<span class="name">${group.name}</span></div>
                     ${s.rows.map((row) => this.renderRow(s.dvm, row))}`;
             })}
             ${!this._collapsed && shown.length == 0? html`<div class="empty">${msg("No unread channels")}</div>` : html``}

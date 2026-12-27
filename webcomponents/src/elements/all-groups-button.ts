@@ -109,7 +109,7 @@ export class AllGroupsButton extends LitElement {
     }
     return html`
         <ui5-button id="btn" icon=${ALL_GROUPS_ICON}
-                    tooltip=${this.multi? msg("Open a group") : msg("Unified group view")}
+                    tooltip=${this.multi? msg("Open a group") : msg("Unified view")}
                     @click=${() => this.onClick()}></ui5-button>
         ${this.multi? html`
             <ui5-popover id="groups" header-text=${msg("Open a group")} placement="Bottom" horizontal-align="End" hide-arrow>

@@ -1,5 +1,5 @@
 import {css, html, TemplateResult} from "lit";
-import {ActionId, AgentId, Cell, DnaId} from "@ddd-qc/lit-happ";
+import {ActionId, AgentId, Cell, DnaId, EntryId} from "@ddd-qc/lit-happ";
 import {WeServicesEx} from "@ddd-qc/we-utils";
 import {Profile as ProfileMat} from "@ddd-qc/profiles-dvm/dist/bindings/profiles.types";
 import {msg} from "@lit/localize";
@@ -16,11 +16,21 @@ export interface GroupLook {
   color: string;
 }
 
+/** A group can have more than one copy of Vines: then the name of the copy is needed to tell them apart */
+function nameWithCopy(name: string, idx: number, weServices: WeServicesEx): string {
+  const infos = weServices.appletIds.map((id) => weServices.appletInfoCached(new EntryId(id)));
+  const groupOf = (i: number) => infos[i]?.groupsHashes[0] && new DnaId(infos[i]!.groupsHashes[0]!).b64;
+  const group = groupOf(idx);
+  const copies = group? infos.filter((_info, i) => groupOf(i) == group).length : 1;
+  return copies > 1 && infos[idx]!.appletName? `${name} · ${infos[idx]!.appletName}` : name;
+}
+
 export function groupLook(dvm: ThreadsDvm, cells: Cell[], weServices?: WeServicesEx): GroupLook {
   const dnaId = dvm.cell.address.dnaId;
   const idx = cells.findIndex((cell) => cell.address.dnaId.equals(dnaId));
   const profile = determinerGroupProfile(dvm.dnaProperties, weServices && idx >= 0? [weServices, idx] : undefined);
-  return {dnaId, name: profile.name, icon: profile.icon_src, color: `oklch(0.52 0.12 ${groupHue(dnaId.b64)})`};
+  const name = weServices && idx >= 0? nameWithCopy(profile.name, idx, weServices) : profile.name;
+  return {dnaId, name, icon: profile.icon_src, color: `oklch(0.52 0.12 ${groupHue(dnaId.b64)})`};
 }
 
 /** Group icons are square, people are round */

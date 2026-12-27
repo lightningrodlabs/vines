@@ -2711,7 +2711,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
         ${dmSign}
         <div style="display:flex; align-items:center; gap:8px; height:44px; margin:0 5px 8px 10px; min-width:0">
             <div style="flex-grow:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:1.1rem">
-                ${msg("Unified group view")}
+                ${msg("Unified view")}
             </div>
             <group-filter .hiddenGroups=${this._hiddenGroups}
                           @hidden-groups=${(e: CustomEvent<Set<string>>) => this.setHiddenGroups(e.detail)}></group-filter>
