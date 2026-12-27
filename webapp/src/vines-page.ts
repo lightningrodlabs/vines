@@ -239,7 +239,7 @@ import {
   NotifiableEvent,
   NotifySetting,
   onlineLoadedContext,
-  parseSearchInput,
+  syncEvent,
   ParticipationProtocol,
   ProfilePanel,
   renderAvatar,
@@ -2493,7 +2493,6 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
     }
 
     const searchValue = this.shadowRoot!.getElementById("search-field")? (this.shadowRoot!.getElementById("search-field") as Input).value : "";
-    const searchParameters = parseSearchInput(searchValue, this._dvm.profilesZvm.perspective);
 
     let notifSetting = NotifySetting.MentionsOnly; // default
     if (this._selectedThreadHash) {
@@ -3032,8 +3031,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                                             btn.classList.remove('spinning');
                                             //isRotating = false;
                                         }, 1000);
-                                        this._filesDvm.probeAll(GetStrategy.Network);
-                                        this._dvm.probeAll(GetStrategy.Network);
+                                        this.dispatchEvent(syncEvent());
                                         this.requestUpdate();
                         }}></ui5-button>
                         <!-- The inbox is of one group. The unified view shows mentions in its list. -->
@@ -3111,7 +3109,7 @@ export class VinesPage extends DnaElement<ThreadsDnaPerspective, ThreadsDvm> {
                         </div>` : html``}
                     ${this._canShowSearchResults? html`
                                 <div id="rightSide">
-                                    <search-result-panel .parameters=${searchParameters}></search-result-panel>
+                                    <search-result-panel .searchText=${searchValue}></search-result-panel>
                                 </div>`
                             : html``}
                     ${HAPP_BUILD_MODE === HappBuildModeType.Retail? html`` : html`

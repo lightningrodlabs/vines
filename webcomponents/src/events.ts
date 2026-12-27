@@ -151,6 +151,11 @@ export function threadJumpEvent(ah: ActionId, history?: boolean, dnaId?: DnaId):
   });
 }
 
+/** Asks <vines-app> to get what is new from the network, in all groups that it shows */
+export function syncEvent(): CustomEvent<null> {
+  return new CustomEvent<null>('sync', {detail: null, bubbles: true, composed: true});
+}
+
 /** Unified view: asks <vines-app> to make this group the current one */
 export function selectGroupEvent(dnaId: DnaId): CustomEvent<DnaId> {
   return new CustomEvent<DnaId>('select-group', {detail: dnaId, bubbles: true, composed: true});

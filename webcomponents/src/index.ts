@@ -8,6 +8,7 @@ export * from './doodles';
 export * from './events';
 export * from './render';
 export * from './search';
+export * from './search-messages';
 export * from './stewardship';
 export * from './toast';
 export * from './viewModels/dm-files';

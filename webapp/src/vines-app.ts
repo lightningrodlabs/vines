@@ -1,3 +1,4 @@
+import {GetStrategy} from "@holochain-open-dev/core-types";
 import {NetworkInfoResponse} from "@ddd-qc/lit-happ";
 import {TransportStats} from "@holochain/client";
 import {html, css, TemplateResult} from "lit";
@@ -265,6 +266,7 @@ export class VinesApp extends HappMultiElement {
     super.connectedCallback();
     // @ts-ignore
     this.addEventListener('jump', this.onJump);
+    this.addEventListener('sync', this.onSync);
     // @ts-ignore
     this.addEventListener('copy', this.onCopy);
   }
@@ -273,6 +275,7 @@ export class VinesApp extends HappMultiElement {
     super.disconnectedCallback();
     // @ts-ignore
     this.removeEventListener('jump', this.onJump);
+    this.removeEventListener('sync', this.onSync);
     // @ts-ignore
     this.removeEventListener('copy', this.onCopy);
     window.removeEventListener('resize', this.onShown);
@@ -439,6 +442,15 @@ export class VinesApp extends HappMultiElement {
     console.log("onDumpNetworkLogs()")
     //await this.networkInfoAll();
     this.networkCaller?.dumpNetworkMetricsLogs();
+  }
+
+
+  /** */
+  private onSync() {
+    for (let i = 0; i < this.hvms.length; i += 1) {
+      this.filesDvm(i).probeAll(GetStrategy.Network);
+      this.threadsDvm(i).probeAll(GetStrategy.Network);
+    }
   }
 
 
@@ -735,7 +747,9 @@ export class VinesApp extends HappMultiElement {
     if (this.isMainView) {
       return html`
           <cell-context .cell=${this.threadsDvm(0).cell}>
-              ${guardedView}
+              <cell-multi-context .cells=${this.cells}>
+                  ${guardedView}
+              </cell-multi-context>
           </cell-context>
       `;
     }

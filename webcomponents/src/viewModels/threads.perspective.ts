@@ -687,7 +687,7 @@ export class ThreadsPerspective {
     if (Object.keys(parameters).length == 1) {
       return [];
     }
-    if (parameters.beforeTs && parameters.afterTs && parameters.afterTs < parameters.beforeTs) {
+    if (parameters.beforeTs && parameters.afterTs && parameters.afterTs > parameters.beforeTs) {
       throw new Error(`Invalid search parameters. Search time interval: [${parameters.afterTs}; ${parameters.beforeTs}]'.`);
     }
 
